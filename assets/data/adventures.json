@@ -1,0 +1,187 @@
+{
+  "version": 2,
+  "adventures": [
+    {
+      "id": "sbeitla",
+      "title": "Le secret de Sufetula",
+      "city": "Sbeitla",
+      "governorate": "Kasserine",
+      "difficulty": "medium",
+      "durationMinutes": 150,
+      "wikiTitle": "Sbeïtla",
+      "lat": 35.2403,
+      "lon": 9.1197,
+      "image": "images/sbeitla/cover.jpg",
+      "description": "Parcours la ville romaine de Sufetula, de l'arc de Dioclétien au théâtre au bord de l'oued. À chaque étape, gagne une lettre : à la fin, elles forment le code du trésor.",
+      "secretCode": "SUFETULA",
+      "coordsVerified": false,
+      "steps": [
+        {
+          "order": 1,
+          "name": "Musée de Sbeitla",
+          "lat": 35.2400,
+          "lon": 9.1225,
+          "type": "qr",
+          "riddle": "Avant d'entrer dans la ville antique, passe par la maison qui garde ses trésors. Scanne le code Kenz à l'accueil.",
+          "qrCode": "KENZ-SBEITLA-01",
+          "fallbackQuestion": { "question": "Comment s'appelait Sbeitla à l'époque romaine ?", "answers": ["sufetula"] },
+          "hints": ["C'est le bâtiment près de l'entrée du site."]
+        },
+        {
+          "order": 2,
+          "name": "Arc de Dioclétien",
+          "lat": 35.2378,
+          "lon": 9.1208,
+          "type": "compass",
+          "riddle": "Je suis la porte sud de la ville et je porte le nom d'un empereur. Une fois devant moi, tourne-toi vers le forum.",
+          "instruction": "Oriente ton téléphone vers le nord, en direction du forum, et garde-le 3 secondes.",
+          "targetHeading": 0,
+          "tolerance": 20,
+          "holdSeconds": 3,
+          "letter": "S",
+          "hints": ["Je suis au sud du site.", "Le forum est droit devant toi, vers le nord."]
+        },
+        {
+          "order": 3,
+          "name": "Les huileries",
+          "lat": 35.2384,
+          "lon": 9.1200,
+          "type": "photo",
+          "riddle": "Sufetula était riche grâce à un arbre. Trouve l'endroit où l'on pressait ses fruits.",
+          "instruction": "Prends en photo une cuve ou une pierre de pressoir.",
+          "hints": ["Cet arbre pousse partout en Tunisie.", "On en tire une huile."]
+        },
+        {
+          "order": 4,
+          "name": "Les grands thermes",
+          "lat": 35.2391,
+          "lon": 9.1189,
+          "type": "puzzle",
+          "riddle": "Les Romains venaient ici se laver et discuter. Reconstitue la mosaïque pour valider l'étape.",
+          "image": "images/sbeitla/mosaique.jpg",
+          "grid": 3,
+          "letter": "U",
+          "hints": ["Commence par les coins."]
+        },
+        {
+          "order": 5,
+          "name": "La rue pavée",
+          "lat": 35.2393,
+          "lon": 9.1201,
+          "type": "anagram",
+          "riddle": "Suis la grande route droite vers le nord. Remets les lettres dans l'ordre pour retrouver le nom antique de la ville.",
+          "scrambled": "TALEUSUF",
+          "answers": ["sufetula"],
+          "hints": ["Le mot commence par S."]
+        },
+        {
+          "order": 6,
+          "name": "Arc d'Antonin le Pieux",
+          "lat": 35.2399,
+          "lon": 9.1198,
+          "type": "quiz",
+          "riddle": "Je suis l'arc qui ouvre l'accès au forum. Quel empereur m'a donné son nom ?",
+          "choices": ["Antonin le Pieux", "Jules César", "Néron", "Constantin"],
+          "answer": 0,
+          "letter": "F",
+          "hints": ["Son surnom veut dire « le pieux »."]
+        },
+        {
+          "order": 7,
+          "name": "Le forum",
+          "lat": 35.2401,
+          "lon": 9.1197,
+          "type": "voice",
+          "riddle": "Tu es sur la grande place publique, au cœur de la ville romaine. Dis son nom à voix haute.",
+          "answers": ["forum"],
+          "locale": "fr_FR",
+          "letter": "E",
+          "hints": ["Le mot latin compte 5 lettres."]
+        },
+        {
+          "order": 8,
+          "name": "Les trois temples du Capitole",
+          "lat": 35.2403,
+          "lon": 9.1197,
+          "type": "imageTap",
+          "riddle": "Trois temples au lieu d'un : un pour Junon, un pour Jupiter, un pour Minerve. Sur la photo, touche le temple de Jupiter.",
+          "image": "images/sbeitla/capitole.jpg",
+          "target": { "x": 0.5, "y": 0.45, "radius": 0.15 },
+          "letter": "T",
+          "hints": ["Le roi des dieux est au centre."]
+        },
+        {
+          "order": 9,
+          "name": "Basilique de Bellator",
+          "lat": 35.2410,
+          "lon": 9.1205,
+          "type": "order",
+          "riddle": "Cette église rappelle que la ville est devenue chrétienne. Remets l'histoire de Sufetula dans l'ordre.",
+          "items": [
+            "Fondation de la ville romaine (Iᵉʳ siècle)",
+            "Construction de l'arc d'Antonin le Pieux (IIᵉ siècle)",
+            "Construction de l'arc de Dioclétien (vers 300)",
+            "Construction des églises",
+            "Bataille de Sufetula (647)"
+          ],
+          "letter": "U",
+          "hints": ["Les Romains sont arrivés avant les églises."]
+        },
+        {
+          "order": 10,
+          "name": "Église de Vitalis",
+          "lat": 35.2414,
+          "lon": 9.1210,
+          "type": "photo",
+          "riddle": "Dans cette église se cache un bassin décoré de mosaïques, où l'on baptisait les fidèles. Trouve-le.",
+          "instruction": "Prends en photo le baptistère.",
+          "hints": ["Cherche une cuve creusée dans le sol."]
+        },
+        {
+          "order": 11,
+          "name": "Les fortins byzantins",
+          "lat": 35.2418,
+          "lon": 9.1195,
+          "type": "text",
+          "riddle": "Ces petites forteresses ont été construites pour défendre la ville. Quel empire les a bâties ?",
+          "answers": ["byzantin", "byzantins", "empire byzantin", "byzance"],
+          "letter": "L",
+          "hints": ["Sa capitale était Constantinople."]
+        },
+        {
+          "order": 12,
+          "name": "Le théâtre",
+          "lat": 35.2415,
+          "lon": 9.1222,
+          "type": "sound",
+          "riddle": "Monte sur la scène face à l'oued et teste l'acoustique : chante, récite ou applaudis !",
+          "minSeconds": 10,
+          "minDecibels": 55,
+          "hints": ["Le théâtre est au bord de l'oued Sbeïtla."]
+        },
+        {
+          "order": 13,
+          "name": "Le pont-aqueduc",
+          "lat": 35.2422,
+          "lon": 9.1230,
+          "type": "trueFalse",
+          "riddle": "Regarde le pont qui amenait l'eau de la source jusqu'à la ville.",
+          "statement": "Ce pont-aqueduc traverse l'oued Sbeïtla et mesure une cinquantaine de mètres.",
+          "answer": true,
+          "letter": "A",
+          "hints": ["L'eau venait d'une source dans le lit de l'oued."]
+        },
+        {
+          "order": 14,
+          "name": "Le trésor de Sufetula",
+          "lat": 35.2403,
+          "lon": 9.1197,
+          "type": "code",
+          "riddle": "Retourne au Capitole. Entre le code formé par les lettres que tu as gagnées pour ouvrir le trésor.",
+          "answers": ["sufetula"],
+          "hints": ["Tes lettres sont dans l'onglet Profil.", "C'est le nom romain de la ville."]
+        }
+      ]
+    }
+  ]
+}
