@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Notes de travail locales : à la racine, seul README.md est suivi par Git.
+/*.md
+!/README.md
