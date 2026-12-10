@@ -3,8 +3,7 @@
 /// `abstract final` : la classe ne peut être ni instanciée ni étendue,
 /// elle sert seulement à ranger des constantes.
 abstract final class ApiConfig {
-  /// JSON des aventures hébergé sur GitHub Pages.
-  /// Adresse provisoire : à remplacer quand le dépôt `kenz-data` sera publié.
+  /// JSON des aventures, notre API hébergée sur GitHub Pages (dépôt `kenz-data`).
   static const String adventuresUrl =
       'https://momo568.github.io/kenz-data/adventures.json';
 
