@@ -1,0 +1,43 @@
+name: kenz
+description: "Kenz : chasse au trésor touristique sur les sites archéologiques de Tunisie."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Textes de Material (boutons, dialogues) en français.
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # État (Cubits) et comparaison des états
+  flutter_bloc: ^9.1.2
+  equatable: ^3.0.0
+  # Navigation
+  go_router: ^18.2.0
+  # Réseau (API REST)
+  dio: ^5.11.1
+  # Stockage local sur le téléphone
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  path_provider: ^2.1.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  bloc_test: ^10.0.1
+  mocktail: ^1.0.5
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/data/
