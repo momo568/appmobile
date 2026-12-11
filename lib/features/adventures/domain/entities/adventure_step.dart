@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/utils/geo_utils.dart';
+import '../../../../core/utils/text_normalizer.dart';
 import 'challenge.dart';
 import 'step_type.dart';
 
@@ -78,6 +79,8 @@ final class FallbackQuestion extends Equatable {
 
   /// Réponses acceptées (comparées après normalisation du texte).
   final List<String> answers;
+
+  bool accepts(String input) => TextNormalizer.matchesAny(input, answers);
 
   @override
   List<Object?> get props => [question, answers];

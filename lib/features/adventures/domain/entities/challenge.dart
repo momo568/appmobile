@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/utils/text_normalizer.dart';
 import 'step_type.dart';
 
 /// Le défi à réussir une fois arrivé sur le lieu d'une étape.
@@ -33,6 +34,9 @@ final class QrChallenge extends Challenge {
 
   /// Texte attendu dans le QR code.
   final String qrCode;
+
+  /// Le texte scanné doit être exactement [qrCode] (espaces autour ignorés).
+  bool accepts(String scanned) => scanned.trim() == qrCode.trim();
 
   @override
   StepType get type => StepType.qr;
@@ -109,6 +113,9 @@ final class AnagramChallenge extends Challenge {
   final String scrambled;
   final List<String> answers;
 
+  /// Le mot tapé est accepté sans tenir compte des accents ni des majuscules.
+  bool accepts(String input) => TextNormalizer.matchesAny(input, answers);
+
   @override
   StepType get type => StepType.anagram;
 
@@ -125,6 +132,8 @@ final class QuizChallenge extends Challenge {
   /// Position de la bonne réponse dans [choices] (commence à 0).
   final int answerIndex;
 
+  bool accepts(int choiceIndex) => choiceIndex == answerIndex;
+
   @override
   StepType get type => StepType.quiz;
 
@@ -140,6 +149,16 @@ final class VoiceChallenge extends Challenge {
 
   /// Langue de la reconnaissance vocale, par exemple `fr_FR`.
   final String locale;
+
+  /// La phrase reconnue doit **contenir** une des réponses
+  /// (« je crois que c'est le forum » contient « forum »).
+  bool accepts(String recognized) {
+    final heard = ' ${TextNormalizer.normalize(recognized)} ';
+    return answers.any((answer) {
+      final word = TextNormalizer.normalize(answer);
+      return word.isNotEmpty && heard.contains(' $word ');
+    });
+  }
 
   @override
   StepType get type => StepType.voice;
@@ -191,6 +210,8 @@ final class TextChallenge extends Challenge {
 
   final List<String> answers;
 
+  bool accepts(String input) => TextNormalizer.matchesAny(input, answers);
+
   @override
   StepType get type => StepType.text;
 
@@ -219,6 +240,8 @@ final class TrueFalseChallenge extends Challenge {
   final String statement;
   final bool answer;
 
+  bool accepts(bool choice) => choice == answer;
+
   @override
   StepType get type => StepType.trueFalse;
 
@@ -231,6 +254,11 @@ final class CodeChallenge extends Challenge {
   const CodeChallenge({required this.answers});
 
   final List<String> answers;
+
+  bool accepts(String input) => TextNormalizer.matchesAny(input, answers);
+
+  /// Nombre de caractères du code, pour guider la saisie (« 8 lettres »).
+  int get length => answers.isEmpty ? 0 : answers.first.length;
 
   @override
   StepType get type => StepType.code;
