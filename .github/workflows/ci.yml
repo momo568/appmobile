@@ -1,17 +1,17 @@
-name: CI
+# Même workflow que dans le cours (« Tests et CI/CD avec GitHub Actions »).
+name: Flutter CI
 on:
-  push:
-    branches: [main]
-  pull_request:
+  push: { branches: [main] }
+  pull_request: { branches: [main] }
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Version fixée : la même que sur nos PC. Cache : CI plus rapide.
       - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          flutter-version: 3.47.7
+        with: { channel: stable, flutter-version: 3.47.7, cache: true }
       - run: flutter pub get
+      # Sans --no-fatal-infos : le barème demande 0 avertissement.
       - run: flutter analyze
-      - run: flutter test
+      - run: flutter test --coverage
