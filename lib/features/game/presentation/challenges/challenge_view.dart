@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../adventures/domain/entities/challenge.dart';
+import 'anagram_challenge_view.dart';
 import 'gps_challenge_view.dart';
 import 'placeholder_challenge.dart';
 import 'quiz_challenge_view.dart';
@@ -72,7 +73,11 @@ class ChallengeView extends StatelessWidget {
         onSolved: onSolved,
         onFailed: onFailed,
       ),
-      final AnagramChallenge c => _placeholder(c),
+      final AnagramChallenge c => AnagramChallengeView(
+        challenge: c,
+        onSolved: onSolved,
+        onFailed: onFailed,
+      ),
       final CodeChallenge c => _placeholder(c),
       final VoiceChallenge c => _placeholder(c),
       final SoundChallenge c => _placeholder(c),
