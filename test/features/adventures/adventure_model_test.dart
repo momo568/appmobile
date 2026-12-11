@@ -45,6 +45,29 @@ void main() {
       expect(sbeitla.letterCount, 8);
     });
 
+    test('chaque photo du JSON existe dans assets/ et cite son auteur', () {
+      expect(sbeitla.imageCredit, isNotNull);
+      expect(File('assets/${sbeitla.image}').existsSync(), isTrue);
+      expect(sbeitla.photoCount, sbeitla.stepCount);
+      for (final step in sbeitla.steps) {
+        final photo = step.photo;
+        expect(photo, isNotNull, reason: 'étape ${step.order}');
+        expect(File('assets/$photo').existsSync(), isTrue, reason: photo);
+        expect(step.photoCredit, isNotNull, reason: photo);
+      }
+      // Images des défis puzzle et « toucher l'image ».
+      for (final challenge in sbeitla.steps.map((step) => step.challenge)) {
+        final image = switch (challenge) {
+          PuzzleChallenge(:final image) => image,
+          ImageTapChallenge(:final image) => image,
+          _ => null,
+        };
+        if (image != null) {
+          expect(File('assets/$image').existsSync(), isTrue, reason: image);
+        }
+      }
+    });
+
     test('lit les champs propres à chaque défi', () {
       final qr = sbeitla.steps[0];
       expect(qr.challenge, const QrChallenge(qrCode: 'KENZ-SBEITLA-01'));

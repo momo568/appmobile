@@ -16,6 +16,8 @@ class AdventureStepModel extends AdventureStep {
     required super.challenge,
     super.letter,
     super.fallbackQuestion,
+    super.photo,
+    super.photoCredit,
   });
 
   factory AdventureStepModel.fromJson(Map<String, dynamic> json) {
@@ -30,6 +32,8 @@ class AdventureStepModel extends AdventureStep {
       hints: json.readStringList('hints'),
       challenge: ChallengeModel.fromJson(json),
       letter: json.readOptional<String>('letter'),
+      photo: json.readOptional<String>('photo'),
+      photoCredit: json.readOptional<String>('photoCredit'),
       fallbackQuestion: fallback == null
           ? null
           : FallbackQuestion(

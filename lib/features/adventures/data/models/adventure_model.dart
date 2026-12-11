@@ -18,6 +18,7 @@ class AdventureModel extends Adventure {
     required super.secretCode,
     required super.coordsVerified,
     required super.steps,
+    super.imageCredit,
   });
 
   factory AdventureModel.fromJson(Map<String, dynamic> json) {
@@ -38,6 +39,7 @@ class AdventureModel extends Adventure {
       wikiTitle: json.read<String>('wikiTitle'),
       location: (lat: json.readDouble('lat'), lon: json.readDouble('lon')),
       image: json.read<String>('image'),
+      imageCredit: json.readOptional<String>('imageCredit'),
       description: json.read<String>('description'),
       secretCode: json.read<String>('secretCode'),
       coordsVerified: json.read<bool>('coordsVerified'),

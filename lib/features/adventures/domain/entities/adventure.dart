@@ -34,6 +34,7 @@ class Adventure extends Equatable {
     required this.secretCode,
     required this.coordsVerified,
     required this.steps,
+    this.imageCredit,
   });
 
   /// Identifiant utilisé dans l'adresse `/adventure/:id`.
@@ -52,6 +53,9 @@ class Adventure extends Equatable {
 
   /// Chemin de l'image de couverture, relatif au dossier `assets/`.
   final String image;
+
+  /// Auteur et licence de la photo de couverture (ex. « Skander Zarrad · CC BY-SA 4.0 »).
+  final String? imageCredit;
   final String description;
 
   /// Code formé par les lettres gagnées : le code du trésor.
@@ -67,6 +71,9 @@ class Adventure extends Equatable {
 
   /// Nombre de lettres du code à gagner pendant l'aventure.
   int get letterCount => steps.where((step) => step.letter != null).length;
+
+  /// Nombre de photos de lieux à débloquer (une par étape qui en a une).
+  int get photoCount => steps.where((step) => step.photo != null).length;
 
   /// Positions des étapes, dans l'ordre (pour la carte du parcours).
   List<LatLon> get stepLocations => [for (final step in steps) step.location];
@@ -87,6 +94,7 @@ class Adventure extends Equatable {
     wikiTitle,
     location,
     image,
+    imageCredit,
     description,
     secretCode,
     coordsVerified,

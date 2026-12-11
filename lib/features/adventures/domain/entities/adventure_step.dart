@@ -18,6 +18,8 @@ class AdventureStep extends Equatable {
     required this.challenge,
     this.letter,
     this.fallbackQuestion,
+    this.photo,
+    this.photoCredit,
   });
 
   /// Numéro de l'étape (1, 2, 3…) : les étapes se font dans cet ordre.
@@ -43,6 +45,13 @@ class AdventureStep extends Equatable {
   /// Question de secours si le lieu est fermé ou inaccessible.
   final FallbackQuestion? fallbackQuestion;
 
+  /// Photo du lieu (chemin relatif à `assets/`), montrée en récompense
+  /// une fois l'étape réussie : l'afficher avant donnerait la réponse.
+  final String? photo;
+
+  /// Auteur et licence de [photo].
+  final String? photoCredit;
+
   /// Raccourci vers le type du défi.
   StepType get type => challenge.type;
 
@@ -56,6 +65,8 @@ class AdventureStep extends Equatable {
     challenge,
     letter,
     fallbackQuestion,
+    photo,
+    photoCredit,
   ];
 }
 
