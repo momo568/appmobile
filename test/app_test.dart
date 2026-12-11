@@ -2,10 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kenz/app/app.dart';
 import 'package:kenz/core/error/failures.dart';
+import 'package:kenz/core/services/compass_service.dart';
+import 'package:kenz/core/services/game_sensors.dart';
+import 'package:kenz/core/services/location_service.dart';
+import 'package:kenz/core/services/vibration_service.dart';
 import 'package:kenz/features/settings/domain/theme_preference.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'helpers/adventure_fixtures.dart';
+import 'helpers/in_memory_progress_repository.dart';
 import 'helpers/in_memory_settings_repository.dart';
 import 'helpers/mocks.dart';
 
@@ -22,6 +27,12 @@ KenzApp buildApp([InMemorySettingsRepository? settings]) {
     adventureRepository: FakeAdventureRepository(),
     placeRepository: places,
     weatherRepository: weather,
+    progressRepository: InMemoryProgressRepository(),
+    sensors: GameSensors(
+      location: FakeLocationService(),
+      compass: FakeCompassService(),
+      vibration: FakeVibrationService(),
+    ),
   );
 }
 
@@ -71,7 +82,7 @@ void main() {
 
     await tester.tap(find.text("Commencer l'aventure"));
     await tester.pumpAndSettle();
-    expect(find.text("L'écran de jeu arrive bientôt."), findsOneWidget);
+    expect(find.text('ÉNIGME'), findsOneWidget);
   });
 
   testWidgets("toucher « Carte » ouvre l'onglet Carte", (tester) async {
