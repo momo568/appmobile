@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../adventures/domain/entities/challenge.dart';
 import 'gps_challenge_view.dart';
 import 'placeholder_challenge.dart';
+import 'quiz_challenge_view.dart';
 
 /// Affiche le bon widget pour le défi d'une étape débloquée.
 ///
@@ -54,7 +55,11 @@ class ChallengeView extends StatelessWidget {
       // ex. `QuizChallengeView(challenge: c, onSolved: onSolved, ...)`.
       final QrChallenge c => _placeholder(c),
       final PhotoChallenge c => _placeholder(c),
-      final QuizChallenge c => _placeholder(c),
+      final QuizChallenge c => QuizChallengeView(
+        challenge: c,
+        onSolved: onSolved,
+        onFailed: onFailed,
+      ),
       final TrueFalseChallenge c => _placeholder(c),
       final TextChallenge c => _placeholder(c),
       final AnagramChallenge c => _placeholder(c),

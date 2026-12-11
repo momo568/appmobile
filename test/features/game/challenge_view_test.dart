@@ -96,9 +96,9 @@ void main() {
     ) async {
       // Arrange : préparer
       await tester.pumpWidget(
-        buildView(const QuizChallenge(choices: ['A', 'B'], answerIndex: 0)),
+        buildView(const VoiceChallenge(answers: ['forum'], locale: 'fr_FR')),
       );
-      expect(find.text('Défi « Quiz »'), findsOneWidget);
+      expect(find.text('Défi « Voix »'), findsOneWidget);
 
       // Act : agir, une seule action
       await tester.tap(find.text('Valider'));
@@ -114,7 +114,7 @@ void main() {
     ) async {
       // Arrange : préparer
       await tester.pumpWidget(
-        buildView(const QuizChallenge(choices: ['A', 'B'], answerIndex: 0)),
+        buildView(const VoiceChallenge(answers: ['forum'], locale: 'fr_FR')),
       );
 
       // Act : agir, une seule action
