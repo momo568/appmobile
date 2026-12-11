@@ -1,0 +1,74 @@
+import 'package:flutter/material.dart';
+
+import '../../../adventures/domain/entities/challenge.dart';
+import 'gps_challenge_view.dart';
+import 'placeholder_challenge.dart';
+
+/// Affiche le bon widget pour le défi d'une étape débloquée.
+///
+/// **Contrat commun** : chaque widget de défi reçoit
+/// - `challenge` : le défi **typé** (ex. `QuizChallenge`), avec ses champs ;
+/// - `onSolved` : à appeler quand le joueur réussit le défi ;
+/// - `onFailed` : à appeler après une mauvaise réponse.
+///
+/// L'énigme (`step.riddle`) est affichée par l'écran du jeu, au-dessus.
+/// Le widget de défi ne calcule ni le score ni l'attente de 30 secondes :
+/// c'est le rôle du GameCubit, qui reçoit ces deux appels.
+///
+/// Après une réponse, un défi se bloque. Après l'attente de 30 s, l'écran
+/// recrée ce widget avec une nouvelle `key` (ex. `ValueKey(nombreEssais)`) :
+/// le défi repart de zéro.
+class ChallengeView extends StatelessWidget {
+  const ChallengeView({
+    super.key,
+    required this.challenge,
+    required this.onSolved,
+    required this.onFailed,
+  });
+
+  final Challenge challenge;
+  final VoidCallback onSolved;
+  final VoidCallback onFailed;
+
+  @override
+  Widget build(BuildContext context) {
+    // switch exhaustif : `Challenge` est une sealed class avec une
+    // sous-classe par StepType. Si on ajoute un type, ce code ne compile
+    // plus tant qu'on ne lui a pas choisi un widget.
+    // `final QuizChallenge c` : si le défi est un quiz, `c` est déjà typé
+    // `QuizChallenge` (ses champs `choices`, `answerIndex` sont lisibles).
+    return switch (challenge) {
+      final GpsChallenge c => GpsChallengeView(
+        challenge: c,
+        onSolved: onSolved,
+        onFailed: onFailed,
+      ),
+
+      // Défis de Mahmoud (étape 4) : provisoires pour l'instant.
+      final CompassChallenge c => _placeholder(c),
+      final PuzzleChallenge c => _placeholder(c),
+      final ImageTapChallenge c => _placeholder(c),
+      final OrderChallenge c => _placeholder(c),
+
+      // Défis d'Oumaima : remplacer `_placeholder(c)` par le vrai widget,
+      // ex. `QuizChallengeView(challenge: c, onSolved: onSolved, ...)`.
+      final QrChallenge c => _placeholder(c),
+      final PhotoChallenge c => _placeholder(c),
+      final QuizChallenge c => _placeholder(c),
+      final TrueFalseChallenge c => _placeholder(c),
+      final TextChallenge c => _placeholder(c),
+      final AnagramChallenge c => _placeholder(c),
+      final CodeChallenge c => _placeholder(c),
+      final VoiceChallenge c => _placeholder(c),
+      final SoundChallenge c => _placeholder(c),
+    };
+  }
+
+  Widget _placeholder(Challenge challenge) {
+    return PlaceholderChallenge(
+      challenge: challenge,
+      onSolved: onSolved,
+      onFailed: onFailed,
+    );
+  }
+}
