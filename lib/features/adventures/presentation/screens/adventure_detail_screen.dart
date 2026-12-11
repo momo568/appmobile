@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
+import '../../../../core/theme/kenz_colors.dart';
 import '../../../../core/widgets/card_header.dart';
 import '../../../../core/widgets/route_map_preview.dart';
 import '../../../places/presentation/wikipedia_summary_card.dart';
@@ -120,6 +121,16 @@ class _DetailView extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (adventure.imageCredit case final credit?) ...[
+                  const SizedBox(height: 4),
+                  // Licence CC BY-SA : on doit citer l'auteur de la photo.
+                  Text(
+                    'Photo : $credit (Wikimedia Commons)',
+                    style: textTheme.labelSmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 6),
                 AdventureLocation(adventure: adventure),
                 const SizedBox(height: 14),
@@ -189,6 +200,25 @@ class _ChallengesCard extends StatelessWidget {
                   InfoChip(icon: type.icon, label: type.label),
               ],
             ),
+            if (adventure.photoCount > 0) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Icon(
+                    Icons.photo_library_outlined,
+                    color: context.kenzColors.gold,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '${pluralize(adventure.photoCount, 'photo', 'photos')} '
+                      'de lieux à débloquer : chaque étape réussie '
+                      'te révèle le lieu.',
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       ),

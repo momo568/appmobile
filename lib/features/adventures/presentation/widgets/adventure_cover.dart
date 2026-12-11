@@ -9,9 +9,9 @@ String adventureCoverHeroTag(String adventureId) =>
 /// Image de couverture d'une aventure, dans un `Hero` :
 /// en touchant une carte, l'image « vole » de la liste vers le détail.
 ///
-/// L'illustration (temples au coucher du soleil) est dessinée par Flutter
-/// avec un `CustomPainter` : pas de photo à télécharger, et elle reste nette
-/// à toutes les tailles. Sa palette dépend de l'aventure.
+/// On affiche la photo du site (dossier `assets/`). Si elle manque (nouvelle
+/// aventure ajoutée seulement dans le JSON), on dessine à la place une
+/// illustration de temples avec un `CustomPainter`.
 class AdventureCover extends StatelessWidget {
   const AdventureCover({super.key, required this.adventure});
 
@@ -23,10 +23,18 @@ class AdventureCover extends StatelessWidget {
       tag: adventureCoverHeroTag(adventure.id),
       child: Semantics(
         image: true,
-        label: 'Illustration : ruines antiques de ${adventure.city}',
-        child: CustomPaint(
-          painter: RuinsPainter(CoverPalette.forId(adventure.id)),
-          child: const SizedBox.expand(),
+        label: 'Photo : ruines antiques de ${adventure.city}',
+        child: Image.asset(
+          'assets/${adventure.image}',
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+          excludeFromSemantics: true,
+          // Photo absente ou illisible : illustration de secours.
+          errorBuilder: (context, error, stackTrace) => CustomPaint(
+            painter: RuinsPainter(CoverPalette.forId(adventure.id)),
+            child: const SizedBox.expand(),
+          ),
         ),
       ),
     );
