@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kenz/app/theme.dart';
+import 'package:kenz/features/game/domain/certificate.dart';
 import 'package:kenz/features/game/domain/game_result.dart';
 import 'package:kenz/features/game/presentation/screens/treasure_screen.dart';
 
@@ -60,6 +61,36 @@ void main() {
         find.text('Termine toutes les étapes pour obtenir le certificat.'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('« Partager le certificat » envoie le certificat', (
+      tester,
+    ) async {
+      final shared = <Certificate>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: TreasureScreen(
+            result: sbeitlaResult(),
+            share: (certificate) async => shared.add(certificate),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Partager le certificat'));
+      await tester.tap(find.text('Partager le certificat'));
+      await tester.pump();
+
+      expect(shared, hasLength(1));
+      expect(shared.single.code, 'SUFETULA');
+    });
+
+    testWidgets('pas de bouton de partage sans certificat', (tester) async {
+      await tester.pumpWidget(wrap(sbeitlaResult(solvedSteps: 13)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Partager le certificat'), findsNothing);
     });
 
     testWidgets('sans résultat : message simple', (tester) async {

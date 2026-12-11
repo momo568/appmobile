@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../../app/router.dart';
 import '../../../../core/theme/kenz_colors.dart';
@@ -8,14 +9,34 @@ import '../../domain/certificate.dart';
 import '../../domain/game_result.dart';
 import '../widgets/treasure_chest.dart';
 
+/// Ouvre le menu de partage du téléphone. Remplaçable dans les tests.
+typedef ShareCertificate = Future<void> Function(Certificate certificate);
+
+/// Partage réel : le menu Android (WhatsApp, Messenger, e-mail...).
+Future<void> shareWithSystem(Certificate certificate) async {
+  await SharePlus.instance.share(
+    ShareParams(
+      text: certificate.shareText,
+      subject: 'Mon certificat d’explorateur Kenz',
+    ),
+  );
+}
+
 /// Écran de fin d'aventure (route `/play/:id/treasure`, maquette
 /// `tresor.png`) : coffre qui s'ouvre, code secret, score, temps et
 /// certificat d'explorateur.
 class TreasureScreen extends StatelessWidget {
-  const TreasureScreen({super.key, required this.result});
+  const TreasureScreen({
+    super.key,
+    required this.result,
+    this.share = shareWithSystem,
+  });
 
   /// `null` si on arrive ici sans résultat (par exemple par un lien direct).
   final GameResult? result;
+
+  /// Partage du certificat (un faux dans les tests).
+  final ShareCertificate share;
 
   // Fond vert profond de la maquette : texte blanc toujours lisible,
   // en thème clair comme en thème sombre.
@@ -47,7 +68,7 @@ class TreasureScreen extends StatelessWidget {
             ),
             child: result == null
                 ? const _NoResult()
-                : _TreasureContent(result: result),
+                : _TreasureContent(result: result, share: share),
           ),
         ),
       ),
@@ -56,9 +77,10 @@ class TreasureScreen extends StatelessWidget {
 }
 
 class _TreasureContent extends StatelessWidget {
-  const _TreasureContent({required this.result});
+  const _TreasureContent({required this.result, required this.share});
 
   final GameResult result;
+  final ShareCertificate share;
 
   @override
   Widget build(BuildContext context) {
@@ -121,6 +143,9 @@ class _TreasureContent extends StatelessWidget {
                     else
                       const _MissingStepsNote(),
                     const SizedBox(height: 24),
+                    if (certificate != null)
+                      _ShareButton(onPressed: () => share(certificate)),
+                    const SizedBox(height: 8),
                     TextButton(
                       onPressed: () => context.go(AppRoutes.adventures),
                       style: TextButton.styleFrom(
@@ -312,6 +337,33 @@ class _CertificateCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Gros bouton doré « Partager le certificat ».
+class _ShareButton extends StatelessWidget {
+  const _ShareButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final gold = context.kenzColors;
+    return SizedBox(
+      width: double.infinity,
+      child: FilledButton.icon(
+        onPressed: onPressed,
+        style: FilledButton.styleFrom(
+          backgroundColor: gold.gold,
+          foregroundColor: const Color(0xFF3B2800),
+          minimumSize: const Size.fromHeight(56),
+          textStyle: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.w800),
+        ),
+        icon: const Icon(Icons.share),
+        label: const Text('Partager le certificat'),
       ),
     );
   }
