@@ -1,5 +1,11 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/adventures/domain/repositories/adventure_repository.dart';
+import '../features/adventures/presentation/cubit/adventure_detail_cubit.dart';
+import '../features/adventures/presentation/cubit/adventures_cubit.dart';
+import '../features/adventures/presentation/screens/adventure_detail_screen.dart';
+import '../features/adventures/presentation/screens/adventures_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import 'placeholder_screen.dart';
 import 'shell_scaffold.dart';
@@ -10,6 +16,12 @@ abstract final class AppRoutes {
   static const String map = '/map';
   static const String profile = '/profile';
   static const String settings = '/settings';
+
+  /// Détail d'une aventure : `/adventure/sbeitla`.
+  static String adventure(String id) => '/adventure/$id';
+
+  /// Jeu d'une aventure : `/play/sbeitla`.
+  static String play(String id) => '/play/$id';
 }
 
 /// Crée le routeur de l'application.
@@ -30,9 +42,13 @@ GoRouter createRouter() {
             routes: [
               GoRoute(
                 path: AppRoutes.adventures,
-                builder: (context, state) => const PlaceholderScreen(
-                  title: 'Aventures',
-                  message: 'La liste des aventures arrive bientôt.',
+                // Le Cubit vit tant que l'onglet existe : la liste et les
+                // filtres sont gardés quand on change d'onglet.
+                builder: (context, state) => BlocProvider(
+                  create: (context) =>
+                      AdventuresCubit(context.read<AdventureRepository>())
+                        ..load(),
+                  child: const AdventuresScreen(),
                 ),
               ),
             ],
@@ -62,6 +78,27 @@ GoRouter createRouter() {
         ],
       ),
       // Hors des onglets : l'écran prend toute la place, sans barre en bas.
+      // Route avec paramètre : `:id` est lu dans `state.pathParameters`.
+      GoRoute(
+        path: '/adventure/:id',
+        builder: (context, state) {
+          final id = state.pathParameters['id'] ?? '';
+          return BlocProvider(
+            create: (context) =>
+                AdventureDetailCubit(context.read<AdventureRepository>())
+                  ..load(id),
+            child: AdventureDetailScreen(adventureId: id),
+          );
+        },
+      ),
+      // Écran de jeu (partie de Mahmoud) : provisoire en attendant le GPS.
+      GoRoute(
+        path: '/play/:id',
+        builder: (context, state) => const PlaceholderScreen(
+          title: 'Jeu',
+          message: "L'écran de jeu arrive bientôt.",
+        ),
+      ),
       GoRoute(
         path: AppRoutes.settings,
         builder: (context, state) => const SettingsScreen(),
