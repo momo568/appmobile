@@ -3,10 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/places/domain/place_repository.dart';
 import '../features/settings/domain/settings_repository.dart';
 import '../features/settings/presentation/settings_cubit.dart';
 import '../features/settings/presentation/settings_state.dart';
 import '../features/settings/presentation/theme_preference_ui.dart';
+import '../features/weather/domain/weather_repository.dart';
 import 'router.dart';
 import 'theme.dart';
 
@@ -15,10 +17,18 @@ import 'theme.dart';
 /// StatefulWidget : le routeur doit être créé une seule fois,
 /// et pas à chaque reconstruction (par exemple quand le thème change).
 class KenzApp extends StatefulWidget {
-  const KenzApp({super.key, required this.settingsRepository});
+  const KenzApp({
+    super.key,
+    required this.settingsRepository,
+    required this.placeRepository,
+    required this.weatherRepository,
+  });
 
-  /// Reçu de `main.dart` (Hive) ou d'un test (fausse version en mémoire).
+  /// Les repositories sont reçus de `main.dart` (vraies versions)
+  /// ou d'un test (fausses versions en mémoire).
   final SettingsRepository settingsRepository;
+  final PlaceRepository placeRepository;
+  final WeatherRepository weatherRepository;
 
   @override
   State<KenzApp> createState() => _KenzAppState();
@@ -35,28 +45,39 @@ class _KenzAppState extends State<KenzApp> {
 
   @override
   Widget build(BuildContext context) {
-    // Le SettingsCubit est placé au-dessus de MaterialApp :
-    // tous les écrans peuvent le lire.
-    return BlocProvider(
-      create: (_) => SettingsCubit(widget.settingsRepository),
-      child: BlocBuilder<SettingsCubit, SettingsState>(
-        // On reconstruit MaterialApp seulement si le thème change.
-        buildWhen: (previous, current) =>
-            previous.themePreference != current.themePreference,
-        builder: (context, settings) {
-          return MaterialApp.router(
-            title: 'Kenz',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.light,
-            darkTheme: AppTheme.dark,
-            themeMode: settings.themePreference.themeMode,
-            // Interface en français, y compris les textes de Material.
-            locale: const Locale('fr'),
-            supportedLocales: const [Locale('fr')],
-            localizationsDelegates: GlobalMaterialLocalizations.delegates,
-            routerConfig: _router,
-          );
-        },
+    // Les repositories et le SettingsCubit sont placés au-dessus de
+    // MaterialApp : tous les écrans et widgets peuvent les lire avec
+    // context.read (par exemple WikipediaSummaryCard).
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<PlaceRepository>.value(
+          value: widget.placeRepository,
+        ),
+        RepositoryProvider<WeatherRepository>.value(
+          value: widget.weatherRepository,
+        ),
+      ],
+      child: BlocProvider(
+        create: (_) => SettingsCubit(widget.settingsRepository),
+        child: BlocBuilder<SettingsCubit, SettingsState>(
+          // On reconstruit MaterialApp seulement si le thème change.
+          buildWhen: (previous, current) =>
+              previous.themePreference != current.themePreference,
+          builder: (context, settings) {
+            return MaterialApp.router(
+              title: 'Kenz',
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.light,
+              darkTheme: AppTheme.dark,
+              themeMode: settings.themePreference.themeMode,
+              // Interface en français, y compris les textes de Material.
+              locale: const Locale('fr'),
+              supportedLocales: const [Locale('fr')],
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              routerConfig: _router,
+            );
+          },
+        ),
       ),
     );
   }

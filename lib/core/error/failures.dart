@@ -1,10 +1,11 @@
 import 'package:equatable/equatable.dart';
 
-/// Erreur « métier » renvoyée par un repository à la couche presentation.
+/// Erreur « métier » levée par un repository et attrapée par un Cubit.
 ///
 /// `sealed` : la liste des erreurs possibles est fermée, donc un `switch`
 /// sur un [Failure] doit traiter tous les cas (le compilateur le vérifie).
-sealed class Failure extends Equatable {
+/// `implements Exception` : on peut la lever avec `throw`.
+sealed class Failure extends Equatable implements Exception {
   const Failure(this.message);
 
   /// Message en français, affichable à l'utilisateur.

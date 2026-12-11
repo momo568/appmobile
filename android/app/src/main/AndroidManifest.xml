@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Wikipédia, Open-Meteo, JSON des aventures et tuiles de la carte. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
-        android:label="kenz"
+        android:label="Kenz"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

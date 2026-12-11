@@ -4,7 +4,13 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import 'app/app.dart';
 import 'app/app_bloc_observer.dart';
+import 'core/network/dio_client.dart';
+import 'features/places/data/place_local_data_source.dart';
+import 'features/places/data/place_remote_data_source.dart';
+import 'features/places/data/place_repository_impl.dart';
 import 'features/settings/data/hive_settings_repository.dart';
+import 'features/weather/data/weather_remote_data_source.dart';
+import 'features/weather/data/weather_repository_impl.dart';
 
 Future<void> main() async {
   // Obligatoire avant d'utiliser un plugin (ici Hive) avant runApp.
@@ -15,9 +21,23 @@ Future<void> main() async {
   final settingsBox = await Hive.openBox<dynamic>(
     HiveSettingsRepository.boxName,
   );
+  final placesBox = await Hive.openBox<dynamic>(PlaceLocalDataSource.boxName);
+
+  // Un seul client HTTP pour toutes les API.
+  final dio = DioClient.create();
 
   // Affiche chaque changement d'état des Cubits dans la console.
   Bloc.observer = const AppBlocObserver();
 
-  runApp(KenzApp(settingsRepository: HiveSettingsRepository(settingsBox)));
+  // On assemble ici les vraies implémentations (couche data).
+  runApp(
+    KenzApp(
+      settingsRepository: HiveSettingsRepository(settingsBox),
+      placeRepository: PlaceRepositoryImpl(
+        remote: PlaceRemoteDataSource(dio),
+        local: PlaceLocalDataSource(placesBox),
+      ),
+      weatherRepository: WeatherRepositoryImpl(WeatherRemoteDataSource(dio)),
+    ),
+  );
 }

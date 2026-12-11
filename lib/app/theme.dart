@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/theme/kenz_colors.dart';
+
 /// Thèmes clair et sombre de Kenz (Material 3, activé par défaut).
 ///
 /// Toutes les couleurs sont calculées à partir d'une seule couleur de base
@@ -16,6 +18,26 @@ abstract final class AppTheme {
       seedColor: seedColor,
       brightness: brightness,
     );
-    return ThemeData(colorScheme: colorScheme);
+    return ThemeData(
+      colorScheme: colorScheme,
+      // Cartes des maquettes : sans ombre, très arrondies, sur le fond teinté.
+      cardTheme: CardThemeData(
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        color: colorScheme.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      ),
+      // Grand bouton principal en forme de pilule (« Commencer l'aventure »).
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(56),
+          shape: const StadiumBorder(),
+          textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+        ),
+      ),
+      extensions: [
+        brightness == Brightness.light ? KenzColors.light : KenzColors.dark,
+      ],
+    );
   }
 }
