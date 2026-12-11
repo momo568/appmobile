@@ -12,6 +12,7 @@
       "lat": 35.2403,
       "lon": 9.1197,
       "image": "images/sbeitla/cover.jpg",
+      "imageCredit": "Skander Zarrad · CC BY-SA 4.0",
       "description": "Parcours la ville romaine de Sufetula, de l'arc de Dioclétien au théâtre au bord de l'oued. À chaque étape, gagne une lettre : à la fin, elles forment le code du trésor.",
       "secretCode": "SUFETULA",
       "coordsVerified": false,
@@ -25,6 +26,8 @@
           "riddle": "Avant d'entrer dans la ville antique, passe par la maison qui garde ses trésors. Scanne le code Kenz à l'accueil.",
           "qrCode": "KENZ-SBEITLA-01",
           "fallbackQuestion": { "question": "Comment s'appelait Sbeitla à l'époque romaine ?", "answers": ["sufetula"] },
+          "photo": "images/sbeitla/musee.jpg",
+          "photoCredit": "Afek91 · CC0",
           "hints": ["C'est le bâtiment près de l'entrée du site."]
         },
         {
@@ -39,6 +42,8 @@
           "tolerance": 20,
           "holdSeconds": 3,
           "letter": "S",
+          "photo": "images/sbeitla/arc-diocletien.jpg",
+          "photoCredit": "Josep M. Gracia · CC BY-SA 4.0",
           "hints": ["Je suis au sud du site.", "Le forum est droit devant toi, vers le nord."]
         },
         {
@@ -49,6 +54,8 @@
           "type": "photo",
           "riddle": "Sufetula était riche grâce à un arbre. Trouve l'endroit où l'on pressait ses fruits.",
           "instruction": "Prends en photo une cuve ou une pierre de pressoir.",
+          "photo": "images/sbeitla/huilerie.jpg",
+          "photoCredit": "Dennis G. Jarvis · CC BY-SA 2.0",
           "hints": ["Cet arbre pousse partout en Tunisie.", "On en tire une huile."]
         },
         {
@@ -61,6 +68,8 @@
           "image": "images/sbeitla/mosaique.jpg",
           "grid": 3,
           "letter": "U",
+          "photo": "images/sbeitla/thermes.jpg",
+          "photoCredit": "Dennis G. Jarvis · CC BY-SA 2.0",
           "hints": ["Commence par les coins."]
         },
         {
@@ -72,6 +81,8 @@
           "riddle": "Suis la grande route droite vers le nord. Remets les lettres dans l'ordre pour retrouver le nom antique de la ville.",
           "scrambled": "TALEUSUF",
           "answers": ["sufetula"],
+          "photo": "images/sbeitla/rue-pavee.jpg",
+          "photoCredit": "Josep M. Gracia · CC BY-SA 4.0",
           "hints": ["Le mot commence par S."]
         },
         {
@@ -84,6 +95,8 @@
           "choices": ["Antonin le Pieux", "Jules César", "Néron", "Constantin"],
           "answer": 0,
           "letter": "F",
+          "photo": "images/sbeitla/arc-antonin.jpg",
+          "photoCredit": "Skander Zarrad · CC BY-SA 4.0",
           "hints": ["Son surnom veut dire « le pieux »."]
         },
         {
@@ -96,6 +109,8 @@
           "answers": ["forum"],
           "locale": "fr_FR",
           "letter": "E",
+          "photo": "images/sbeitla/forum.jpg",
+          "photoCredit": "Jean-Pierre Dalbéra · CC BY 2.0",
           "hints": ["Le mot latin compte 5 lettres."]
         },
         {
@@ -108,6 +123,8 @@
           "image": "images/sbeitla/capitole.jpg",
           "target": { "x": 0.5, "y": 0.45, "radius": 0.15 },
           "letter": "T",
+          "photo": "images/sbeitla/capitole.jpg",
+          "photoCredit": "Carole Raddato · CC BY-SA 2.0",
           "hints": ["Le roi des dieux est au centre."]
         },
         {
@@ -125,6 +142,8 @@
             "Bataille de Sufetula (647)"
           ],
           "letter": "U",
+          "photo": "images/sbeitla/basilique-bellator.jpg",
+          "photoCredit": "Nadhmi Kerkeni · CC BY-SA 3.0",
           "hints": ["Les Romains sont arrivés avant les églises."]
         },
         {
@@ -135,6 +154,8 @@
           "type": "photo",
           "riddle": "Dans cette église se cache un bassin décoré de mosaïques, où l'on baptisait les fidèles. Trouve-le.",
           "instruction": "Prends en photo le baptistère.",
+          "photo": "images/sbeitla/eglise-vitalis.jpg",
+          "photoCredit": "Carole Raddato · CC BY-SA 2.0",
           "hints": ["Cherche une cuve creusée dans le sol."]
         },
         {
@@ -146,6 +167,8 @@
           "riddle": "Ces petites forteresses ont été construites pour défendre la ville. Quel empire les a bâties ?",
           "answers": ["byzantin", "byzantins", "empire byzantin", "byzance"],
           "letter": "L",
+          "photo": "images/sbeitla/fortin-byzantin.jpg",
+          "photoCredit": "Dennis G. Jarvis · CC BY-SA 2.0",
           "hints": ["Sa capitale était Constantinople."]
         },
         {
@@ -157,6 +180,8 @@
           "riddle": "Monte sur la scène face à l'oued et teste l'acoustique : chante, récite ou applaudis !",
           "minSeconds": 10,
           "minDecibels": 55,
+          "photo": "images/sbeitla/theatre.jpg",
+          "photoCredit": "Dennis G. Jarvis · CC BY-SA 2.0",
           "hints": ["Le théâtre est au bord de l'oued Sbeïtla."]
         },
         {
@@ -169,6 +194,8 @@
           "statement": "Ce pont-aqueduc traverse l'oued Sbeïtla et mesure une cinquantaine de mètres.",
           "answer": true,
           "letter": "A",
+          "photo": "images/sbeitla/pont-aqueduc.jpg",
+          "photoCredit": "Royonx · CC BY-SA 3.0",
           "hints": ["L'eau venait d'une source dans le lit de l'oued."]
         },
         {
@@ -179,6 +206,8 @@
           "type": "code",
           "riddle": "Retourne au Capitole. Entre le code formé par les lettres que tu as gagnées pour ouvrir le trésor.",
           "answers": ["sufetula"],
+          "photo": "images/sbeitla/cover.jpg",
+          "photoCredit": "Skander Zarrad · CC BY-SA 4.0",
           "hints": ["Tes lettres sont dans l'onglet Profil.", "C'est le nom romain de la ville."]
         }
       ]

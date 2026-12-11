@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/adventures/domain/repositories/adventure_repository.dart';
 import '../features/places/domain/place_repository.dart';
 import '../features/settings/domain/settings_repository.dart';
 import '../features/settings/presentation/settings_cubit.dart';
@@ -20,6 +21,7 @@ class KenzApp extends StatefulWidget {
   const KenzApp({
     super.key,
     required this.settingsRepository,
+    required this.adventureRepository,
     required this.placeRepository,
     required this.weatherRepository,
   });
@@ -27,6 +29,7 @@ class KenzApp extends StatefulWidget {
   /// Les repositories sont reçus de `main.dart` (vraies versions)
   /// ou d'un test (fausses versions en mémoire).
   final SettingsRepository settingsRepository;
+  final AdventureRepository adventureRepository;
   final PlaceRepository placeRepository;
   final WeatherRepository weatherRepository;
 
@@ -50,6 +53,9 @@ class _KenzAppState extends State<KenzApp> {
     // context.read (par exemple WikipediaSummaryCard).
     return MultiRepositoryProvider(
       providers: [
+        RepositoryProvider<AdventureRepository>.value(
+          value: widget.adventureRepository,
+        ),
         RepositoryProvider<PlaceRepository>.value(
           value: widget.placeRepository,
         ),

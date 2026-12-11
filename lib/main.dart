@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import 'app/app.dart';
 import 'app/app_bloc_observer.dart';
 import 'core/network/dio_client.dart';
+import 'features/adventures/data/datasources/adventure_local_data_source.dart';
+import 'features/adventures/data/datasources/adventure_remote_data_source.dart';
+import 'features/adventures/data/repositories/adventure_repository_impl.dart';
 import 'features/places/data/place_local_data_source.dart';
 import 'features/places/data/place_remote_data_source.dart';
 import 'features/places/data/place_repository_impl.dart';
@@ -33,6 +37,11 @@ Future<void> main() async {
   runApp(
     KenzApp(
       settingsRepository: HiveSettingsRepository(settingsBox),
+      // Aventures : notre API sur GitHub Pages, sinon la copie dans les assets.
+      adventureRepository: AdventureRepositoryImpl(
+        DioAdventureRemoteDataSource(dio),
+        AssetAdventureLocalDataSource(rootBundle),
+      ),
       placeRepository: PlaceRepositoryImpl(
         remote: PlaceRemoteDataSource(dio),
         local: PlaceLocalDataSource(placesBox),
