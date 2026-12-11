@@ -31,6 +31,10 @@ dependencies:
   latlong2: ^0.10.1
   # Scan des QR codes (défi qr)
   mobile_scanner: ^7.5.0
+  # Capteurs du jeu : GPS, boussole, vibrations (chaud / froid)
+  geolocator: ^14.2.0
+  flutter_compass: ^0.8.1
+  vibration: ^3.3.0
 
 dev_dependencies:
   flutter_test:
