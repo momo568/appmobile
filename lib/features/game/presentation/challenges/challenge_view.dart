@@ -4,6 +4,7 @@ import '../../../adventures/domain/entities/challenge.dart';
 import 'gps_challenge_view.dart';
 import 'placeholder_challenge.dart';
 import 'quiz_challenge_view.dart';
+import 'text_challenge_view.dart';
 import 'true_false_challenge_view.dart';
 
 /// Affiche le bon widget pour le défi d'une étape débloquée.
@@ -66,7 +67,11 @@ class ChallengeView extends StatelessWidget {
         onSolved: onSolved,
         onFailed: onFailed,
       ),
-      final TextChallenge c => _placeholder(c),
+      final TextChallenge c => TextChallengeView(
+        challenge: c,
+        onSolved: onSolved,
+        onFailed: onFailed,
+      ),
       final AnagramChallenge c => _placeholder(c),
       final CodeChallenge c => _placeholder(c),
       final VoiceChallenge c => _placeholder(c),
