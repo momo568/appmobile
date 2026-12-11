@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../domain/setting_switch.dart';
 import '../domain/theme_preference.dart';
 import 'settings_cubit.dart';
+import 'setting_switch_ui.dart';
 import 'settings_state.dart';
 import 'theme_preference_ui.dart';
 
@@ -46,7 +48,31 @@ class SettingsScreen extends StatelessWidget {
               );
             },
           ),
-          // Sons, vibrations et mode démo : ajoutés à l'étape « Jeu GPS ».
+          const SizedBox(height: 32),
+          Semantics(
+            header: true,
+            child: Text('Jeu', style: Theme.of(context).textTheme.titleMedium),
+          ),
+          const SizedBox(height: 4),
+          // Un interrupteur par valeur de l'enum (sons, vibrations, démo).
+          BlocBuilder<SettingsCubit, SettingsState>(
+            builder: (context, state) {
+              return Column(
+                children: [
+                  for (final setting in SettingSwitch.values)
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      secondary: Icon(setting.icon),
+                      title: Text(setting.label),
+                      subtitle: Text(setting.description),
+                      value: state.isOn(setting),
+                      onChanged: (value) =>
+                          context.read<SettingsCubit>().toggle(setting, value),
+                    ),
+                ],
+              );
+            },
+          ),
         ],
       ),
     );
