@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../adventures/domain/entities/challenge.dart';
+import 'anagram_challenge_view.dart';
+import 'code_challenge_view.dart';
 import 'gps_challenge_view.dart';
 import 'placeholder_challenge.dart';
+import 'qr_challenge_view.dart';
+import 'quiz_challenge_view.dart';
+import 'text_challenge_view.dart';
+import 'true_false_challenge_view.dart';
 
 /// Affiche le bon widget pour le défi d'une étape débloquée.
 ///
@@ -52,13 +58,37 @@ class ChallengeView extends StatelessWidget {
 
       // Défis d'Oumaima : remplacer `_placeholder(c)` par le vrai widget,
       // ex. `QuizChallengeView(challenge: c, onSolved: onSolved, ...)`.
-      final QrChallenge c => _placeholder(c),
+      final QrChallenge c => QrChallengeView(
+        challenge: c,
+        onSolved: onSolved,
+        onFailed: onFailed,
+      ),
       final PhotoChallenge c => _placeholder(c),
-      final QuizChallenge c => _placeholder(c),
-      final TrueFalseChallenge c => _placeholder(c),
-      final TextChallenge c => _placeholder(c),
-      final AnagramChallenge c => _placeholder(c),
-      final CodeChallenge c => _placeholder(c),
+      final QuizChallenge c => QuizChallengeView(
+        challenge: c,
+        onSolved: onSolved,
+        onFailed: onFailed,
+      ),
+      final TrueFalseChallenge c => TrueFalseChallengeView(
+        challenge: c,
+        onSolved: onSolved,
+        onFailed: onFailed,
+      ),
+      final TextChallenge c => TextChallengeView(
+        challenge: c,
+        onSolved: onSolved,
+        onFailed: onFailed,
+      ),
+      final AnagramChallenge c => AnagramChallengeView(
+        challenge: c,
+        onSolved: onSolved,
+        onFailed: onFailed,
+      ),
+      final CodeChallenge c => CodeChallengeView(
+        challenge: c,
+        onSolved: onSolved,
+        onFailed: onFailed,
+      ),
       final VoiceChallenge c => _placeholder(c),
       final SoundChallenge c => _placeholder(c),
     };
