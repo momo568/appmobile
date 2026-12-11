@@ -1,0 +1,83 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kenz/app/theme.dart';
+import 'package:kenz/features/game/domain/game_result.dart';
+import 'package:kenz/features/game/presentation/screens/treasure_screen.dart';
+
+GameResult sbeitlaResult({int solvedSteps = 14}) => GameResult(
+  adventureId: 'sbeitla',
+  adventureTitle: 'Le secret de Sufetula',
+  score: 1340,
+  duration: const Duration(hours: 2, minutes: 12),
+  letters: const ['S', 'U', 'F', 'E', 'T', 'U', 'L', 'A'],
+  solvedSteps: solvedSteps,
+  totalSteps: 14,
+  finishedAt: DateTime(2026, 12, 10, 17, 30),
+);
+
+Widget wrap(GameResult? result) => MaterialApp(
+  theme: AppTheme.light,
+  home: TreasureScreen(result: result),
+);
+
+void main() {
+  group('TreasureScreen', () {
+    testWidgets('affiche le code, le score, le temps et les étapes', (
+      tester,
+    ) async {
+      await tester.pumpWidget(wrap(sbeitlaResult()));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Trésor trouvé !'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Code du trésor : SUFETULA'),
+        findsOneWidget,
+      );
+      expect(find.text('1 340'), findsOneWidget);
+      expect(find.text('2 h 12'), findsOneWidget);
+      expect(find.text('14/14'), findsOneWidget);
+    });
+
+    testWidgets('toutes les étapes réussies : certificat d’explorateur', (
+      tester,
+    ) async {
+      await tester.pumpWidget(wrap(sbeitlaResult()));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Certificat d’explorateur'), findsOneWidget);
+      expect(find.text('Le secret de Sufetula · 10 déc. 2026'), findsOneWidget);
+    });
+
+    testWidgets('une étape manquante : pas de certificat (règle 10)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(wrap(sbeitlaResult(solvedSteps: 13)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Aventure terminée'), findsOneWidget);
+      expect(find.text('Certificat d’explorateur'), findsNothing);
+      expect(
+        find.text('Termine toutes les étapes pour obtenir le certificat.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('sans résultat : message simple', (tester) async {
+      await tester.pumpWidget(wrap(null));
+
+      expect(find.text('Aucun résultat à afficher.'), findsOneWidget);
+      expect(find.text('Certificat d’explorateur'), findsNothing);
+    });
+
+    testWidgets('tient sur un petit téléphone en paysage', (tester) async {
+      tester.view.physicalSize = const Size(640, 360);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(wrap(sbeitlaResult()));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+    });
+  });
+}
