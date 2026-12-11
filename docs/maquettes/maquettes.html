@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Kenz – Maquettes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block" rel="stylesheet">
+<style>
+  /* Palette Material 3 générée à partir de la couleur de base #0F6E56 */
+  :root {
+    --primary: #0F6E56; --on-primary: #FFFFFF;
+    --primary-container: #A6F2D6; --on-primary-container: #002117;
+    --secondary: #4B635A; --secondary-container: #CDE9DC; --on-secondary-container: #072019;
+    --tertiary: #3F6375; --tertiary-container: #C3E8FD;
+    --surface: #F5FBF7; --surface-low: #EFF5F1; --surface-container: #E9EFEB; --surface-high: #E3EAE5;
+    --on-surface: #171D1A; --on-surface-variant: #3F4945; --outline: #6F7975; --outline-variant: #BFC9C3;
+    --gold: #E2A72E; --gold-light: #F7D58A; --gold-dark: #9A6A0C; --sand: #F3E3C7;
+    --hot: #E4572E;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #DCE5E0; color: var(--on-surface);
+         display: flex; gap: 40px; padding: 48px; align-items: flex-start; }
+  body.single { padding: 0; gap: 0; background: var(--surface); }
+  .ms { font-family: 'Material Symbols Rounded'; font-weight: normal; font-style: normal; font-size: 24px; line-height: 1;
+        letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; direction: ltr;
+        -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga'; vertical-align: middle;
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .ms.fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+  .phone { width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--surface);
+           border-radius: 44px; box-shadow: 0 30px 60px rgba(4,56,44,.25), 0 0 0 10px #10241D; flex-shrink: 0; }
+  body.single .phone { border-radius: 0; box-shadow: none; }
+  body.single .phone:not(.show) { display: none; }
+
+  .status { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px;
+            font-size: 14px; font-weight: 600; }
+  .status .ms { font-size: 17px; margin-left: 2px; }
+
+  /* Barre de navigation (NavigationBar Material 3) */
+  .navbar { position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: var(--surface-container);
+            display: flex; justify-content: space-around; align-items: center; padding-bottom: 4px; }
+  .navbar .dest { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600;
+                  color: var(--on-surface-variant); width: 96px; }
+  .navbar .pill { width: 64px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; }
+  .navbar .dest.on { color: var(--on-surface); }
+  .navbar .dest.on .pill { background: var(--secondary-container); color: var(--on-secondary-container); }
+
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 8px;
+          border: 1px solid var(--outline-variant); font-size: 13px; font-weight: 600; color: var(--on-surface-variant);
+          white-space: nowrap; background: var(--surface); }
+  .chip.on { background: var(--secondary-container); border-color: transparent; color: var(--on-secondary-container); }
+  .chip .ms { font-size: 18px; }
+
+  /* ---------- 1. Liste des aventures ---------- */
+  .s1 .head { display: flex; align-items: center; justify-content: space-between; padding: 6px 20px 0; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 22px; color: var(--primary); letter-spacing: -.3px; }
+  .logo .mark { width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(140deg, #13876A, #0B5040);
+                display: flex; align-items: center; justify-content: center; color: var(--gold-light); box-shadow: 0 4px 10px rgba(15,110,86,.3); }
+  .iconbtn { width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; color: var(--on-surface-variant); }
+  .s1 h1 { font-size: 26px; font-weight: 800; letter-spacing: -.5px; padding: 14px 20px 2px; line-height: 1.15; }
+  .s1 .sub { padding: 0 20px; color: var(--on-surface-variant); font-size: 14px; }
+  .search { margin: 16px 20px 12px; height: 52px; border-radius: 26px; background: var(--surface-high); display: flex; align-items: center;
+            gap: 12px; padding: 0 18px; color: var(--on-surface-variant); font-size: 15px; }
+  .chips { display: flex; gap: 8px; padding: 0 20px; overflow: hidden; }
+  .section { display: flex; justify-content: space-between; align-items: baseline; padding: 20px 20px 10px; }
+  .section h2 { font-size: 17px; font-weight: 800; }
+  .section a { font-size: 13px; font-weight: 700; color: var(--primary); }
+  .feature { margin: 0 20px; border-radius: 28px; background: #fff; overflow: hidden; box-shadow: 0 8px 24px rgba(23,29,26,.10); }
+  .feature .img { height: 172px; position: relative; }
+  .feature .img svg { display: block; }
+  .badge { position: absolute; top: 14px; display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 12px;
+           border-radius: 14px; font-size: 12px; font-weight: 700; }
+  .badge.diff { left: 14px; background: rgba(255,255,255,.92); color: #8A5A00; }
+  .badge.new { right: 14px; background: var(--primary); color: #fff; }
+  .feature .body { padding: 14px 18px 16px; }
+  .feature h3 { font-size: 20px; font-weight: 800; letter-spacing: -.3px; }
+  .place { display: flex; align-items: center; gap: 4px; color: var(--on-surface-variant); font-size: 13.5px; margin-top: 4px; }
+  .place .ms { font-size: 18px; color: var(--primary); }
+  .meta { display: flex; gap: 6px; margin-top: 12px; }
+  .meta > span { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; background: var(--surface-container);
+               padding: 6px 9px; border-radius: 10px; color: var(--on-surface-variant); }
+  .meta .ms { font-size: 16px; }
+  .meta .gold { background: #FBEFD2; color: #7A5306; }
+  .soon { display: flex; gap: 12px; padding: 0 20px; }
+  .mini { width: 168px; height: 112px; border-radius: 22px; position: relative; overflow: hidden; flex-shrink: 0; color: #fff; padding: 12px 14px;
+          display: flex; flex-direction: column; justify-content: flex-end; }
+  .mini b { font-size: 15px; font-weight: 800; }
+  .mini small { font-size: 12px; opacity: .9; }
+  .mini .lock { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 15px; background: rgba(0,0,0,.28);
+                display: flex; align-items: center; justify-content: center; }
+  .mini .lock .ms { font-size: 18px; }
+
+  /* ---------- 2. Écran de jeu ---------- */
+  .s2 { background: linear-gradient(180deg, #F5FBF7 0%, #EAF4EF 100%); }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 4px; height: 56px; }
+  .topbar .t { text-align: center; }
+  .topbar .t b { display: block; font-size: 15px; font-weight: 800; }
+  .topbar .t small { font-size: 12px; color: var(--on-surface-variant); font-weight: 600; }
+  .score { display: inline-flex; align-items: center; gap: 4px; background: #FBEFD2; color: #7A5306; font-weight: 800; font-size: 13px;
+           height: 32px; padding: 0 12px; border-radius: 16px; }
+  .score .ms { font-size: 18px; color: var(--gold); }
+  .steps { display: flex; gap: 4px; padding: 6px 20px 0; }
+  .steps i { flex: 1; height: 6px; border-radius: 3px; background: var(--outline-variant); }
+  .steps i.done { background: var(--primary); }
+  .steps i.now { background: var(--gold); flex: 2.2; box-shadow: 0 0 0 3px rgba(226,167,46,.25); }
+  .code { margin: 16px 20px 0; display: flex; align-items: center; justify-content: space-between; }
+  .code .lbl { font-size: 12px; font-weight: 700; color: var(--on-surface-variant); text-transform: uppercase; letter-spacing: .8px; }
+  .tiles { display: flex; gap: 5px; }
+  .tiles span { width: 28px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+                font-weight: 800; font-size: 16px; border: 1.5px dashed var(--outline-variant); color: var(--outline); }
+  .tiles span.got { border: none; background: linear-gradient(160deg, var(--gold-light), var(--gold)); color: #4A3200; box-shadow: 0 2px 6px rgba(154,106,12,.35); }
+  .tiles span.next { border-color: var(--gold); color: var(--gold); }
+  .riddle { margin: 16px 20px 0; background: #fff; border-radius: 24px; padding: 16px 18px; box-shadow: 0 6px 18px rgba(23,29,26,.07);
+            border-left: 5px solid var(--primary); }
+  .riddle .lbl { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: .8px; }
+  .riddle .lbl .ms { font-size: 18px; }
+  .riddle p { margin-top: 8px; font-size: 16px; line-height: 1.45; font-weight: 500; }
+  .compass { width: 236px; height: 236px; margin: 22px auto 0; position: relative; }
+  .dist { text-align: center; margin-top: 10px; }
+  .dist b { font-size: 44px; font-weight: 800; letter-spacing: -1.5px; }
+  .dist b small { font-size: 22px; margin-left: 2px; }
+  .dist div { font-size: 13px; color: var(--on-surface-variant); font-weight: 600; margin-top: -2px; }
+  .heat { margin: 14px 28px 0; }
+  .heat .bar { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #5AA9E6, #9FD8C4, #F6C453, #F08A3C, #E4572E); position: relative; }
+  .heat .bar i { position: absolute; left: 72%; top: -5px; width: 20px; height: 20px; border-radius: 10px; background: #fff;
+                 border: 4px solid var(--hot); box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .heat .lbls { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: var(--on-surface-variant); margin-top: 8px; }
+  .heat .lbls .h { color: var(--hot); }
+  .actions { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px 26px; background: #fff; border-radius: 28px 28px 0 0;
+             box-shadow: 0 -6px 20px rgba(23,29,26,.08); }
+  .actions .row { display: flex; gap: 12px; }
+  .btn { height: 56px; border-radius: 28px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; font-size: 15px; }
+  .btn.outline { border: 1.5px solid var(--outline); color: var(--primary); padding: 0 18px; }
+  .btn.filled { flex: 1; background: var(--primary); color: #fff; }
+  .btn.locked { flex: 1; background: var(--surface-high); color: var(--on-surface-variant); }
+  .actions .hint { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; color: var(--on-surface-variant);
+                   font-weight: 600; margin-bottom: 12px; }
+  .actions .hint .ms { font-size: 18px; color: var(--gold-dark); }
+
+  /* ---------- 3. Carte des souvenirs ---------- */
+  .s3 .map { position: absolute; inset: 0; }
+  .floating { position: absolute; left: 16px; right: 16px; top: 52px; }
+  .floating .search { margin: 0; background: #fff; box-shadow: 0 4px 14px rgba(23,29,26,.12); }
+  .floating .search .av { margin-left: auto; width: 32px; height: 32px; border-radius: 16px; background: var(--primary); color: #fff;
+                          font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .floating .chips { padding: 10px 0 0; gap: 6px; }
+  .floating .chip { padding: 0 11px; }
+  .floating .chip { background: #fff; border-color: transparent; box-shadow: 0 2px 8px rgba(23,29,26,.10); }
+  .floating .chip.on { background: var(--secondary-container); }
+  .pin { position: absolute; transform: translate(-50%, -100%); }
+  .pin.photo { width: 52px; height: 60px; }
+  .pin.photo .ph { width: 52px; height: 52px; border-radius: 16px; border: 3px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,.25); }
+  .pin.photo::after { content: ''; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); border: 7px solid transparent; border-top-color: #fff; border-bottom: 0; }
+  .pin.photo.sel .ph { border-color: var(--gold); width: 60px; height: 60px; }
+  .pin.photo.sel { width: 60px; height: 68px; }
+  .pin.photo.sel::after { border-top-color: var(--gold); }
+  .pin.step { width: 34px; height: 34px; border-radius: 17px; background: var(--primary); color: #fff; display: flex; align-items: center;
+              justify-content: center; border: 3px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.25); transform: translate(-50%, -50%); }
+  .pin.step .ms { font-size: 18px; }
+  .pin.near { width: 30px; height: 30px; border-radius: 15px; background: #fff; color: var(--tertiary); display: flex; align-items: center;
+              justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.2); transform: translate(-50%, -50%); }
+  .pin.near .ms { font-size: 18px; }
+  .me { position: absolute; width: 20px; height: 20px; border-radius: 10px; background: #1A73E8; border: 3px solid #fff;
+        box-shadow: 0 0 0 10px rgba(26,115,232,.18); transform: translate(-50%, -50%); }
+  .locate { position: absolute; right: 16px; top: 196px; width: 48px; height: 48px; border-radius: 16px; background: #fff; color: var(--primary);
+            display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0,0,0,.15); }
+  .osm { position: absolute; left: 12px; top: 506px; font-size: 10.5px; background: rgba(255,255,255,.85); padding: 2px 6px; border-radius: 4px; color: #444; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 80px; background: var(--surface); border-radius: 28px 28px 0 0; padding: 10px 20px 16px;
+           box-shadow: 0 -6px 24px rgba(23,29,26,.14); }
+  .sheet .handle { width: 36px; height: 4px; border-radius: 2px; background: var(--outline-variant); margin: 0 auto 14px; }
+  .sheet .row { display: flex; gap: 14px; }
+  .sheet .thumb { width: 84px; height: 84px; border-radius: 18px; flex-shrink: 0; }
+  .sheet h3 { font-size: 17px; font-weight: 800; line-height: 1.2; }
+  .sheet .when { font-size: 12.5px; color: var(--on-surface-variant); margin-top: 3px; font-weight: 600; }
+  .sheet p { font-size: 13.5px; color: var(--on-surface-variant); margin-top: 6px; line-height: 1.4; }
+  .audio { margin-top: 12px; display: flex; align-items: center; gap: 10px; background: var(--surface-container); border-radius: 16px; padding: 8px 12px 8px 8px; }
+  .audio .play { width: 36px; height: 36px; border-radius: 18px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; }
+  .audio .wave { flex: 1; display: flex; align-items: center; gap: 2px; height: 26px; }
+  .audio .wave i { flex: 1; background: var(--primary); opacity: .55; border-radius: 2px; }
+  .audio .wave i.p { opacity: 1; }
+  .audio small { font-size: 12px; font-weight: 700; color: var(--on-surface-variant); }
+  .fab { position: absolute; right: 16px; bottom: 300px; height: 56px; padding: 0 20px 0 16px; border-radius: 18px; background: var(--primary-container);
+         color: var(--on-primary-container); display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 14.5px;
+         box-shadow: 0 6px 16px rgba(15,110,86,.3); }
+
+  /* ---------- 4. Trésor ---------- */
+  .s4 { background: radial-gradient(120% 70% at 50% 30%, #17876A 0%, #0B5442 45%, #05281F 100%); color: #fff; }
+  .s4 .rays { position: absolute; left: 50%; top: 250px; width: 760px; height: 760px; transform: translate(-50%, -50%);
+              background: repeating-conic-gradient(rgba(247,213,138,.13) 0 9deg, transparent 9deg 22deg);
+              -webkit-mask: radial-gradient(circle, #000 0%, transparent 62%); mask: radial-gradient(circle, #000 0%, transparent 62%); }
+  .confetti i { position: absolute; width: 8px; height: 14px; border-radius: 2px; }
+  .s4 .close { position: absolute; top: 50px; left: 12px; color: #fff; }
+  .s4 .chest { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); }
+  .s4 .txt { position: absolute; top: 318px; left: 0; right: 0; text-align: center; }
+  .s4 h1 { font-size: 34px; font-weight: 800; letter-spacing: -.8px; }
+  .s4 .txt p { font-size: 15px; opacity: .85; margin-top: 4px; }
+  .s4 .tiles { justify-content: center; margin-top: 16px; gap: 6px; }
+  .s4 .tiles span { width: 34px; height: 42px; font-size: 20px; border-radius: 10px; }
+  .stats { position: absolute; top: 470px; left: 20px; right: 20px; display: flex; gap: 10px; }
+  .stats div { flex: 1; background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.16); border-radius: 20px; padding: 12px 8px; text-align: center; }
+  .stats b { display: block; font-size: 21px; font-weight: 800; color: var(--gold-light); }
+  .stats small { font-size: 12px; opacity: .8; font-weight: 600; }
+  .cert { position: absolute; top: 560px; left: 20px; right: 20px; background: #FFF8EA; color: #3B2A08; border-radius: 20px; padding: 14px 16px;
+          display: flex; gap: 14px; align-items: center; border: 2px solid var(--gold); }
+  .cert .seal { width: 52px; height: 52px; border-radius: 26px; background: radial-gradient(circle at 35% 35%, var(--gold-light), var(--gold) 60%, var(--gold-dark));
+                display: flex; align-items: center; justify-content: center; color: #5A3D00; flex-shrink: 0; box-shadow: 0 3px 8px rgba(154,106,12,.4); }
+  .cert b { font-size: 15px; font-weight: 800; display: block; }
+  .cert small { font-size: 12.5px; color: #6E5524; font-weight: 600; }
+  .s4 .cta { position: absolute; left: 20px; right: 20px; bottom: 30px; display: flex; flex-direction: column; gap: 6px; }
+  .s4 .btn.goldb { background: linear-gradient(180deg, var(--gold-light), var(--gold)); color: #3B2800; box-shadow: 0 8px 20px rgba(226,167,46,.35); }
+  .s4 .btn.text { color: #fff; opacity: .9; }
+  body { flex-wrap: wrap; max-width: 1806px; }
+  body.mine #s2 { display: none; }
+
+  /* ---------- 5. Détail d'une aventure ---------- */
+  .s5 .hero { position: absolute; top: 0; left: 0; right: 0; height: 220px; overflow: hidden; }
+  .s5 .hero svg { display: block; margin-top: -40px; }
+  .s5 .desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .s5 .card { margin-top: 12px; padding: 12px 14px; }
+  .s5 .wiki .th { width: 58px; height: 58px; }
+  .s5 .wiki p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .s5 .src { margin-top: 6px; }
+  .route { margin-top: 8px; border-radius: 14px; overflow: hidden; height: 72px; position: relative; }
+  .route .lien { position: absolute; right: 8px; bottom: 6px; font-size: 11.5px; font-weight: 800; color: var(--primary); background: rgba(255,255,255,.9); padding: 3px 8px; border-radius: 8px; }
+  .roundbtn { position: absolute; top: 50px; width: 44px; height: 44px; border-radius: 22px; background: rgba(255,255,255,.92);
+              display: flex; align-items: center; justify-content: center; color: var(--on-surface); box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+  .s5 .content { position: absolute; top: 190px; left: 0; right: 0; bottom: 0; background: var(--surface); border-radius: 28px 28px 0 0; padding: 22px 20px; }
+  .s5 h1 { font-size: 25px; font-weight: 800; letter-spacing: -.5px; }
+  .s5 .desc { font-size: 14px; line-height: 1.5; color: var(--on-surface-variant); margin-top: 12px; }
+  .card { background: #fff; border-radius: 22px; padding: 14px 16px; box-shadow: 0 4px 14px rgba(23,29,26,.07); margin-top: 14px; }
+  .card .ttl { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: .6px; }
+  .card .ttl .ms { font-size: 20px; }
+  .weather { display: flex; align-items: center; gap: 14px; }
+  .weather .ic { width: 52px; height: 52px; border-radius: 16px; background: var(--tertiary-container); color: var(--tertiary); display: flex; align-items: center; justify-content: center; }
+  .weather .ic .ms { font-size: 30px; }
+  .weather b { font-size: 15px; font-weight: 800; display: block; }
+  .weather small { font-size: 12.5px; color: var(--on-surface-variant); font-weight: 600; }
+  .weather .adv { margin-left: auto; background: #FBEFD2; color: #7A5306; font-size: 12px; font-weight: 800; padding: 6px 10px; border-radius: 10px; display: flex; align-items: center; gap: 4px; }
+  .weather .adv .ms { font-size: 16px; }
+  .wiki { display: flex; gap: 12px; margin-top: 10px; }
+  .wiki .th { width: 70px; height: 70px; border-radius: 14px; flex-shrink: 0; background: linear-gradient(160deg,#F8C987,#C98E52); }
+  .wiki p { font-size: 13px; line-height: 1.45; color: var(--on-surface-variant); }
+  .src { font-size: 11px; color: var(--outline); margin-top: 8px; font-weight: 600; }
+  .bottombar { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 20px 28px; background: linear-gradient(180deg, rgba(245,251,247,0), var(--surface) 35%); }
+  .bottombar .btn { width: 100%; }
+
+  /* ---------- 6. Ajouter un souvenir ---------- */
+  .s6 .topbar .save { color: var(--primary); font-weight: 800; font-size: 15px; padding: 0 12px; }
+  .s6 .wrap { padding: 4px 20px; }
+  .photos { display: flex; gap: 10px; }
+  .photos .big { width: 246px; height: 164px; border-radius: 22px; position: relative;
+                 background: linear-gradient(160deg,#F39C5A 0%,#F8C987 48%,#B97C42 49%,#8E5B2E 100%); }
+  .photos .big .x { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 15px; background: rgba(0,0,0,.4); color: #fff; display: flex; align-items: center; justify-content: center; }
+  .photos .big .x .ms { font-size: 18px; }
+  .photos .add { flex: 1; height: 164px; border-radius: 22px; border: 2px dashed var(--outline-variant); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--primary); font-size: 12.5px; font-weight: 700; }
+  .field { position: relative; border: 1.5px solid var(--outline); border-radius: 14px; padding: 16px 16px 12px; margin-top: 20px; font-size: 15px; font-weight: 500; }
+  .field label { position: absolute; top: -9px; left: 12px; background: var(--surface); padding: 0 5px; font-size: 12px; font-weight: 700; color: var(--primary); }
+  .field.focus { border: 2px solid var(--primary); }
+  .field.area { min-height: 90px; line-height: 1.45; color: var(--on-surface-variant); font-size: 14px; }
+  .rec { display: flex; align-items: center; gap: 12px; margin-top: 16px; background: #FFEDE8; border-radius: 20px; padding: 12px 14px; }
+  .rec .mic { width: 48px; height: 48px; border-radius: 24px; background: #D93F1E; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 6px rgba(217,63,30,.18); }
+  .rec .wave i { background: #D93F1E; }
+  .rec .tm { font-size: 13px; font-weight: 800; color: #9A2E14; }
+  .rec .tm small { display: block; font-weight: 600; font-size: 11.5px; color: #B0533A; }
+  .loc { display: flex; align-items: center; gap: 12px; margin-top: 14px; background: var(--surface-container); border-radius: 20px; padding: 12px 14px; }
+  .loc .ic { width: 44px; height: 44px; border-radius: 14px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; }
+  .loc b { font-size: 14px; font-weight: 800; display: block; }
+  .loc small { font-size: 12px; color: var(--on-surface-variant); font-weight: 600; }
+  .loc .ok { margin-left: auto; font-size: 11.5px; font-weight: 800; color: var(--primary); background: var(--primary-container); padding: 5px 9px; border-radius: 9px; }
+  .helper { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--primary); font-weight: 700; margin-top: 12px; }
+  .helper .ms { font-size: 17px; }
+
+  /* ---------- 7. Profil ---------- */
+  .s7 .phead { position: absolute; top: 0; left: 0; right: 0; height: 232px; background: linear-gradient(150deg, #13876A, #0B5040); color: #fff; border-radius: 0 0 32px 32px; }
+  .s7 .phead .status { color: #fff; }
+  .s7 .who { display: flex; align-items: center; gap: 14px; padding: 10px 20px 0; }
+  .s7 .avatar { width: 68px; height: 68px; border-radius: 34px; background: var(--primary-container); color: var(--on-primary-container); font-weight: 800; font-size: 24px;
+                display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 4px var(--gold); }
+  .s7 .who b { font-size: 21px; font-weight: 800; display: block; }
+  .s7 .who small { font-size: 13px; opacity: .85; font-weight: 600; }
+  .s7 .who .set { margin-left: auto; color: #fff; }
+  .xp { margin: 16px 20px 0; }
+  .xp .bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.2); }
+  .xp .bar i { display: block; width: 65%; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--gold-light), var(--gold)); }
+  .xp div { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; opacity: .9; margin-top: 6px; }
+  .pstats { position: absolute; top: 200px; left: 20px; right: 20px; display: flex; gap: 10px; }
+  .pstats div { flex: 1; background: #fff; border-radius: 20px; padding: 12px 6px; text-align: center; box-shadow: 0 6px 16px rgba(23,29,26,.10); }
+  .pstats b { display: block; font-size: 20px; font-weight: 800; color: var(--primary); }
+  .pstats small { font-size: 11.5px; color: var(--on-surface-variant); font-weight: 600; }
+  .s7 .body { position: absolute; top: 284px; left: 0; right: 0; }
+  .badges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 6px; padding: 0 16px; }
+  .bdg { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; text-align: center; color: var(--on-surface-variant); }
+  .bdg i { width: 58px; height: 58px; border-radius: 29px; display: flex; align-items: center; justify-content: center; font-style: normal; color: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.15); }
+  .bdg.off i { background: var(--surface-high) !important; color: var(--outline); box-shadow: none; }
+  .lst { margin: 0 20px; background: #fff; border-radius: 20px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 14px rgba(23,29,26,.07); }
+  .lst .th { width: 50px; height: 50px; border-radius: 14px; background: linear-gradient(160deg,#F39C5A,#C98E52); flex-shrink: 0; }
+  .lst b { font-size: 14.5px; font-weight: 800; display: block; }
+  .lst small { font-size: 12px; color: var(--on-surface-variant); font-weight: 600; }
+  .lst .pts { margin-left: auto; text-align: right; font-weight: 800; color: #7A5306; font-size: 15px; }
+  .lst .pts small { display: block; color: var(--primary); }
+
+  /* ---------- 8. Défi quiz ---------- */
+  .s8 .illu { margin: 4px 20px 0; height: 132px; border-radius: 24px; overflow: hidden; position: relative; }
+  .s8 .illu .type { position: absolute; top: 12px; left: 12px; background: rgba(255,255,255,.92); color: var(--primary); font-weight: 800; font-size: 12px;
+                    height: 28px; padding: 0 10px; border-radius: 14px; display: flex; align-items: center; gap: 4px; }
+  .s8 .illu .type .ms { font-size: 16px; }
+  .s8 .q { font-size: 19px; font-weight: 800; line-height: 1.3; padding: 16px 20px 4px; letter-spacing: -.2px; }
+  .choices { padding: 8px 20px 0; display: flex; flex-direction: column; gap: 10px; }
+  .choice { height: 58px; border-radius: 18px; border: 1.5px solid var(--outline-variant); background: #fff; display: flex; align-items: center; gap: 12px; padding: 0 14px; font-size: 15.5px; font-weight: 700; }
+  .choice .l { width: 32px; height: 32px; border-radius: 10px; background: var(--surface-container); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; color: var(--on-surface-variant); }
+  .choice.ok { border: 2px solid #1E9E6A; background: #DDF6EA; color: #0B5A3C; }
+  .choice.ok .l { background: #1E9E6A; color: #fff; }
+  .choice.ok .ms { margin-left: auto; color: #1E9E6A; }
+  .choice.dim { opacity: .5; }
+  .win { margin: 14px 20px 0; display: flex; align-items: center; gap: 14px; background: linear-gradient(120deg, #FFF4D8, #FBE5AE); border-radius: 20px; padding: 12px 14px; border: 1.5px solid var(--gold); }
+  .win .tile { width: 44px; height: 52px; border-radius: 12px; background: linear-gradient(160deg, var(--gold-light), var(--gold)); color: #4A3200; font-size: 24px; font-weight: 800;
+               display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(154,106,12,.35); }
+  .win b { font-size: 15px; font-weight: 800; color: #4A3200; display: block; }
+  .win small { font-size: 12.5px; font-weight: 700; color: #7A5306; }
+</style>
+</head>
+<body>
+
+<!-- ======================= 1. LISTE DES AVENTURES ======================= -->
+<div class="phone s1" id="s1">
+  <div class="status"><span>9:41</span><span><span class="ms fill">signal_cellular_alt</span><span class="ms fill">wifi</span><span class="ms fill">battery_full</span></span></div>
+  <div class="head">
+    <div class="logo"><div class="mark"><span class="ms fill">key</span></div>Kenz</div>
+    <div style="display:flex"><div class="iconbtn"><span class="ms">notifications</span></div><div class="iconbtn"><span class="ms">settings</span></div></div>
+  </div>
+  <h1>Quelle aventure<br>aujourd'hui ?</h1>
+  <p class="sub">Résous les énigmes, trouve le trésor.</p>
+  <div class="search"><span class="ms">search</span>Ville, site, aventure…<span class="ms" style="margin-left:auto">tune</span></div>
+  <div class="chips">
+    <span class="chip on"><span class="ms">check</span>Toutes</span>
+    <span class="chip">Facile</span><span class="chip">Moyen</span><span class="chip">Difficile</span><span class="chip">Kasserine</span>
+  </div>
+  <div class="section"><h2>À la une</h2><a>Tout voir</a></div>
+  <div class="feature">
+    <div class="img">
+      <svg width="350" height="172" viewBox="0 0 350 172">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F39C5A"/><stop offset=".55" stop-color="#F8C987"/><stop offset="1" stop-color="#FBE3B4"/></linearGradient>
+          <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3B27A"/><stop offset="1" stop-color="#C98E52"/></linearGradient>
+        </defs>
+        <rect width="350" height="172" fill="url(#sky)"/>
+        <circle cx="270" cy="70" r="26" fill="#FFF1C9" opacity=".95"/>
+        <path d="M0 120 Q60 96 120 112 T250 104 T350 110 V172 H0Z" fill="#E7B97F" opacity=".7"/>
+        <!-- Trois temples du Capitole -->
+        <g fill="url(#stone)">
+          <polygon points="58,78 103,58 148,78"/><rect x="62" y="78" width="82" height="6"/>
+          <polygon points="128,64 175,40 222,64"/><rect x="132" y="64" width="86" height="7"/>
+          <polygon points="202,78 247,58 292,78"/><rect x="206" y="78" width="82" height="6"/>
+        </g>
+        <g fill="#D9A465">
+          <rect x="68" y="84" width="7" height="46"/><rect x="86" y="84" width="7" height="46"/><rect x="104" y="84" width="7" height="46"/><rect x="122" y="84" width="7" height="46"/>
+          <rect x="140" y="71" width="8" height="59"/><rect x="160" y="71" width="8" height="59"/><rect x="181" y="71" width="8" height="59"/><rect x="202" y="71" width="8" height="59"/>
+          <rect x="212" y="84" width="7" height="46"/><rect x="230" y="84" width="7" height="46"/><rect x="248" y="84" width="7" height="46"/><rect x="266" y="84" width="7" height="46"/>
+        </g>
+        <rect x="52" y="128" width="246" height="8" fill="#BE8447"/>
+        <path d="M0 138 Q90 128 175 136 T350 134 V172 H0Z" fill="#B97C42"/>
+        <!-- Oliviers -->
+        <g fill="#5F7F3A"><circle cx="24" cy="128" r="14"/><circle cx="38" cy="122" r="11"/><circle cx="322" cy="126" r="15"/><circle cx="306" cy="132" r="10"/></g>
+        <g fill="#6B4A2A"><rect x="29" y="134" width="3" height="10"/><rect x="319" y="134" width="3" height="10"/></g>
+      </svg>
+      <span class="badge diff"><span class="ms fill" style="font-size:16px">local_fire_department</span>Moyen</span>
+      <span class="badge new">Nouveau</span>
+    </div>
+    <div class="body">
+      <h3>Le secret de Sufetula</h3>
+      <div class="place"><span class="ms fill">location_on</span>Sbeitla · Kasserine</div>
+      <div class="meta">
+        <span><span class="ms">schedule</span>2 h 30</span>
+        <span><span class="ms">flag</span>14 étapes</span>
+        <span class="gold"><span class="ms fill">key</span>8 lettres</span>
+      </div>
+    </div>
+  </div>
+  <div class="section"><h2>Bientôt</h2></div>
+  <div class="soon">
+    <div class="mini" style="background:linear-gradient(150deg,#3F6375,#1E3A48)"><div class="lock"><span class="ms fill">lock</span></div><b>La civilisation perdue</b><small>Carthage · Tunis</small></div>
+    <div class="mini" style="background:linear-gradient(150deg,#8A6A3B,#4E3A1D)"><div class="lock"><span class="ms fill">lock</span></div><b>Le village bleu</b><small>Sidi Bou Saïd</small></div>
+  </div>
+  <div class="navbar">
+    <div class="dest on"><div class="pill"><span class="ms fill">explore</span></div>Aventures</div>
+    <div class="dest"><div class="pill"><span class="ms">map</span></div>Carte</div>
+    <div class="dest"><div class="pill"><span class="ms">person</span></div>Profil</div>
+  </div>
+</div>
+
+<!-- ======================= 2. ÉCRAN DE JEU ======================= -->
+<div class="phone s2" id="s2">
+  <div class="status"><span>9:41</span><span><span class="ms fill">signal_cellular_alt</span><span class="ms fill">wifi</span><span class="ms fill">battery_full</span></span></div>
+  <div class="topbar">
+    <div class="iconbtn"><span class="ms">close</span></div>
+    <div class="t"><b>Le secret de Sufetula</b><small>Étape 4 sur 14</small></div>
+    <span class="score"><span class="ms fill">star</span>300 pts</span>
+  </div>
+  <div class="steps"><i class="done"></i><i class="done"></i><i class="done"></i><i class="now"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="code">
+    <span class="lbl">Code du trésor</span>
+    <div class="tiles"><span class="got">S</span><span class="next">?</span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  </div>
+  <div class="riddle">
+    <div class="lbl"><span class="ms fill">auto_stories</span>Énigme</div>
+    <p>Les Romains venaient ici se laver et discuter entre amis. Trouve l'endroit où l'eau chaude coulait autrefois.</p>
+  </div>
+  <div class="compass">
+    <svg width="236" height="236" viewBox="0 0 236 236">
+      <defs>
+        <radialGradient id="cbg" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E6F2EC"/></radialGradient>
+        <linearGradient id="arrow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F08A3C"/><stop offset="1" stop-color="#E4572E"/></linearGradient>
+      </defs>
+      <circle cx="118" cy="118" r="114" fill="url(#cbg)" stroke="#BFC9C3" stroke-width="2"/>
+      <circle cx="118" cy="118" r="94" fill="none" stroke="#DCE5E0" stroke-width="1.5" stroke-dasharray="2 7"/>
+      <g font-family="Plus Jakarta Sans" font-weight="800" font-size="15" text-anchor="middle" fill="#3F4945">
+        <text x="118" y="30" fill="#0F6E56">N</text><text x="210" y="123">E</text><text x="118" y="216">S</text><text x="26" y="123">O</text>
+      </g>
+      <g transform="rotate(42 118 118)">
+        <path d="M118 36 L142 124 L118 110 L94 124 Z" fill="url(#arrow)"/>
+        <path d="M118 200 L136 128 L118 138 L100 128 Z" fill="#BFC9C3"/>
+      </g>
+      <circle cx="118" cy="118" r="10" fill="#fff" stroke="#0F6E56" stroke-width="4"/>
+    </svg>
+  </div>
+  <div class="dist"><b>120<small>m</small></b><div>Cap au nord-est</div></div>
+  <div class="heat">
+    <div class="bar"><i></i></div>
+    <div class="lbls"><span>Froid</span><span class="h">🔥 Tu chauffes !</span><span>Brûlant</span></div>
+  </div>
+  <div class="actions">
+    <div class="hint"><span class="ms">vibration</span>Secoue ton téléphone pour un indice</div>
+    <div class="row">
+      <span class="btn outline"><span class="ms">lightbulb</span>Indice · 3</span>
+      <span class="btn locked"><span class="ms fill">lock</span>Défi à 30 m</span>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= 3. CARTE DES SOUVENIRS ======================= -->
+<div class="phone s3" id="s3">
+  <div class="map">
+    <svg width="390" height="844" viewBox="0 0 390 844">
+      <rect width="390" height="844" fill="#EEF2E6"/>
+      <g fill="#E3EBD6"><rect x="0" y="0" width="150" height="220"/><rect x="250" y="560" width="140" height="200"/></g>
+      <g stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round">
+        <path d="M30 0 L60 300 L90 844"/><path d="M200 160 L390 110"/>
+      </g>
+      <path d="M-20 215 C80 195 120 275 210 255 S330 175 420 215" stroke="#A9D3EA" stroke-width="22" fill="none" stroke-linecap="round"/>
+      <path d="M-20 215 C80 195 120 275 210 255 S330 175 420 215" stroke="#C6E3F2" stroke-width="10" fill="none"/>
+      <text x="40" y="250" font-family="Plus Jakarta Sans" font-size="11" fill="#5C8FAD" font-style="italic" font-weight="600">Oued Sbeïtla</text>
+      <path d="M70 300 L330 284 L346 520 L62 536 Z" fill="#F3E3C7" stroke="#E2C99B" stroke-width="2"/>
+      <g stroke="#E8D3A8" stroke-width="1.5">
+        <line x1="125" y1="300" x2="132" y2="532"/><line x1="195" y1="294" x2="202" y2="528"/><line x1="262" y1="290" x2="270" y2="524"/>
+        <line x1="66" y1="360" x2="334" y2="344"/><line x1="64" y1="450" x2="340" y2="434"/>
+      </g>
+      <text x="210" y="470" font-family="Plus Jakarta Sans" font-size="12" fill="#9A7B45" text-anchor="middle" font-weight="700">Site antique de Sufetula</text>
+      <g stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"><path d="M-10 600 L400 570"/></g>
+      <g stroke="#F7D58A" stroke-width="5" fill="none" stroke-linecap="round"><path d="M-10 600 L400 570"/></g>
+      <path d="M95 495 L150 420 L215 395 L250 382" stroke="#0F6E56" stroke-width="3" stroke-dasharray="6 6" fill="none"/>
+    </svg>
+  </div>
+  <!-- Étapes réussies -->
+  <div class="pin step" style="left:95px; top:495px"><span class="ms">check</span></div>
+  <div class="pin step" style="left:150px; top:420px"><span class="ms">check</span></div>
+  <div class="pin step" style="left:215px; top:395px"><span class="ms">check</span></div>
+  <!-- Sites à proximité -->
+  <div class="pin near" style="left:330px; top:270px"><span class="ms">museum</span></div>
+  <div class="pin near" style="left:40px; top:300px"><span class="ms">account_balance</span></div>
+  <!-- Souvenirs -->
+  <div class="pin photo" style="left:180px; top:262px"><div class="ph" style="background:linear-gradient(140deg,#F8C987,#D98A4A)"></div></div>
+  <div class="pin photo" style="left:80px; top:390px"><div class="ph" style="background:linear-gradient(140deg,#9FD8C4,#3F6375)"></div></div>
+  <div class="pin photo sel" style="left:262px; top:372px"><div class="ph" style="background:linear-gradient(160deg,#F39C5A 0%,#F8C987 45%,#B97C42 46%,#8E5B2E 100%)"></div></div>
+  <div class="me" style="left:250px; top:392px"></div>
+  <div class="floating">
+    <div class="search"><span class="ms">search</span>Rechercher un souvenir<span class="av">OK</span></div>
+    <div class="chips">
+      <span class="chip on"><span class="ms fill">photo_camera</span>Souvenirs 5</span>
+      <span class="chip"><span class="ms">verified</span>Étapes 3</span>
+      <span class="chip"><span class="ms">near_me</span>À proximité</span>
+    </div>
+  </div>
+  <div class="locate"><span class="ms">my_location</span></div>
+  <div class="osm">© OpenStreetMap</div>
+  <div class="fab"><span class="ms">add_a_photo</span>Nouveau souvenir</div>
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="row">
+      <div class="thumb" style="background:linear-gradient(160deg,#F39C5A 0%,#F8C987 45%,#B97C42 46%,#8E5B2E 100%)"></div>
+      <div>
+        <h3>Coucher de soleil sur le Capitole</h3>
+        <div class="when">10 déc. 2026 · Sbeitla</div>
+        <p>Les trois temples deviennent dorés juste avant la fermeture du site.</p>
+      </div>
+    </div>
+    <div class="audio">
+      <div class="play"><span class="ms fill">play_arrow</span></div>
+      <div class="wave">
+        <i class="p" style="height:30%"></i><i class="p" style="height:60%"></i><i class="p" style="height:85%"></i><i class="p" style="height:45%"></i><i class="p" style="height:70%"></i>
+        <i style="height:95%"></i><i style="height:50%"></i><i style="height:35%"></i><i style="height:75%"></i><i style="height:55%"></i><i style="height:90%"></i>
+        <i style="height:40%"></i><i style="height:65%"></i><i style="height:30%"></i><i style="height:80%"></i><i style="height:45%"></i><i style="height:60%"></i>
+        <i style="height:25%"></i><i style="height:50%"></i><i style="height:35%"></i>
+      </div>
+      <small>0:42</small>
+    </div>
+  </div>
+  <div class="navbar">
+    <div class="dest"><div class="pill"><span class="ms">explore</span></div>Aventures</div>
+    <div class="dest on"><div class="pill"><span class="ms fill">map</span></div>Carte</div>
+    <div class="dest"><div class="pill"><span class="ms">person</span></div>Profil</div>
+  </div>
+</div>
+
+<!-- ======================= 4. TRÉSOR ======================= -->
+<div class="phone s4" id="s4">
+  <div class="rays"></div>
+  <div class="confetti">
+    <i style="left:40px;top:120px;background:#F7D58A;transform:rotate(20deg)"></i>
+    <i style="left:330px;top:110px;background:#A6F2D6;transform:rotate(-30deg)"></i>
+    <i style="left:80px;top:250px;background:#E4572E;transform:rotate(60deg)"></i>
+    <i style="left:300px;top:240px;background:#F7D58A;transform:rotate(-12deg)"></i>
+    <i style="left:60px;top:60px;background:#C3E8FD;transform:rotate(45deg)"></i>
+    <i style="left:270px;top:70px;background:#E4572E;transform:rotate(15deg)"></i>
+    <i style="left:350px;top:190px;background:#C3E8FD;transform:rotate(70deg)"></i>
+    <i style="left:20px;top:190px;background:#A6F2D6;transform:rotate(-50deg)"></i>
+    <i style="left:180px;top:58px;background:#F7D58A;transform:rotate(80deg)"></i>
+  </div>
+  <div class="status"><span>9:41</span><span><span class="ms fill">signal_cellular_alt</span><span class="ms fill">wifi</span><span class="ms fill">battery_full</span></span></div>
+  <div class="iconbtn close"><span class="ms">close</span></div>
+  <div class="chest">
+    <svg width="220" height="210" viewBox="0 0 220 210">
+      <defs>
+        <radialGradient id="glow" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".95"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient>
+        <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A8642C"/><stop offset="1" stop-color="#6E3E17"/></linearGradient>
+        <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8733A"/><stop offset="1" stop-color="#7F4A1E"/></linearGradient>
+        <linearGradient id="goldg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE39A"/><stop offset="1" stop-color="#E2A72E"/></linearGradient>
+      </defs>
+      <ellipse cx="110" cy="112" rx="110" ry="96" fill="url(#glow)"/>
+      <!-- couvercle ouvert -->
+      <path d="M44 92 L60 30 Q110 6 160 30 L176 92 Z" fill="url(#lid)"/>
+      <path d="M44 92 L60 30 Q110 6 160 30 L176 92" fill="none" stroke="url(#goldg)" stroke-width="7"/>
+      <rect x="102" y="14" width="16" height="78" fill="url(#goldg)"/>
+      <!-- pièces d'or -->
+      <g fill="url(#goldg)" stroke="#B9851E" stroke-width="1.5">
+        <ellipse cx="80" cy="98" rx="16" ry="8"/><ellipse cx="110" cy="92" rx="18" ry="9"/><ellipse cx="140" cy="98" rx="16" ry="8"/>
+        <ellipse cx="96" cy="88" rx="13" ry="6.5"/><ellipse cx="124" cy="86" rx="13" ry="6.5"/>
+      </g>
+      <g fill="#FFF6D6"><circle cx="70" cy="70" r="3"/><circle cx="152" cy="62" r="2.5"/><circle cx="110" cy="58" r="3.5"/></g>
+      <!-- corps du coffre -->
+      <rect x="40" y="100" width="140" height="84" rx="10" fill="url(#wood)"/>
+      <rect x="40" y="100" width="140" height="14" fill="url(#goldg)"/>
+      <rect x="40" y="170" width="140" height="14" rx="4" fill="url(#goldg)"/>
+      <rect x="62" y="100" width="12" height="84" fill="url(#goldg)" opacity=".9"/><rect x="146" y="100" width="12" height="84" fill="url(#goldg)" opacity=".9"/>
+      <rect x="96" y="118" width="28" height="34" rx="6" fill="url(#goldg)" stroke="#9A6A0C" stroke-width="2"/>
+      <circle cx="110" cy="132" r="5" fill="#5A3D00"/><rect x="108" y="134" width="4" height="10" fill="#5A3D00"/>
+    </svg>
+  </div>
+  <div class="txt">
+    <h1>Trésor trouvé !</h1>
+    <p>Tu as percé le secret de Sufetula</p>
+    <div class="tiles"><span class="got">S</span><span class="got">U</span><span class="got">F</span><span class="got">E</span><span class="got">T</span><span class="got">U</span><span class="got">L</span><span class="got">A</span></div>
+  </div>
+  <div class="stats">
+    <div><b>1 340</b><small>points</small></div>
+    <div><b>2 h 12</b><small>temps</small></div>
+    <div><b>14/14</b><small>étapes</small></div>
+  </div>
+  <div class="cert">
+    <div class="seal"><span class="ms fill">workspace_premium</span></div>
+    <div><b>Certificat d'explorateur</b><small>Le secret de Sufetula · 10 déc. 2026</small></div>
+  </div>
+  <div class="cta">
+    <span class="btn goldb"><span class="ms">share</span>Partager le certificat</span>
+    <span class="btn text">Retour aux aventures</span>
+  </div>
+</div>
+
+<!-- ======================= 5. DÉTAIL D'UNE AVENTURE ======================= -->
+<div class="phone s5" id="s5">
+  <div class="hero">
+    <svg width="390" height="300" viewBox="0 0 350 172" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sky5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F39C5A"/><stop offset=".55" stop-color="#F8C987"/><stop offset="1" stop-color="#FBE3B4"/></linearGradient>
+        <linearGradient id="stone5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3B27A"/><stop offset="1" stop-color="#C98E52"/></linearGradient>
+      </defs>
+      <rect width="350" height="172" fill="url(#sky5)"/>
+      <circle cx="270" cy="62" r="24" fill="#FFF1C9" opacity=".95"/>
+      <path d="M0 120 Q60 96 120 112 T250 104 T350 110 V172 H0Z" fill="#E7B97F" opacity=".7"/>
+      <g fill="url(#stone5)">
+        <polygon points="58,78 103,58 148,78"/><rect x="62" y="78" width="82" height="6"/>
+        <polygon points="128,64 175,40 222,64"/><rect x="132" y="64" width="86" height="7"/>
+        <polygon points="202,78 247,58 292,78"/><rect x="206" y="78" width="82" height="6"/>
+      </g>
+      <g fill="#D9A465">
+        <rect x="68" y="84" width="7" height="46"/><rect x="86" y="84" width="7" height="46"/><rect x="104" y="84" width="7" height="46"/><rect x="122" y="84" width="7" height="46"/>
+        <rect x="140" y="71" width="8" height="59"/><rect x="160" y="71" width="8" height="59"/><rect x="181" y="71" width="8" height="59"/><rect x="202" y="71" width="8" height="59"/>
+        <rect x="212" y="84" width="7" height="46"/><rect x="230" y="84" width="7" height="46"/><rect x="248" y="84" width="7" height="46"/><rect x="266" y="84" width="7" height="46"/>
+      </g>
+      <rect x="52" y="128" width="246" height="8" fill="#BE8447"/>
+      <path d="M0 138 Q90 128 175 136 T350 134 V172 H0Z" fill="#B97C42"/>
+      <g fill="#5F7F3A"><circle cx="24" cy="128" r="14"/><circle cx="38" cy="122" r="11"/><circle cx="322" cy="126" r="15"/><circle cx="306" cy="132" r="10"/></g>
+    </svg>
+    <div class="roundbtn" style="left:16px"><span class="ms">arrow_back</span></div>
+    <div class="roundbtn" style="right:68px"><span class="ms">share</span></div>
+    <div class="roundbtn" style="right:16px"><span class="ms">favorite</span></div>
+  </div>
+  <div class="content">
+    <h1>Le secret de Sufetula</h1>
+    <div class="place"><span class="ms fill">location_on</span>Sbeitla · Kasserine</div>
+    <div class="meta">
+      <span><span class="ms">schedule</span>2 h 30</span>
+      <span><span class="ms">flag</span>14 étapes</span>
+      <span class="gold"><span class="ms fill">key</span>8 lettres</span>
+    </div>
+    <p class="desc">Parcours la ville romaine de Sufetula, de l'arc de Dioclétien au théâtre au bord de l'oued. À chaque étape, gagne une lettre : à la fin, elles forment le code du trésor.</p>
+    <div class="card weather">
+      <div class="ic"><span class="ms fill">rainy</span></div>
+      <div><b>18 °C · pluie 60 %</b><small>Dans les 6 prochaines heures</small></div>
+      <span class="adv"><span class="ms fill">umbrella</span>Parapluie</span>
+    </div>
+    <div class="card">
+      <div class="ttl"><span class="ms">menu_book</span>À propos de Sbeïtla</div>
+      <div class="wiki">
+        <div class="th"></div>
+        <p>Sbeïtla est une ville du centre-ouest de la Tunisie, connue pour les ruines de l'antique Sufetula et ses trois temples du Capitole…</p>
+      </div>
+      <div class="src">Source : Wikipédia (CC BY-SA)</div>
+    </div>
+    <div class="card">
+      <div class="ttl"><span class="ms">route</span>Parcours · 14 étapes</div>
+      <div class="route">
+        <svg width="322" height="72" viewBox="0 0 322 72">
+          <rect width="322" height="72" fill="#EEF2E6"/>
+          <path d="M-10 18 C60 6 110 40 170 28 S270 4 332 16" stroke="#A9D3EA" stroke-width="9" fill="none"/>
+          <rect x="70" y="30" width="190" height="40" fill="#F3E3C7"/>
+          <path d="M40 62 L82 48 L118 56 L150 42 L186 50 L214 38 L246 46 L282 30" stroke="#0F6E56" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/>
+          <g fill="#0F6E56" stroke="#fff" stroke-width="2">
+            <circle cx="40" cy="62" r="6"/><circle cx="82" cy="48" r="5"/><circle cx="118" cy="56" r="5"/><circle cx="150" cy="42" r="5"/>
+            <circle cx="186" cy="50" r="5"/><circle cx="214" cy="38" r="5"/><circle cx="246" cy="46" r="5"/>
+          </g>
+          <circle cx="282" cy="30" r="8" fill="#E2A72E" stroke="#fff" stroke-width="2"/>
+          <text x="282" y="34" font-family="Plus Jakarta Sans" font-size="10" font-weight="800" text-anchor="middle" fill="#4A3200">★</text>
+        </svg>
+        <span class="lien">© OpenStreetMap</span>
+      </div>
+    </div>
+  </div>
+  <div class="bottombar"><span class="btn filled"><span class="ms fill">play_arrow</span>Commencer l'aventure</span></div>
+</div>
+
+<!-- ======================= 6. AJOUTER UN SOUVENIR ======================= -->
+<div class="phone s6" id="s6">
+  <div class="status"><span>9:41</span><span><span class="ms fill">signal_cellular_alt</span><span class="ms fill">wifi</span><span class="ms fill">battery_full</span></span></div>
+  <div class="topbar">
+    <div class="iconbtn"><span class="ms">close</span></div>
+    <div class="t"><b>Nouveau souvenir</b></div>
+    <span class="save">Enregistrer</span>
+  </div>
+  <div class="wrap">
+    <div class="photos">
+      <div class="big"><div class="x"><span class="ms">close</span></div></div>
+      <div class="add"><span class="ms" style="font-size:28px">add_a_photo</span>Ajouter</div>
+    </div>
+    <div class="field focus"><label>Titre</label>Coucher de soleil sur le Capitole</div>
+    <div class="field area"><label style="color:var(--on-surface-variant)">Note</label>Les trois temples deviennent dorés juste avant la fermeture du site. Revenir avec la famille !</div>
+    <div class="rec">
+      <div class="mic"><span class="ms fill">stop</span></div>
+      <div class="tm">0:18<small>Enregistrement…</small></div>
+      <div class="wave audio" style="background:none;padding:0;margin:0;flex:1">
+        <div class="wave" style="width:100%">
+          <i class="p" style="height:30%"></i><i class="p" style="height:70%"></i><i class="p" style="height:50%"></i><i class="p" style="height:90%"></i><i class="p" style="height:40%"></i>
+          <i class="p" style="height:75%"></i><i class="p" style="height:55%"></i><i class="p" style="height:85%"></i><i class="p" style="height:35%"></i><i class="p" style="height:65%"></i>
+          <i class="p" style="height:45%"></i><i class="p" style="height:80%"></i><i class="p" style="height:30%"></i><i class="p" style="height:60%"></i>
+        </div>
+      </div>
+    </div>
+    <div class="loc">
+      <div class="ic"><span class="ms fill">location_on</span></div>
+      <div><b>Sbeitla, Kasserine</b><small>35.2403, 9.1197 · précision 8 m</small></div>
+      <span class="ok">GPS ✓</span>
+    </div>
+    <div class="helper"><span class="ms fill">check_circle</span>Photo, note ou audio : au moins un des trois</div>
+  </div>
+  <div class="bottombar"><span class="btn filled"><span class="ms fill">bookmark_add</span>Enregistrer le souvenir</span></div>
+</div>
+
+<!-- ======================= 7. PROFIL ======================= -->
+<div class="phone s7" id="s7">
+  <div class="phead">
+    <div class="status"><span>9:41</span><span><span class="ms fill">signal_cellular_alt</span><span class="ms fill">wifi</span><span class="ms fill">battery_full</span></span></div>
+    <div class="who">
+      <div class="avatar">OK</div>
+      <div><b>Oumaima</b><small>Exploratrice · niveau 3</small></div>
+      <div class="iconbtn set"><span class="ms">settings</span></div>
+    </div>
+    <div class="xp"><div class="bar"><i></i></div><div><span>1 340 XP</span><span>Niveau 4 à 2 000 XP</span></div></div>
+  </div>
+  <div class="pstats">
+    <div><b>1</b><small>aventure finie</small></div>
+    <div><b>1 340</b><small>points</small></div>
+    <div><b>5</b><small>souvenirs</small></div>
+  </div>
+  <div class="body">
+    <div class="section" style="padding-top:8px"><h2>Mes badges</h2><a>6 / 8</a></div>
+    <div class="badges">
+      <div class="bdg"><i style="background:linear-gradient(150deg,#13876A,#0B5040)"><span class="ms fill">directions_walk</span></i>Premier pas</div>
+      <div class="bdg"><i style="background:linear-gradient(150deg,#F7D58A,#E2A72E);color:#5A3D00"><span class="ms fill">workspace_premium</span></i>Trésor trouvé</div>
+      <div class="bdg"><i style="background:linear-gradient(150deg,#5AA9E6,#3F6375)"><span class="ms fill">explore</span></i>As de la boussole</div>
+      <div class="bdg"><i style="background:linear-gradient(150deg,#F08A3C,#E4572E)"><span class="ms fill">hearing</span></i>Oreille d'or</div>
+      <div class="bdg"><i style="background:linear-gradient(150deg,#B98AE0,#7B4FA8)"><span class="ms fill">photo_camera</span></i>Photographe</div>
+      <div class="bdg"><i style="background:linear-gradient(150deg,#9FD8C4,#1E9E6A)"><span class="ms fill">bolt</span></i>Rapide</div>
+      <div class="bdg off"><i><span class="ms fill">lightbulb</span></i>Sans indice</div>
+      <div class="bdg off"><i><span class="ms fill">dark_mode</span></i>Aventure de nuit</div>
+    </div>
+    <div class="section"><h2>Meilleurs scores</h2></div>
+    <div class="lst">
+      <div class="th"></div>
+      <div><b>Le secret de Sufetula</b><small>10 déc. 2026 · 2 h 12 · 3 indices</small></div>
+      <div class="pts">1 340<small>pts</small></div>
+    </div>
+  </div>
+  <div class="navbar">
+    <div class="dest"><div class="pill"><span class="ms">explore</span></div>Aventures</div>
+    <div class="dest"><div class="pill"><span class="ms">map</span></div>Carte</div>
+    <div class="dest on"><div class="pill"><span class="ms fill">person</span></div>Profil</div>
+  </div>
+</div>
+
+<!-- ======================= 8. DÉFI QUIZ ======================= -->
+<div class="phone s8" id="s8">
+  <div class="status"><span>9:41</span><span><span class="ms fill">signal_cellular_alt</span><span class="ms fill">wifi</span><span class="ms fill">battery_full</span></span></div>
+  <div class="topbar">
+    <div class="iconbtn"><span class="ms">arrow_back</span></div>
+    <div class="t"><b>Défi de l'étape 6</b><small>Arc d'Antonin le Pieux</small></div>
+    <span class="score"><span class="ms fill">star</span>600 pts</span>
+  </div>
+  <div class="illu">
+    <svg width="350" height="132" viewBox="0 0 350 132">
+      <defs><linearGradient id="sky8" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD8E8"/><stop offset="1" stop-color="#E6F4F1"/></linearGradient></defs>
+      <rect width="350" height="132" fill="url(#sky8)"/>
+      <path d="M0 112 Q90 100 175 108 T350 104 V132 H0Z" fill="#D9B27E"/>
+      <path fill-rule="evenodd" fill="#D9A465" d="M115 28 H235 V116 H115 Z M152 116 V72 A23 23 0 0 1 198 72 V116 Z"/>
+      <rect x="108" y="20" width="134" height="12" fill="#C98E52"/>
+      <rect x="112" y="12" width="126" height="8" fill="#E3B27A"/>
+      <g fill="#C98E52"><rect x="124" y="40" width="8" height="70"/><rect x="218" y="40" width="8" height="70"/></g>
+    </svg>
+    <span class="type"><span class="ms fill">quiz</span>Quiz</span>
+  </div>
+  <p class="q">Je suis l'arc qui ouvre l'accès au forum. Quel empereur m'a donné son nom ?</p>
+  <div class="choices">
+    <div class="choice ok"><span class="l">A</span>Antonin le Pieux<span class="ms fill">check_circle</span></div>
+    <div class="choice dim"><span class="l">B</span>Jules César</div>
+    <div class="choice dim"><span class="l">C</span>Néron</div>
+    <div class="choice dim"><span class="l">D</span>Constantin</div>
+  </div>
+  <div class="win">
+    <div class="tile">F</div>
+    <div><b>Bravo ! Tu gagnes la lettre F</b><small>+100 points · aucun indice utilisé</small></div>
+  </div>
+  <div class="bottombar"><span class="btn filled">Continuer<span class="ms">arrow_forward</span></span></div>
+</div>
+
+<script>
+  // ?s=2 → n'affiche que l'écran 2 (pour l'export en PNG) ; ?mine=1 → aperçu sans l'écran de jeu
+  const params = new URLSearchParams(location.search);
+  const s = params.get('s');
+  if (s) { document.body.classList.add('single'); document.getElementById('s' + s).classList.add('show'); }
+  if (params.get('mine')) { document.body.classList.add('mine');
+    ['s1','s5','s8','s4','s3','s6','s7'].forEach(id => document.body.appendChild(document.getElementById(id)));
+    document.body.appendChild(document.querySelector('script')); }
+</script>
+</body>
+</html>
