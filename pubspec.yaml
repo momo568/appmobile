@@ -29,6 +29,8 @@ dependencies:
   # Carte OpenStreetMap (sans clé)
   flutter_map: ^8.4.0
   latlong2: ^0.10.1
+  # Scan des QR codes (défi qr)
+  mobile_scanner: ^7.5.0
 
 dev_dependencies:
   flutter_test:

@@ -5,6 +5,7 @@ import 'anagram_challenge_view.dart';
 import 'code_challenge_view.dart';
 import 'gps_challenge_view.dart';
 import 'placeholder_challenge.dart';
+import 'qr_challenge_view.dart';
 import 'quiz_challenge_view.dart';
 import 'text_challenge_view.dart';
 import 'true_false_challenge_view.dart';
@@ -57,7 +58,11 @@ class ChallengeView extends StatelessWidget {
 
       // Défis d'Oumaima : remplacer `_placeholder(c)` par le vrai widget,
       // ex. `QuizChallengeView(challenge: c, onSolved: onSolved, ...)`.
-      final QrChallenge c => _placeholder(c),
+      final QrChallenge c => QrChallengeView(
+        challenge: c,
+        onSolved: onSolved,
+        onFailed: onFailed,
+      ),
       final PhotoChallenge c => _placeholder(c),
       final QuizChallenge c => QuizChallengeView(
         challenge: c,
