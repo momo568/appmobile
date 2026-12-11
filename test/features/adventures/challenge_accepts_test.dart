@@ -13,6 +13,11 @@ void main() {
       expect(challenge.accepts('  KENZ-SBEITLA-01\n'), isTrue);
     });
 
+    test('le code tapé à la main ignore les majuscules', () {
+      expect(challenge.acceptsTyped('kenz-sbeitla-01 '), isTrue);
+      expect(challenge.acceptsTyped('kenz-sbeitla-1'), isFalse);
+    });
+
     test('refuse un autre code', () {
       expect(challenge.accepts('KENZ-SBEITLA-02'), isFalse);
       expect(challenge.accepts(''), isFalse);

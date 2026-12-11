@@ -38,6 +38,10 @@ final class QrChallenge extends Challenge {
   /// Le texte scanné doit être exactement [qrCode] (espaces autour ignorés).
   bool accepts(String scanned) => scanned.trim() == qrCode.trim();
 
+  /// Code tapé à la main (écrit sous le QR code) : majuscules ignorées.
+  bool acceptsTyped(String typed) =>
+      typed.trim().toUpperCase() == qrCode.trim().toUpperCase();
+
   @override
   StepType get type => StepType.qr;
 

@@ -1,0 +1,108 @@
+import 'package:flutter/material.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
+
+/// Ouvre la caméra en plein écran et renvoie le texte du premier QR code lu
+/// (`null` si le joueur revient en arrière).
+///
+/// `mobile_scanner` demande lui-même la permission de la caméra.
+Future<String?> openQrScanner(BuildContext context) {
+  return Navigator.of(context)
+      .push<String>(MaterialPageRoute(builder: (_) => const QrScannerScreen()));
+}
+
+class QrScannerScreen extends StatefulWidget {
+  const QrScannerScreen({super.key});
+
+  @override
+  State<QrScannerScreen> createState() => _QrScannerScreenState();
+}
+
+class _QrScannerScreenState extends State<QrScannerScreen> {
+  /// Évite de fermer l'écran deux fois si plusieurs images sont lues.
+  bool _done = false;
+
+  void _onDetect(BarcodeCapture capture) {
+    if (_done) return;
+    for (final barcode in capture.barcodes) {
+      final value = barcode.rawValue;
+      if (value != null && value.isNotEmpty) {
+        _done = true;
+        Navigator.of(context).pop(value);
+        return;
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Scanner le QR code')),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          MobileScanner(
+            onDetect: _onDetect,
+            // Caméra refusée ou absente : message clair (CLAUDE.md, §4).
+            errorBuilder: (context, error) => _CameraError(error: error),
+          ),
+          // Cadre de visée au centre de l'écran.
+          IgnorePointer(
+            child: Center(
+              child: Container(
+                width: 240,
+                height: 240,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.white, width: 3),
+                  borderRadius: BorderRadius.circular(24),
+                ),
+              ),
+            ),
+          ),
+          const Positioned(
+            left: 24,
+            right: 24,
+            bottom: 32,
+            child: Text(
+              'Place le code Kenz dans le cadre',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                shadows: [Shadow(blurRadius: 6)],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CameraError extends StatelessWidget {
+  const _CameraError({required this.error});
+
+  final MobileScannerException error;
+
+  @override
+  Widget build(BuildContext context) {
+    final denied = error.errorCode == MobileScannerErrorCode.permissionDenied;
+    return ColoredBox(
+      color: Theme.of(context).colorScheme.surface,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            denied
+                ? "Kenz a besoin de la caméra pour lire le QR code. "
+                      "Autorise-la dans les réglages du téléphone, "
+                      "ou reviens en arrière et tape le code à la main."
+                : "La caméra n'a pas pu démarrer. "
+                      "Reviens en arrière et tape le code à la main.",
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ),
+    );
+  }
+}
