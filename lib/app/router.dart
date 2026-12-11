@@ -6,6 +6,8 @@ import '../features/adventures/presentation/cubit/adventure_detail_cubit.dart';
 import '../features/adventures/presentation/cubit/adventures_cubit.dart';
 import '../features/adventures/presentation/screens/adventure_detail_screen.dart';
 import '../features/adventures/presentation/screens/adventures_screen.dart';
+import '../features/game/domain/game_result.dart';
+import '../features/game/presentation/screens/treasure_placeholder_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import 'placeholder_screen.dart';
 import 'shell_scaffold.dart';
@@ -22,6 +24,10 @@ abstract final class AppRoutes {
 
   /// Jeu d'une aventure : `/play/sbeitla`.
   static String play(String id) => '/play/$id';
+
+  /// Trésor de fin d'aventure : `/play/sbeitla/treasure`.
+  /// Le `GameResult` est passé dans `extra` : `context.go(path, extra: result)`.
+  static String treasure(String id) => '/play/$id/treasure';
 }
 
 /// Crée le routeur de l'application.
@@ -98,6 +104,18 @@ GoRouter createRouter() {
           title: 'Jeu',
           message: "L'écran de jeu arrive bientôt.",
         ),
+        routes: [
+          // Trésor (partie d'Oumaima) : écran provisoire pour l'instant.
+          GoRoute(
+            path: 'treasure',
+            builder: (context, state) {
+              final extra = state.extra;
+              return TreasurePlaceholderScreen(
+                result: extra is GameResult ? extra : null,
+              );
+            },
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.settings,
