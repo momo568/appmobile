@@ -7,6 +7,7 @@ import '../core/services/game_sensors.dart';
 import '../features/adventures/domain/repositories/adventure_repository.dart';
 import '../features/game/domain/progress_repository.dart';
 import '../features/memories/domain/memory_repository.dart';
+import '../features/nearby/domain/nearby_sites_repository.dart';
 import '../features/memories/domain/solved_steps_reader.dart';
 import '../features/memories/presentation/memories_cubit.dart';
 import '../features/memories/presentation/solved_steps_cubit.dart';
@@ -36,6 +37,7 @@ class KenzApp extends StatefulWidget {
     required this.sensors,
     required this.memoryRepository,
     required this.resultRepository,
+    required this.nearbySitesRepository,
   });
 
   /// Les repositories sont reçus de `main.dart` (vraies versions)
@@ -54,6 +56,9 @@ class KenzApp extends StatefulWidget {
 
   /// Historique des parties terminées (pour le profil).
   final ResultRepository resultRepository;
+
+  /// Sites proches lus sur Wikipédia (bonus).
+  final NearbySitesRepository nearbySitesRepository;
 
   @override
   State<KenzApp> createState() => _KenzAppState();
@@ -88,6 +93,9 @@ class _KenzAppState extends State<KenzApp> {
           value: widget.progressRepository,
         ),
         RepositoryProvider<GameSensors>.value(value: widget.sensors),
+        RepositoryProvider<NearbySitesRepository>.value(
+          value: widget.nearbySitesRepository,
+        ),
       ],
       child: MultiBlocProvider(
         providers: [

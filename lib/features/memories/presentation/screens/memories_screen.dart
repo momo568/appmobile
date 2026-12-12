@@ -56,6 +56,12 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
       appBar: AppBar(
         title: const Text('Mes souvenirs'),
         actions: [
+          // Bonus : les lieux Wikipédia autour du joueur.
+          IconButton(
+            tooltip: 'Sites historiques à proximité',
+            icon: const Icon(Icons.account_balance),
+            onPressed: () => context.push(AppRoutes.nearby),
+          ),
           IconButton(
             tooltip: 'Réglages',
             icon: const Icon(Icons.settings),

@@ -104,40 +104,5 @@ void main() {
       expect(solved, 1);
       expect(failed, 0);
     });
-
-    testWidgets('défi provisoire : « Valider » appelle onSolved', (
-      tester,
-    ) async {
-      // Arrange : préparer
-      await tester.pumpWidget(
-        buildView(const PhotoChallenge(instruction: 'Prends une photo.')),
-      );
-      expect(find.text('Défi « Photo »'), findsOneWidget);
-
-      // Act : agir, une seule action
-      await tester.tap(find.text('Valider'));
-      await tester.pump();
-
-      // Assert : vérifier
-      expect(solved, 1);
-      expect(failed, 0);
-    });
-
-    testWidgets('défi provisoire : « Simuler une erreur » appelle onFailed', (
-      tester,
-    ) async {
-      // Arrange : préparer
-      await tester.pumpWidget(
-        buildView(const PhotoChallenge(instruction: 'Prends une photo.')),
-      );
-
-      // Act : agir, une seule action
-      await tester.tap(find.text('Simuler une erreur'));
-      await tester.pump();
-
-      // Assert : vérifier
-      expect(solved, 0);
-      expect(failed, 1);
-    });
   });
 }

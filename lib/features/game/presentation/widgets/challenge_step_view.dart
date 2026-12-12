@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/services/game_sensors.dart';
 import '../../../adventures/presentation/step_type_ui.dart';
+import '../../../memories/domain/memory.dart';
 import '../challenges/challenge_view.dart';
 import '../cubit/game_cubit.dart';
 import '../cubit/game_state.dart';
@@ -54,6 +55,12 @@ class ChallengeStepView extends StatelessWidget {
             challenge: state.step.challenge,
             onSolved: cubit.challengeSolved,
             onFailed: cubit.challengeFailed,
+            // Défi photo : la photo devient un souvenir de cette étape.
+            photoMemory: MemoryDraft.atStep(
+              adventureId: state.adventure.id,
+              stepName: state.step.name,
+              position: state.step.location,
+            ),
             sensors: context.read<GameSensors>(),
           ),
         ),

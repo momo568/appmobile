@@ -6,26 +6,16 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/router.dart';
 import '../../../../core/services/audio_note_service.dart';
+import '../../../../core/services/game_sensors.dart';
+import '../../../../core/services/location_service.dart';
+import '../../../../core/utils/geo_utils.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/memory.dart';
+import '../../domain/memory_locator.dart';
 import '../memories_cubit.dart';
+import '../photo_picker.dart';
 import '../widgets/audio_note_recorder.dart';
 import '../widgets/memory_photo.dart';
-
-/// Fonction qui prend ou choisit une photo et renvoie son chemin
-/// (`null` si le joueur annule). Les tests en passent une fausse.
-typedef PickPhoto = Future<String?> Function(ImageSource source);
-
-/// Vraie version : appareil photo ou galerie, avec `image_picker`.
-Future<String?> pickWithImagePicker(ImageSource source) async {
-  final photo = await ImagePicker().pickImage(
-    source: source,
-    // Photo réduite : assez nette pour l'écran, légère sur le téléphone.
-    maxWidth: 1600,
-    imageQuality: 85,
-  );
-  return photo?.path;
-}
 
 /// Écran « Nouveau souvenir » : photo, titre, note et note vocale.
 ///
@@ -37,6 +27,7 @@ class NewMemoryScreen extends StatefulWidget {
     this.initial = const MemoryDraft(),
     this.pickPhoto = pickWithImagePicker,
     this.audio,
+    this.location,
   });
 
   final MemoryDraft initial;
@@ -45,6 +36,9 @@ class NewMemoryScreen extends StatefulWidget {
   /// Micro et lecteur de la note vocale (`null` : les vrais).
   final AudioNoteService? audio;
 
+  /// GPS pour « Ajouter ma position » (`null` : celui de l'application).
+  final LocationService? location;
+
   @override
   State<NewMemoryScreen> createState() => _NewMemoryScreenState();
 }
@@ -52,6 +46,32 @@ class NewMemoryScreen extends StatefulWidget {
 class _NewMemoryScreenState extends State<NewMemoryScreen> {
   late MemoryDraft _draft = widget.initial;
   bool _saving = false;
+
+  /// Vrai pendant la recherche de la position.
+  bool _locating = false;
+
+  /// Pourquoi la position n'a pas été trouvée (`null` : pas d'erreur).
+  String? _positionError;
+
+  Future<void> _locate() async {
+    if (_locating) return;
+    setState(() {
+      _locating = true;
+      _positionError = null;
+    });
+    final location = widget.location ?? context.read<GameSensors>().location;
+    final result = await MemoryLocator(location).locate();
+    if (!mounted) return;
+    setState(() {
+      _locating = false;
+      switch (result) {
+        case PositionFound(:final position):
+          _draft = _draft.copyWith(position: () => position);
+        case PositionNotFound(:final message):
+          _positionError = message;
+      }
+    });
+  }
 
   Future<void> _pick(ImageSource source) async {
     try {
@@ -186,7 +206,14 @@ class _NewMemoryScreenState extends State<NewMemoryScreen> {
                 setState(() => _draft = _draft.copyWith(audioPath: () => path)),
           ),
           const SizedBox(height: 16),
-          _PositionLine(draft: _draft),
+          _PositionLine(
+            position: _draft.position,
+            locating: _locating,
+            error: _positionError,
+            onLocate: _locate,
+            onRemove: () =>
+                setState(() => _draft = _draft.copyWith(position: () => null)),
+          ),
           const SizedBox(height: 24),
           // Rappel de la règle 11 tant que le souvenir est vide.
           if (!_draft.isValid)
@@ -214,28 +241,79 @@ class _NewMemoryScreenState extends State<NewMemoryScreen> {
   }
 }
 
-/// Où le souvenir sera placé sur la carte.
+/// Où le souvenir sera placé sur la carte, avec le bouton
+/// « Ajouter ma position » (ou « Retirer la position »).
 class _PositionLine extends StatelessWidget {
-  const _PositionLine({required this.draft});
+  const _PositionLine({
+    required this.position,
+    required this.locating,
+    required this.error,
+    required this.onLocate,
+    required this.onRemove,
+  });
 
-  final MemoryDraft draft;
+  final LatLon? position;
+  final bool locating;
+  final String? error;
+  final VoidCallback onLocate;
+  final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
-    final position = draft.position;
     final colors = Theme.of(context).colorScheme;
-    final text = position == null
-        ? 'Position non disponible : le souvenir ne sera pas sur la carte.'
-        : 'Position : ${position.lat.toStringAsFixed(4)}, '
-              '${position.lon.toStringAsFixed(4)}';
-    return Row(
+    final textTheme = Theme.of(context).textTheme;
+    final current = position;
+    final text = switch ((current, locating)) {
+      (_, true) => 'Recherche de ta position…',
+      (null, false) =>
+        'Pas de position : le souvenir ne sera pas sur la carte.',
+      (final LatLon p, false) =>
+        'Position : ${p.lat.toStringAsFixed(4)}, ${p.lon.toStringAsFixed(4)}',
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          position == null ? Icons.location_off : Icons.location_on,
-          color: colors.primary,
+        Row(
+          children: [
+            if (locating)
+              const SizedBox.square(
+                dimension: 24,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            else
+              Icon(
+                current == null ? Icons.location_off : Icons.location_on,
+                color: colors.primary,
+              ),
+            const SizedBox(width: 8),
+            // liveRegion : TalkBack annonce la position trouvée.
+            Expanded(child: Semantics(liveRegion: true, child: Text(text))),
+          ],
         ),
-        const SizedBox(width: 8),
-        Expanded(child: Text(text)),
+        if (error case final message?) ...[
+          const SizedBox(height: 4),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              message,
+              style: textTheme.bodyMedium?.copyWith(color: colors.error),
+            ),
+          ),
+        ],
+        const SizedBox(height: 4),
+        if (current == null)
+          TextButton.icon(
+            onPressed: locating ? null : onLocate,
+            icon: const Icon(Icons.my_location),
+            label: const Text('Ajouter ma position'),
+          )
+        else
+          TextButton.icon(
+            onPressed: onRemove,
+            icon: const Icon(Icons.location_disabled),
+            label: const Text('Retirer la position'),
+          ),
       ],
     );
   }

@@ -7,7 +7,7 @@ import 'package:kenz/features/game/presentation/screens/treasure_screen.dart';
 import 'package:kenz/features/settings/domain/theme_preference.dart';
 import 'package:mocktail/mocktail.dart';
 
-import '../app_test.dart' show buildApp;
+import '../helpers/build_app.dart';
 import '../helpers/game_result_fixtures.dart';
 import '../helpers/in_memory_settings_repository.dart';
 
@@ -165,26 +165,31 @@ void main() {
         });
       }
 
-      testWidgets('quiz après une bonne et une mauvaise réponse', (
-        tester,
-      ) async {
-        // Arrange
-        usePhoneSize(tester);
-        final semantics = tester.ensureSemantics();
-        const quiz = QuizChallenge(
-          choices: ['Néron', 'Hadrien'],
-          answerIndex: 1,
-        );
-        await tester.pumpWidget(wrapChallenge(quiz, theme));
+      // Le quiz après une réponse : tuile verte (bonne réponse)
+      // ou rouge (mauvaise), avec son message.
+      for (final (label, choice) in [
+        ('bonne', 'Hadrien'),
+        ('mauvaise', 'Néron'),
+      ]) {
+        testWidgets('quiz après une $label réponse', (tester) async {
+          // Arrange
+          usePhoneSize(tester);
+          final semantics = tester.ensureSemantics();
+          const quiz = QuizChallenge(
+            choices: ['Néron', 'Hadrien'],
+            answerIndex: 1,
+          );
+          await tester.pumpWidget(wrapChallenge(quiz, theme));
 
-        // Act : mauvaise réponse (tuile rouge et message).
-        await tester.tap(find.text('Néron'));
-        await tester.pumpAndSettle();
+          // Act
+          await tester.tap(find.text(choice));
+          await tester.pumpAndSettle();
 
-        // Assert : le texte sur le rouge reste lisible.
-        await expectAccessible(tester);
-        semantics.dispose();
-      });
+          // Assert : le texte sur le vert ou le rouge reste lisible.
+          await expectAccessible(tester);
+          semantics.dispose();
+        });
+      }
     });
   }
 }
