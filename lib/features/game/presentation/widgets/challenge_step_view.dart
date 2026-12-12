@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/services/game_sensors.dart';
 import '../../../adventures/presentation/step_type_ui.dart';
 import '../challenges/challenge_view.dart';
 import '../cubit/game_cubit.dart';
@@ -53,6 +54,7 @@ class ChallengeStepView extends StatelessWidget {
             challenge: state.step.challenge,
             onSolved: cubit.challengeSolved,
             onFailed: cubit.challengeFailed,
+            sensors: context.read<GameSensors>(),
           ),
         ),
       ],
