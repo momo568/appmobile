@@ -130,13 +130,14 @@ class MemoryDraft extends Equatable {
     String? note,
     String? Function()? photoPath,
     String? Function()? audioPath,
+    LatLon? Function()? position,
   }) {
     return MemoryDraft(
       title: title ?? this.title,
       note: note ?? this.note,
       photoPath: photoPath != null ? photoPath() : this.photoPath,
       audioPath: audioPath != null ? audioPath() : this.audioPath,
-      position: position,
+      position: position != null ? position() : this.position,
       adventureId: adventureId,
       stepName: stepName,
     );

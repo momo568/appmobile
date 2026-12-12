@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:kenz/core/services/audio_note_service.dart';
+import 'package:kenz/core/services/location_service.dart';
 import 'package:kenz/features/memories/domain/memory.dart';
 import 'package:kenz/features/memories/presentation/memories_cubit.dart';
 import 'package:kenz/features/memories/presentation/photo_picker.dart';
@@ -39,6 +40,7 @@ void main() {
     String initialLocation = '/map',
     PickPhoto? pickPhoto,
     AudioNoteService? audio,
+    LocationService? location,
   }) async {
     // Taille d'un téléphone (360 × 800 dp).
     tester.view.physicalSize = const Size(1080, 2400);
@@ -55,6 +57,7 @@ void main() {
           builder: (_, _) => NewMemoryScreen(
             pickPhoto: pickPhoto ?? (_) async => null,
             audio: audio ?? FakeAudioNoteService(),
+            location: location,
           ),
         ),
         GoRoute(
@@ -272,5 +275,107 @@ void main() {
 
     // Assert : le bouton revient à « Écouter ».
     expect(find.text('Écouter la note vocale'), findsOneWidget);
+  });
+
+  group('position du souvenir', () {
+    const forum = (lat: 35.2398, lon: 9.1199);
+
+    testWidgets('« Ajouter ma position » place le souvenir sur la carte', (
+      tester,
+    ) async {
+      // Arrange
+      final cubit = await pumpMemories(
+        tester,
+        initialLocation: '/memory/new',
+        location: FakeLocationService(start: forum),
+      );
+      expect(
+        find.text('Pas de position : le souvenir ne sera pas sur la carte.'),
+        findsOneWidget,
+      );
+
+      // Act : la position, une note, « Enregistrer ».
+      await tester.enterText(find.widgetWithText(TextField, 'Note'), 'Ici');
+      await tester.ensureVisible(find.text('Ajouter ma position'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ajouter ma position'));
+      await tester.pumpAndSettle();
+
+      // Assert : coordonnées affichées, puis enregistrées.
+      expect(find.text('Position : 35.2398, 9.1199'), findsOneWidget);
+      expect(find.text('Retirer la position'), findsOneWidget);
+      await scrollToSave(tester);
+      await tester.tap(find.text('Enregistrer le souvenir'));
+      await tester.pumpAndSettle();
+      expect((await cubit.find('m1'))?.position, forum);
+    });
+
+    testWidgets('position refusée : message clair, souvenir sans position', (
+      tester,
+    ) async {
+      // Arrange
+      await pumpMemories(
+        tester,
+        initialLocation: '/memory/new',
+        location: FakeLocationService(
+          start: forum,
+          access: LocationAccess.denied,
+        ),
+      );
+
+      // Act
+      await tester.ensureVisible(find.text('Ajouter ma position'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ajouter ma position'));
+      await tester.pumpAndSettle();
+
+      // Assert : le bouton reste là pour réessayer.
+      expect(
+        find.text(
+          'Position refusée : le souvenir sera enregistré sans position.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Ajouter ma position'), findsOneWidget);
+    });
+
+    testWidgets('« Retirer la position » enlève la position de l’étape', (
+      tester,
+    ) async {
+      // Arrange : souvenir pré-rempli par une étape (avec position).
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        BlocProvider(
+          create: (_) => MemoriesCubit(InMemoryMemoryRepository()),
+          child: MaterialApp(
+            home: NewMemoryScreen(
+              initial: const MemoryDraft.atStep(
+                adventureId: 'sbeitla',
+                stepName: 'Le Capitole',
+                position: (lat: 35.2403, lon: 9.1197),
+              ),
+              pickPhoto: (_) async => null,
+              audio: FakeAudioNoteService(),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Position : 35.2403, 9.1197'), findsOneWidget);
+
+      // Act
+      await tester.ensureVisible(find.text('Retirer la position'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Retirer la position'));
+      await tester.pump();
+
+      // Assert
+      expect(
+        find.text('Pas de position : le souvenir ne sera pas sur la carte.'),
+        findsOneWidget,
+      );
+      expect(find.text('Ajouter ma position'), findsOneWidget);
+    });
   });
 }
