@@ -5,9 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/router.dart';
+import '../../../../core/services/audio_note_service.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/memory.dart';
 import '../memories_cubit.dart';
+import '../widgets/audio_note_recorder.dart';
 import '../widgets/memory_photo.dart';
 
 /// Fonction qui prend ou choisit une photo et renvoie son chemin
@@ -25,7 +27,7 @@ Future<String?> pickWithImagePicker(ImageSource source) async {
   return photo?.path;
 }
 
-/// Écran « Nouveau souvenir » : photo, titre et note.
+/// Écran « Nouveau souvenir » : photo, titre, note et note vocale.
 ///
 /// [initial] pré-remplit le souvenir (ex. position et nom de l'étape
 /// quand il vient du défi photo).
@@ -34,10 +36,14 @@ class NewMemoryScreen extends StatefulWidget {
     super.key,
     this.initial = const MemoryDraft(),
     this.pickPhoto = pickWithImagePicker,
+    this.audio,
   });
 
   final MemoryDraft initial;
   final PickPhoto pickPhoto;
+
+  /// Micro et lecteur de la note vocale (`null` : les vrais).
+  final AudioNoteService? audio;
 
   @override
   State<NewMemoryScreen> createState() => _NewMemoryScreenState();
@@ -172,7 +178,14 @@ class _NewMemoryScreenState extends State<NewMemoryScreen> {
             onChanged: (value) =>
                 setState(() => _draft = _draft.copyWith(note: value)),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
+          AudioNoteRecorder(
+            audioPath: _draft.audioPath,
+            service: widget.audio,
+            onChanged: (path) =>
+                setState(() => _draft = _draft.copyWith(audioPath: () => path)),
+          ),
+          const SizedBox(height: 16),
           _PositionLine(draft: _draft),
           const SizedBox(height: 24),
           // Rappel de la règle 11 tant que le souvenir est vide.

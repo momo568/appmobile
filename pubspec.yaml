@@ -35,6 +35,9 @@ dependencies:
   share_plus: ^13.3.1
   # Photo d'un souvenir (appareil photo ou galerie)
   image_picker: ^1.2.4
+  # Note vocale d'un souvenir : enregistrer puis réécouter
+  record: ^7.2.0
+  audioplayers: ^6.8.1
 
 dev_dependencies:
   flutter_test:

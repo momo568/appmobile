@@ -3,19 +3,24 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
+import '../../../../core/services/audio_note_service.dart';
 import '../../../../core/utils/french_format.dart';
 import '../../../adventures/presentation/widgets/message_view.dart';
 import '../../domain/memory.dart';
 import '../memories_cubit.dart';
 import '../memories_state.dart';
+import '../widgets/audio_note_recorder.dart';
 import '../widgets/memory_photo.dart';
 
 /// Écran d'un souvenir : photo (Hero depuis la liste), note, date,
 /// lieu, et bouton pour le supprimer.
 class MemoryDetailScreen extends StatelessWidget {
-  const MemoryDetailScreen({super.key, required this.memoryId});
+  const MemoryDetailScreen({super.key, required this.memoryId, this.audio});
 
   final String memoryId;
+
+  /// Lecteur de la note vocale (`null` : le vrai).
+  final AudioNoteService? audio;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +47,9 @@ class MemoryDetailScreen extends StatelessWidget {
 
   Widget _findIn(List<Memory> memories) {
     for (final memory in memories) {
-      if (memory.id == memoryId) return _MemoryDetails(memory: memory);
+      if (memory.id == memoryId) {
+        return _MemoryDetails(memory: memory, audio: audio);
+      }
     }
     return const _NotFound();
   }
@@ -66,9 +73,10 @@ class _NotFound extends StatelessWidget {
 }
 
 class _MemoryDetails extends StatelessWidget {
-  const _MemoryDetails({required this.memory});
+  const _MemoryDetails({required this.memory, this.audio});
 
   final Memory memory;
+  final AudioNoteService? audio;
 
   Future<void> _confirmDelete(BuildContext context) async {
     final confirmed = await showDialog<bool>(
@@ -110,6 +118,7 @@ class _MemoryDetails extends StatelessWidget {
     final note = memory.note;
     final position = memory.position;
     final step = memory.stepName;
+    final audioPath = memory.audioPath;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -142,6 +151,10 @@ class _MemoryDetails extends StatelessWidget {
         if (note != null) ...[
           const SizedBox(height: 16),
           Text(note, style: textTheme.bodyLarge),
+        ],
+        if (audioPath != null) ...[
+          const SizedBox(height: 16),
+          AudioNotePlayer(path: audioPath, service: audio),
         ],
         const SizedBox(height: 16),
         if (step != null)

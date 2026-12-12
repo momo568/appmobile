@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:kenz/core/services/audio_note_service.dart';
 import 'package:kenz/features/memories/domain/memory.dart';
 import 'package:kenz/features/memories/presentation/memories_cubit.dart';
 import 'package:kenz/features/memories/presentation/screens/memories_screen.dart';
@@ -36,6 +37,7 @@ void main() {
     List<Memory> memories = const [],
     String initialLocation = '/map',
     PickPhoto? pickPhoto,
+    AudioNoteService? audio,
   }) async {
     // Taille d'un téléphone (360 × 800 dp).
     tester.view.physicalSize = const Size(1080, 2400);
@@ -49,13 +51,17 @@ void main() {
         GoRoute(path: '/map', builder: (_, _) => const MemoriesScreen()),
         GoRoute(
           path: '/memory/new',
-          builder: (_, _) =>
-              NewMemoryScreen(pickPhoto: pickPhoto ?? (_) async => null),
+          builder: (_, _) => NewMemoryScreen(
+            pickPhoto: pickPhoto ?? (_) async => null,
+            audio: audio ?? FakeAudioNoteService(),
+          ),
         ),
         GoRoute(
           path: '/memory/:id',
-          builder: (_, state) =>
-              MemoryDetailScreen(memoryId: state.pathParameters['id'] ?? ''),
+          builder: (_, state) => MemoryDetailScreen(
+            memoryId: state.pathParameters['id'] ?? '',
+            audio: audio ?? FakeAudioNoteService(),
+          ),
         ),
       ],
     );
@@ -194,5 +200,76 @@ void main() {
 
     // Assert
     expect(find.text('Souvenir introuvable'), findsOneWidget);
+  });
+
+  testWidgets('une note vocale suffit, et se réécoute', (tester) async {
+    // Arrange
+    final audio = FakeAudioNoteService();
+    await pumpMemories(tester, initialLocation: '/memory/new', audio: audio);
+
+    // Act : enregistrer 3 s, arrêter, puis écouter.
+    await tester.ensureVisible(find.text('Enregistrer une note vocale'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Enregistrer une note vocale'));
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.textContaining('Enregistrement… 3 s'), findsOneWidget);
+    await tester.tap(find.text('Arrêter'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Écouter la note vocale'));
+    await tester.pump();
+
+    // Assert : la règle 11 est respectée avec le seul audio.
+    expect(find.text('Note vocale enregistrée'), findsOneWidget);
+    expect(audio.playing, 'note_test.m4a');
+    expect(
+      find.text('Ajoute au moins une photo, une note ou un audio.'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('micro refusé : message clair', (tester) async {
+    // Arrange
+    await pumpMemories(
+      tester,
+      initialLocation: '/memory/new',
+      audio: FakeAudioNoteService(granted: false),
+    );
+
+    // Act
+    await tester.ensureVisible(find.text('Enregistrer une note vocale'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Enregistrer une note vocale'));
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(find.textContaining('Micro refusé'), findsOneWidget);
+  });
+
+  testWidgets('le détail lit la note vocale', (tester) async {
+    // Arrange
+    final audio = FakeAudioNoteService();
+    final withAudio = Memory(
+      id: 'a1',
+      createdAt: DateTime(2026, 12, 11),
+      audioPath: 'theatre.m4a',
+      stepName: 'Le théâtre',
+    );
+    await pumpMemories(
+      tester,
+      memories: [withAudio],
+      initialLocation: '/memory/a1',
+      audio: audio,
+    );
+
+    // Act : écouter, puis la lecture se termine.
+    await tester.tap(find.text('Écouter la note vocale'));
+    await tester.pump();
+    expect(audio.playing, 'theatre.m4a');
+    expect(find.text('Arrêter'), findsOneWidget);
+    audio.finishPlaying();
+    await tester.pump();
+
+    // Assert : le bouton revient à « Écouter ».
+    expect(find.text('Écouter la note vocale'), findsOneWidget);
   });
 }
