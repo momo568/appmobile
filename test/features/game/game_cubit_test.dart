@@ -3,11 +3,13 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kenz/core/services/compass_service.dart';
 import 'package:kenz/core/services/location_service.dart';
+import 'package:kenz/core/services/notification_service.dart';
 import 'package:kenz/core/services/shake_service.dart';
 import 'package:kenz/core/services/vibration_service.dart';
 import 'package:kenz/core/utils/geo_utils.dart';
 import 'package:kenz/features/adventures/domain/entities/adventure_step.dart';
 import 'package:kenz/features/adventures/domain/entities/challenge.dart';
+import 'package:kenz/features/game/domain/nearby_alert.dart';
 import 'package:kenz/features/game/domain/progress.dart';
 import 'package:kenz/features/game/domain/step_state.dart';
 import 'package:kenz/features/game/presentation/cubit/game_cubit.dart';
@@ -29,6 +31,7 @@ void main() {
   late FakeCompassService compass;
   late FakeVibrationService vibration;
   late FakeShakeService shake;
+  late FakeNotificationService notifications;
 
   setUp(() {
     adventures = FakeAdventureRepository();
@@ -37,6 +40,7 @@ void main() {
     compass = FakeCompassService();
     vibration = FakeVibrationService();
     shake = FakeShakeService();
+    notifications = FakeNotificationService();
   });
 
   tearDown(() async {
@@ -53,6 +57,7 @@ void main() {
       compass: compass,
       vibration: vibration,
       shake: shake,
+      notifications: notifications,
       vibrationsEnabled: vibrationsEnabled,
       clock: () => startedAt,
     );
@@ -458,6 +463,126 @@ void main() {
       expect(cubit.state, isA<GameChallenge>());
       await cubit.close();
     });
+  });
+
+  group('GameCubit : règle 14 (notification à moins de 50 m)', () {
+    test('la permission est demandée au démarrage', () async {
+      // Arrange : préparer
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+
+      // Act : agir, une seule action
+      await cubit.start('sbeitla');
+
+      // Assert : vérifier
+      expect(notifications.permissionRequests, 1);
+    });
+
+    test('GPS refusé : on ne demande pas les notifications', () async {
+      // Arrange : préparer
+      location = FakeLocationService(access: LocationAccess.denied);
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+
+      // Act : agir, une seule action
+      await cubit.start('sbeitla');
+
+      // Assert : vérifier
+      expect(notifications.permissionRequests, 0);
+    });
+
+    test('à 40 m de l’étape : une notification, sans le nom du lieu', () async {
+      // Arrange : préparer
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+      await cubit.start('sbeitla');
+
+      // Act : agir, une seule action
+      location.moveTo(near(museum, 40));
+      await flush();
+
+      // Assert : vérifier
+      expect(notifications.shown, hasLength(1));
+      expect(notifications.shown.single.title, NearbyAlert.title);
+      expect(notifications.shown.single.body, isNot(contains('Musée')));
+    });
+
+    test('à 120 m : pas encore de notification', () async {
+      // Arrange : préparer
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+      await cubit.start('sbeitla');
+
+      // Act : agir, une seule action
+      location.moveTo(near(museum, 120));
+      await flush();
+
+      // Assert : vérifier
+      expect(notifications.shown, isEmpty);
+    });
+
+    test('une seule notification pour la même étape', () async {
+      // Arrange : préparer (déjà prévenu à 45 m)
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+      await cubit.start('sbeitla');
+      location.moveTo(near(museum, 45));
+      await flush();
+
+      // Act : agir, une seule action
+      location.moveTo(near(museum, 35));
+      await flush();
+
+      // Assert : vérifier
+      expect(notifications.shown, hasLength(1));
+    });
+
+    test('l’étape suivante a droit à sa notification', () async {
+      // Arrange : préparer (étape 1 annoncée puis réussie)
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+      await cubit.start('sbeitla');
+      location.moveTo(near(museum, 40));
+      await flush();
+      location.moveTo(near(museum, 10));
+      await flush();
+      cubit.openChallenge();
+      await cubit.challengeSolved();
+      await cubit.continueAfterDiscovery();
+
+      // Act : agir, une seule action
+      location.moveTo(near(forum, 40));
+      await flush();
+
+      // Assert : vérifier
+      expect(notifications.shown, hasLength(2));
+    });
+
+    test(
+      'notifications refusées : rien n’est envoyé et l’état le dit',
+      () async {
+        // Arrange : préparer (le joueur refuse)
+        notifications = FakeNotificationService(granted: false);
+        final cubit = buildCubit();
+        addTearDown(cubit.close);
+        await cubit.start('sbeitla');
+
+        // Act : agir, une seule action
+        location.moveTo(near(museum, 40));
+        await flush();
+
+        // Assert : vérifier
+        expect(notifications.shown, isEmpty);
+        expect(
+          cubit.state,
+          isA<GameNavigating>().having(
+            (s) => s.notificationsAllowed,
+            'notifications',
+            isFalse,
+          ),
+        );
+      },
+    );
   });
 
   group('GameCubit : règle 13 (vibrations chaud / froid)', () {

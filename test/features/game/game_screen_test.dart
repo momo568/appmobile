@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:kenz/core/services/compass_service.dart';
 import 'package:kenz/core/services/game_sensors.dart';
 import 'package:kenz/core/services/location_service.dart';
+import 'package:kenz/core/services/notification_service.dart';
 import 'package:kenz/core/services/shake_service.dart';
 import 'package:kenz/core/services/vibration_service.dart';
 import 'package:kenz/core/utils/geo_utils.dart';
@@ -28,11 +29,13 @@ void main() {
     late FakeLocationService location;
     late FakeCompassService compass;
     late FakeShakeService shake;
+    late FakeNotificationService notification;
 
     setUp(() {
       location = FakeLocationService();
       compass = FakeCompassService();
       shake = FakeShakeService();
+      notification = FakeNotificationService();
     });
 
     tearDown(() async {
@@ -76,6 +79,7 @@ void main() {
               compass: compass,
               vibration: FakeVibrationService(),
               shake: shake,
+              notification: notification,
             ),
           ),
         ],
@@ -132,6 +136,34 @@ void main() {
       expect(find.text('Indice 1 : Près de l’entrée.'), findsOneWidget);
       // L'étape n'avait qu'un indice : l'astuce disparaît.
       expect(find.textContaining('Secoue le téléphone'), findsNothing);
+    });
+
+    testWidgets(
+      'règle 14 : à 40 m du lieu, le téléphone envoie une notification',
+      (tester) async {
+        // Arrange : préparer
+        await openGame(tester);
+
+        // Act : agir, une seule action
+        location.moveTo(GeoUtils.destination(museum, 0, 40));
+        await tester.pumpAndSettle();
+
+        // Assert : vérifier
+        expect(notification.shown, hasLength(1));
+      },
+    );
+
+    testWidgets('règle 14 : notifications refusées, un message clair', (
+      tester,
+    ) async {
+      // Arrange : préparer (le joueur refuse les notifications)
+      notification = FakeNotificationService(granted: false);
+
+      // Act : agir, une seule action
+      await openGame(tester);
+
+      // Assert : vérifier
+      expect(find.textContaining('Notifications refusées'), findsOneWidget);
     });
 
     testWidgets('loin du lieu, le défi est verrouillé', (tester) async {
