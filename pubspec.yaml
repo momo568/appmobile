@@ -48,6 +48,8 @@ dependencies:
   # Note vocale d'un souvenir : enregistrer puis réécouter
   record: ^7.2.0
   audioplayers: ^6.8.1
+  # Lampe torche (bonus) : éclairer le chemin pendant le jeu
+  torch_light: ^2.0.0
 
 dev_dependencies:
   flutter_test:
