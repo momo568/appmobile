@@ -8,6 +8,8 @@ import '../features/adventures/domain/repositories/adventure_repository.dart';
 import '../features/game/domain/progress_repository.dart';
 import '../features/memories/domain/memory_repository.dart';
 import '../features/memories/presentation/memories_cubit.dart';
+import '../features/profile/domain/result_repository.dart';
+import '../features/profile/presentation/profile_cubit.dart';
 import '../features/places/domain/place_repository.dart';
 import '../features/settings/domain/settings_repository.dart';
 import '../features/settings/presentation/settings_cubit.dart';
@@ -31,6 +33,7 @@ class KenzApp extends StatefulWidget {
     required this.progressRepository,
     required this.sensors,
     required this.memoryRepository,
+    required this.resultRepository,
   });
 
   /// Les repositories sont reçus de `main.dart` (vraies versions)
@@ -46,6 +49,9 @@ class KenzApp extends StatefulWidget {
 
   /// Souvenirs (Hive sur le téléphone, en mémoire dans les tests).
   final MemoryRepository memoryRepository;
+
+  /// Historique des parties terminées (pour le profil).
+  final ResultRepository resultRepository;
 
   @override
   State<KenzApp> createState() => _KenzAppState();
@@ -88,6 +94,10 @@ class _KenzAppState extends State<KenzApp> {
           // l'ajout et le détail.
           BlocProvider(
             create: (_) => MemoriesCubit(widget.memoryRepository)..load(),
+          ),
+          // Profil : lu au démarrage, mis à jour à chaque trésor trouvé.
+          BlocProvider(
+            create: (_) => ProfileCubit(widget.resultRepository)..load(),
           ),
         ],
         child: BlocBuilder<SettingsCubit, SettingsState>(

@@ -13,8 +13,9 @@ import '../features/memories/domain/memory.dart';
 import '../features/memories/presentation/screens/memories_screen.dart';
 import '../features/memories/presentation/screens/memory_detail_screen.dart';
 import '../features/memories/presentation/screens/new_memory_screen.dart';
+import '../features/profile/presentation/screens/profile_screen.dart';
+import '../features/profile/presentation/widgets/record_result.dart';
 import '../features/settings/presentation/settings_screen.dart';
-import 'placeholder_screen.dart';
 import 'shell_scaffold.dart';
 
 /// Chemins des routes, pour ne pas répéter les textes partout.
@@ -83,10 +84,7 @@ GoRouter createRouter() {
             routes: [
               GoRoute(
                 path: AppRoutes.profile,
-                builder: (context, state) => const PlaceholderScreen(
-                  title: 'Profil',
-                  message: 'Ton profil arrive bientôt.',
-                ),
+                builder: (context, state) => const ProfileScreen(),
               ),
             ],
           ),
@@ -119,7 +117,12 @@ GoRouter createRouter() {
         path: '/play/:id/treasure',
         builder: (context, state) {
           final extra = state.extra;
-          return TreasureScreen(result: extra is GameResult ? extra : null);
+          final result = extra is GameResult ? extra : null;
+          // La partie est enregistrée dans le profil à l'ouverture du trésor.
+          return RecordResult(
+            result: result,
+            child: TreasureScreen(result: result),
+          );
         },
       ),
       // Souvenirs. `/memory/new` est placé avant `/memory/:id` :
