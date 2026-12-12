@@ -95,6 +95,13 @@ void main() {
 
     // Assert : retour à la liste, avec le souvenir.
     expect(find.text('Souvenir enregistré'), findsOneWidget);
+    // Sans position, il n'est pas sur la carte : il est dans la liste.
+    expect(
+      find.text('1 souvenir sans position : il est dans la liste.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Liste'));
+    await tester.pumpAndSettle();
     expect(find.bySemanticsLabel(RegExp('^Souvenir, ')), findsOneWidget);
     expect((await cubit.find('m1'))?.note, 'Le forum au coucher du soleil');
   });
@@ -152,12 +159,14 @@ void main() {
     );
   });
 
-  testWidgets('toucher un souvenir ouvre son détail', (tester) async {
-    // Arrange
+  testWidgets('toucher un repère de la carte ouvre le souvenir', (
+    tester,
+  ) async {
+    // Arrange : l'onglet s'ouvre sur la carte.
     await pumpMemories(tester, memories: [capitole]);
 
     // Act
-    await tester.tap(find.bySemanticsLabel(RegExp('^Le Capitole')));
+    await tester.tap(find.bySemanticsLabel('Souvenir : Le Capitole'));
     await tester.pumpAndSettle();
 
     // Assert
@@ -169,6 +178,9 @@ void main() {
   testWidgets('supprimer demande une confirmation', (tester) async {
     // Arrange
     final cubit = await pumpMemories(tester, memories: [capitole]);
+    // Cette fois, on passe par la liste.
+    await tester.tap(find.text('Liste'));
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel(RegExp('^Le Capitole')));
     await tester.pumpAndSettle();
 
