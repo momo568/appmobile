@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../../../../core/widgets/torch_toggle.dart';
+
 /// Ouvre la caméra en plein écran et renvoie le texte du premier QR code lu
 /// (`null` si le joueur revient en arrière).
 ///
@@ -18,8 +20,18 @@ class QrScannerScreen extends StatefulWidget {
 }
 
 class _QrScannerScreenState extends State<QrScannerScreen> {
+  /// Pilote la caméra : sert ici à allumer le flash (lampe torche).
+  final MobileScannerController _controller = MobileScannerController();
+
   /// Évite de fermer l'écran deux fois si plusieurs images sont lues.
   bool _done = false;
+
+  @override
+  void dispose() {
+    // Libère la caméra (et éteint le flash) en quittant l'écran.
+    _controller.dispose();
+    super.dispose();
+  }
 
   void _onDetect(BarcodeCapture capture) {
     if (_done) return;
@@ -36,11 +48,33 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Scanner le QR code')),
+      appBar: AppBar(
+        title: const Text('Scanner le QR code'),
+        actions: [
+          // Flash de l'appareil photo, pour lire un code dans le noir.
+          // On écoute la caméra : le bouton suit l'état réel du flash.
+          ValueListenableBuilder<MobileScannerState>(
+            valueListenable: _controller,
+            builder: (context, state, _) => switch (state.torchState) {
+              // Pas de flash sur ce téléphone : pas de bouton.
+              TorchState.unavailable => const SizedBox.shrink(),
+              TorchState.on => TorchToggle(
+                isOn: true,
+                onPressed: _controller.toggleTorch,
+              ),
+              TorchState.off || TorchState.auto => TorchToggle(
+                isOn: false,
+                onPressed: _controller.toggleTorch,
+              ),
+            },
+          ),
+        ],
+      ),
       body: Stack(
         fit: StackFit.expand,
         children: [
           MobileScanner(
+            controller: _controller,
             onDetect: _onDetect,
             // Caméra refusée ou absente : message clair.
             errorBuilder: (context, error) => _CameraError(error: error),
