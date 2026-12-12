@@ -49,6 +49,18 @@ class TreasureScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final result = this.result;
+    // Bouton retour d'Android : le trésor est la fin du jeu, on revient
+    // aux aventures (et pas à l'écran de jeu, ni hors de l'application).
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.go(AppRoutes.adventures);
+      },
+      child: _buildScaffold(context, result),
+    );
+  }
+
+  Widget _buildScaffold(BuildContext context, GameResult? result) {
     return Scaffold(
       body: DecoratedBox(
         decoration: const BoxDecoration(

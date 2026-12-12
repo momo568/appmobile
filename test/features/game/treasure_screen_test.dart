@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:kenz/app/router.dart';
 import 'package:kenz/app/theme.dart';
 import 'package:kenz/features/game/domain/certificate.dart';
 import 'package:kenz/features/game/domain/game_result.dart';
@@ -91,6 +93,39 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Partager le certificat'), findsNothing);
+    });
+
+    testWidgets('bouton retour d’Android : retour à la liste des aventures', (
+      tester,
+    ) async {
+      // Arrange : le trésor est le seul écran ouvert (rien derrière).
+      final router = GoRouter(
+        initialLocation: '/treasure',
+        routes: [
+          GoRoute(
+            path: AppRoutes.adventures,
+            builder: (context, state) => const Text('Liste des aventures'),
+          ),
+          GoRoute(
+            path: '/treasure',
+            builder: (context, state) =>
+                TreasureScreen(result: sbeitlaResult()),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      );
+      await tester.pumpAndSettle();
+
+      // Act : appui sur le bouton retour du téléphone.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      // Assert : on est revenu à la liste, l'application reste ouverte.
+      expect(find.text('Liste des aventures'), findsOneWidget);
+      expect(find.byType(TreasureScreen), findsNothing);
     });
 
     testWidgets('sans résultat : message simple', (tester) async {
