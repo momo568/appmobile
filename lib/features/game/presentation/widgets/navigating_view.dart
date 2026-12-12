@@ -40,6 +40,10 @@ class NavigatingView extends StatelessWidget {
         const SizedBox(height: 12),
         HintsCard(hints: state.revealedHints),
       ],
+      if (state.hintsLeft > 0) ...[
+        const SizedBox(height: 8),
+        const _ShakeTip(),
+      ],
     ];
     final guide = [
       Center(
@@ -188,6 +192,30 @@ class _FallbackButton extends StatelessWidget {
           );
         }
       },
+    );
+  }
+}
+
+/// Astuce sous l'énigme : secouer le téléphone donne un indice (règle 4).
+class _ShakeTip extends StatelessWidget {
+  const _ShakeTip();
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        Icon(Icons.vibration, size: 20, color: colorScheme.onSurfaceVariant),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            'Bloqué ? Secoue le téléphone (ou touche « Indice ») '
+            'pour un indice.',
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: colorScheme.onSurfaceVariant),
+          ),
+        ),
+      ],
     );
   }
 }

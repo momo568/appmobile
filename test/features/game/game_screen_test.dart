@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:kenz/core/services/compass_service.dart';
 import 'package:kenz/core/services/game_sensors.dart';
 import 'package:kenz/core/services/location_service.dart';
+import 'package:kenz/core/services/shake_service.dart';
 import 'package:kenz/core/services/vibration_service.dart';
 import 'package:kenz/core/utils/geo_utils.dart';
 import 'package:kenz/features/adventures/domain/repositories/adventure_repository.dart';
@@ -26,15 +27,18 @@ void main() {
     final forum = adventure.steps.last.location;
     late FakeLocationService location;
     late FakeCompassService compass;
+    late FakeShakeService shake;
 
     setUp(() {
       location = FakeLocationService();
       compass = FakeCompassService();
+      shake = FakeShakeService();
     });
 
     tearDown(() async {
       await location.dispose();
       await compass.dispose();
+      await shake.dispose();
     });
 
     /// L'écran de jeu, ouvert depuis une liste (pour tester le retour).
@@ -71,6 +75,7 @@ void main() {
               location: location,
               compass: compass,
               vibration: FakeVibrationService(),
+              shake: shake,
             ),
           ),
         ],
@@ -108,6 +113,25 @@ void main() {
       expect(find.text('ÉNIGME'), findsOneWidget);
       expect(find.text('120 m'), findsOneWidget);
       expect(find.text('Cap au sud'), findsOneWidget);
+    });
+
+    testWidgets('règle 4 : secouer le téléphone affiche un indice', (
+      tester,
+    ) async {
+      // Arrange : préparer
+      await openGame(tester);
+      location.moveTo(GeoUtils.destination(museum, 0, 120));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Secoue le téléphone'), findsOneWidget);
+
+      // Act : agir, une seule action
+      shake.shake();
+      await tester.pumpAndSettle();
+
+      // Assert : vérifier
+      expect(find.text('Indice 1 : Près de l’entrée.'), findsOneWidget);
+      // L'étape n'avait qu'un indice : l'astuce disparaît.
+      expect(find.textContaining('Secoue le téléphone'), findsNothing);
     });
 
     testWidgets('loin du lieu, le défi est verrouillé', (tester) async {
