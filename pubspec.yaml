@@ -52,6 +52,8 @@ dependencies:
   torch_light: ^2.0.0
   # Accéléromètre : secouer le téléphone pour un indice (règle 4)
   sensors_plus: ^7.1.1
+  # Notification quand l'étape est à moins de 50 m (règle 14)
+  flutter_local_notifications: ^23.0.4
 
 dev_dependencies:
   flutter_test:

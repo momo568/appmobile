@@ -63,6 +63,7 @@ class _GamePageState extends State<GamePage> {
           compass: sensors.compass,
           vibration: sensors.vibration,
           shake: sensors.shake,
+          notifications: sensors.notification,
           vibrationsEnabled: context
               .read<SettingsCubit>()
               .state

@@ -44,6 +44,10 @@ class NavigatingView extends StatelessWidget {
         const SizedBox(height: 8),
         const _ShakeTip(),
       ],
+      if (!state.notificationsAllowed) ...[
+        const SizedBox(height: 8),
+        const _NotificationsOffTip(),
+      ],
     ];
     final guide = [
       Center(
@@ -211,6 +215,35 @@ class _ShakeTip extends StatelessWidget {
           child: Text(
             'Bloqué ? Secoue le téléphone (ou touche « Indice ») '
             'pour un indice.',
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: colorScheme.onSurfaceVariant),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Notifications refusées (règle 14) : on explique ce que cela change.
+class _NotificationsOffTip extends StatelessWidget {
+  const _NotificationsOffTip();
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        Icon(
+          Icons.notifications_off_outlined,
+          size: 20,
+          color: colorScheme.onSurfaceVariant,
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            'Notifications refusées : Kenz ne pourra pas te prévenir à '
+            '50 m du lieu. Tu peux les autoriser dans les réglages du '
+            'téléphone.',
             style: Theme.of(context).textTheme.bodyMedium
                 ?.copyWith(color: colorScheme.onSurfaceVariant),
           ),

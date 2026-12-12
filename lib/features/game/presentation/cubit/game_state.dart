@@ -64,6 +64,7 @@ final class GameNavigating extends GameInProgress {
     this.stepState = const StepLocked(),
     this.bearing,
     this.heading,
+    this.notificationsAllowed = true,
   });
 
   /// Verrouillée, tout près ou débloquée (selon la dernière position).
@@ -74,6 +75,10 @@ final class GameNavigating extends GameInProgress {
 
   /// Direction du haut du téléphone (`null` sans boussole).
   final double? heading;
+
+  /// `false` si le joueur a refusé les notifications (règle 14) :
+  /// l'écran explique qu'il ne sera pas prévenu à 50 m.
+  final bool notificationsAllowed;
 
   /// Distance au lieu en mètres (`null` sans position GPS).
   double? get distance => switch (stepState) {
@@ -102,11 +107,18 @@ final class GameNavigating extends GameInProgress {
       stepState: stepState ?? this.stepState,
       bearing: bearing ?? this.bearing,
       heading: heading ?? this.heading,
+      notificationsAllowed: notificationsAllowed,
     );
   }
 
   @override
-  List<Object?> get props => [...super.props, stepState, bearing, heading];
+  List<Object?> get props => [
+    ...super.props,
+    stepState,
+    bearing,
+    heading,
+    notificationsAllowed,
+  ];
 }
 
 /// Le joueur est sur le lieu et relève le défi.

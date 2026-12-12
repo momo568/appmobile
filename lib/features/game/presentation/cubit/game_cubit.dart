@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/services/compass_service.dart';
 import '../../../../core/services/location_service.dart';
+import '../../../../core/services/notification_service.dart';
 import '../../../../core/services/shake_service.dart';
 import '../../../../core/services/vibration_service.dart';
 import '../../../../core/utils/geo_utils.dart';
@@ -12,6 +13,7 @@ import '../../../adventures/domain/entities/adventure.dart';
 import '../../../adventures/domain/entities/challenge.dart';
 import '../../../adventures/domain/repositories/adventure_repository.dart';
 import '../../domain/heat.dart';
+import '../../domain/nearby_alert.dart';
 import '../../domain/progress.dart';
 import '../../domain/progress_repository.dart';
 import '../../domain/step_state.dart';
@@ -30,6 +32,7 @@ class GameCubit extends Cubit<GameState> {
     required this.compass,
     required this.vibration,
     this.shake = const NoShakeService(),
+    this.notifications = const NoNotificationService(),
     this.vibrationsEnabled = true,
     DateTime Function()? clock,
   }) : _progressRepository = progress,
@@ -51,6 +54,9 @@ class GameCubit extends Cubit<GameState> {
   /// Secouer le téléphone donne un indice (règle 4).
   final ShakeService shake;
 
+  /// Notification quand l'étape est à moins de 50 m (règle 14).
+  final NotificationService notifications;
+
   final ProgressRepository _progressRepository;
   final DateTime Function() _clock;
 
@@ -63,6 +69,10 @@ class GameCubit extends Cubit<GameState> {
 
   /// Dernière position assez précise, gardée pour l'étape suivante.
   LocationFix? _lastFix;
+
+  /// Règle 14 : se souvient de l'étape déjà annoncée par notification.
+  NearbyAlert _nearbyAlert = NearbyAlert();
+  bool _notificationsAllowed = true;
 
   /// Démarre (ou reprend) l'aventure [adventureId].
   Future<void> start(String adventureId) async {
@@ -97,12 +107,18 @@ class GameCubit extends Cubit<GameState> {
       emit(GameError(_accessMessage(access)));
       return;
     }
+    // Règle 14 : permission des notifications, demandée après celle du
+    // GPS (Android n'affiche qu'une demande à la fois). Un refus
+    // n'arrête pas le jeu : l'écran et les vibrations guident déjà.
+    _notificationsAllowed = await notifications.requestPermission();
+    _nearbyAlert = NearbyAlert();
 
     emit(
       GameNavigating(
         adventure: adventure,
         progress: progress,
         step: adventure.steps[progress.currentStepIndex],
+        notificationsAllowed: _notificationsAllowed,
       ),
     );
     // Une erreur d'un capteur (GPS coupé, pas de boussole) ne doit pas
@@ -195,6 +211,7 @@ class GameCubit extends Cubit<GameState> {
       adventure: current.adventure,
       progress: current.progress,
       step: current.adventure.steps[current.progress.currentStepIndex],
+      notificationsAllowed: _notificationsAllowed,
     );
     emit(next);
     // Le joueur est peut-être déjà près de l'étape suivante.
@@ -303,6 +320,7 @@ class GameCubit extends Cubit<GameState> {
       await _solveStep(current, 1);
       return;
     }
+    _notifyIfNear(current, stepState);
 
     emit(
       current.copyWith(
@@ -312,6 +330,21 @@ class GameCubit extends Cubit<GameState> {
     );
     final navigating = state;
     if (navigating is GameNavigating) _setHeat(navigating.heat);
+  }
+
+  /// Règle 14 : notification quand l'étape est à moins de 50 m,
+  /// une seule fois par étape.
+  void _notifyIfNear(GameNavigating current, StepState stepState) {
+    if (!_notificationsAllowed) return;
+    final notify = _nearbyAlert.shouldNotify(
+      stepIndex: current.progress.currentStepIndex,
+      state: stepState,
+    );
+    if (notify) {
+      unawaited(
+        notifications.show(title: NearbyAlert.title, body: NearbyAlert.body),
+      );
+    }
   }
 
   /// L'étape est réussie : points, lettre, sauvegarde, « Lieu découvert ! ».
