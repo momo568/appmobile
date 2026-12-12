@@ -11,6 +11,8 @@ import 'features/adventures/data/datasources/adventure_local_data_source.dart';
 import 'features/adventures/data/datasources/adventure_remote_data_source.dart';
 import 'features/adventures/data/repositories/adventure_repository_impl.dart';
 import 'features/game/data/hive_progress_repository.dart';
+import 'features/memories/data/hive_memory_repository.dart';
+import 'features/memories/data/memory_file_store.dart';
 import 'features/places/data/place_local_data_source.dart';
 import 'features/places/data/place_remote_data_source.dart';
 import 'features/places/data/place_repository_impl.dart';
@@ -31,6 +33,7 @@ Future<void> main() async {
   final progressBox = await Hive.openBox<dynamic>(
     HiveProgressRepository.boxName,
   );
+  final memoriesBox = await Hive.openBox<dynamic>(HiveMemoryRepository.boxName);
 
   // Un seul client HTTP pour toutes les API.
   final dio = DioClient.create();
@@ -56,6 +59,10 @@ Future<void> main() async {
       progressRepository: HiveProgressRepository(progressBox),
       // Les vrais capteurs du téléphone (le mode démo remplace le GPS).
       sensors: const GameSensors.device(),
+      memoryRepository: HiveMemoryRepository(
+        memoriesBox,
+        AppDirectoryFileStore(),
+      ),
     ),
   );
 }

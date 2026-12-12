@@ -9,6 +9,10 @@ import '../features/adventures/presentation/screens/adventures_screen.dart';
 import '../features/game/domain/game_result.dart';
 import '../features/game/presentation/screens/game_screen.dart';
 import '../features/game/presentation/screens/treasure_screen.dart';
+import '../features/memories/domain/memory.dart';
+import '../features/memories/presentation/screens/memories_screen.dart';
+import '../features/memories/presentation/screens/memory_detail_screen.dart';
+import '../features/memories/presentation/screens/new_memory_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import 'placeholder_screen.dart';
 import 'shell_scaffold.dart';
@@ -19,6 +23,13 @@ abstract final class AppRoutes {
   static const String map = '/map';
   static const String profile = '/profile';
   static const String settings = '/settings';
+
+  /// Nouveau souvenir. Un `MemoryDraft` pré-rempli peut être passé
+  /// dans `extra` (ex. depuis le défi photo).
+  static const String newMemory = '/memory/new';
+
+  /// Un souvenir : `/memory/1733990400000000`.
+  static String memory(String id) => '/memory/$id';
 
   /// Détail d'une aventure : `/adventure/sbeitla`.
   static String adventure(String id) => '/adventure/$id';
@@ -64,10 +75,7 @@ GoRouter createRouter() {
             routes: [
               GoRoute(
                 path: AppRoutes.map,
-                builder: (context, state) => const PlaceholderScreen(
-                  title: 'Carte',
-                  message: 'La carte des souvenirs arrive bientôt.',
-                ),
+                builder: (context, state) => const MemoriesScreen(),
               ),
             ],
           ),
@@ -113,6 +121,22 @@ GoRouter createRouter() {
           final extra = state.extra;
           return TreasureScreen(result: extra is GameResult ? extra : null);
         },
+      ),
+      // Souvenirs. `/memory/new` est placé avant `/memory/:id` :
+      // sinon « new » serait lu comme un identifiant.
+      GoRoute(
+        path: AppRoutes.newMemory,
+        builder: (context, state) {
+          final extra = state.extra;
+          return NewMemoryScreen(
+            initial: extra is MemoryDraft ? extra : const MemoryDraft(),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/memory/:id',
+        builder: (context, state) =>
+            MemoryDetailScreen(memoryId: state.pathParameters['id'] ?? ''),
       ),
       GoRoute(
         path: AppRoutes.settings,

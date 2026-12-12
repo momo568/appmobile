@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import '../core/services/game_sensors.dart';
 import '../features/adventures/domain/repositories/adventure_repository.dart';
 import '../features/game/domain/progress_repository.dart';
+import '../features/memories/domain/memory_repository.dart';
+import '../features/memories/presentation/memories_cubit.dart';
 import '../features/places/domain/place_repository.dart';
 import '../features/settings/domain/settings_repository.dart';
 import '../features/settings/presentation/settings_cubit.dart';
@@ -28,6 +30,7 @@ class KenzApp extends StatefulWidget {
     required this.weatherRepository,
     required this.progressRepository,
     required this.sensors,
+    required this.memoryRepository,
   });
 
   /// Les repositories sont reçus de `main.dart` (vraies versions)
@@ -40,6 +43,9 @@ class KenzApp extends StatefulWidget {
 
   /// GPS, boussole et vibrations (vrais capteurs ou fausses versions).
   final GameSensors sensors;
+
+  /// Souvenirs (Hive sur le téléphone, en mémoire dans les tests).
+  final MemoryRepository memoryRepository;
 
   @override
   State<KenzApp> createState() => _KenzAppState();
@@ -75,8 +81,15 @@ class _KenzAppState extends State<KenzApp> {
         ),
         RepositoryProvider<GameSensors>.value(value: widget.sensors),
       ],
-      child: BlocProvider(
-        create: (_) => SettingsCubit(widget.settingsRepository),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => SettingsCubit(widget.settingsRepository)),
+          // Souvenirs : lus une fois au démarrage, partagés par la liste,
+          // l'ajout et le détail.
+          BlocProvider(
+            create: (_) => MemoriesCubit(widget.memoryRepository)..load(),
+          ),
+        ],
         child: BlocBuilder<SettingsCubit, SettingsState>(
           // On reconstruit MaterialApp seulement si le thème change.
           buildWhen: (previous, current) =>

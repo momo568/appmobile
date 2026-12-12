@@ -11,6 +11,7 @@ import 'package:mocktail/mocktail.dart';
 
 import 'helpers/adventure_fixtures.dart';
 import 'helpers/in_memory_progress_repository.dart';
+import 'helpers/in_memory_memory_repository.dart';
 import 'helpers/in_memory_settings_repository.dart';
 import 'helpers/mocks.dart';
 
@@ -33,6 +34,7 @@ KenzApp buildApp([InMemorySettingsRepository? settings]) {
       compass: FakeCompassService(),
       vibration: FakeVibrationService(),
     ),
+    memoryRepository: InMemoryMemoryRepository(),
   );
 }
 
@@ -96,7 +98,8 @@ void main() {
     await tester.tap(find.text('Carte'));
     await tester.pumpAndSettle();
 
-    expect(find.text('La carte des souvenirs arrive bientôt.'), findsOneWidget);
+    expect(find.text('Mes souvenirs'), findsOneWidget);
+    expect(find.text('Aucun souvenir pour l’instant'), findsOneWidget);
   });
 
   testWidgets('les réglages passent l’application en thème sombre', (
