@@ -4,21 +4,30 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../../core/utils/map_frame.dart';
 import '../../domain/memory.dart';
+import '../../domain/solved_step.dart';
 import 'memory_photo.dart';
 
-/// Carte OpenStreetMap des souvenirs : un repère par souvenir placé.
+/// Carte OpenStreetMap des souvenirs : un repère rond par souvenir placé
+/// et un drapeau par étape réussie.
 ///
-/// Toucher un repère appelle [onMemoryTap] (l'écran ouvre le détail).
+/// Toucher un souvenir appelle [onMemoryTap] (l'écran ouvre le détail),
+/// toucher une étape appelle [onStepTap] (l'écran ouvre l'aventure).
 class MemoriesMap extends StatelessWidget {
   const MemoriesMap({
     super.key,
     required this.memories,
     required this.onMemoryTap,
+    this.solvedSteps = const [],
+    this.onStepTap,
   });
 
   /// Seuls les souvenirs qui ont une position sont affichés.
   final List<Memory> memories;
   final ValueChanged<Memory> onMemoryTap;
+
+  /// Étapes réussies des aventures (en cours ou terminées).
+  final List<SolvedStep> solvedSteps;
+  final ValueChanged<SolvedStep>? onStepTap;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +35,11 @@ class MemoriesMap extends StatelessWidget {
       for (final memory in memories)
         if (memory.position case final position?) (memory, position),
     ];
-    final frame = MapFrame.forPoints([for (final (_, p) in located) p]);
+    // Le cadrage englobe les souvenirs et les étapes.
+    final frame = MapFrame.forPoints([
+      for (final (_, p) in located) p,
+      for (final step in solvedSteps) step.position,
+    ]);
 
     return FlutterMap(
       options: _options(frame),
@@ -38,6 +51,17 @@ class MemoriesMap extends StatelessWidget {
         ),
         MarkerLayer(
           markers: [
+            // Les étapes d'abord : les souvenirs sont dessinés par-dessus.
+            for (final step in solvedSteps)
+              Marker(
+                point: LatLng(step.position.lat, step.position.lon),
+                width: 48,
+                height: 48,
+                child: _StepMarker(
+                  step: step,
+                  onTap: () => onStepTap?.call(step),
+                ),
+              ),
             for (final (memory, position) in located)
               Marker(
                 point: LatLng(position.lat, position.lon),
@@ -120,6 +144,42 @@ class _MemoryMarker extends StatelessWidget {
                   )
                 : MemoryPhoto(path: photo),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Repère carré avec un drapeau : une étape réussie.
+///
+/// Forme et icône différentes du repère rond des souvenirs : on les
+/// distingue sans se fier à la couleur seule.
+class _StepMarker extends StatelessWidget {
+  const _StepMarker({required this.step, required this.onTap});
+
+  final SolvedStep step;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Semantics(
+      container: true,
+      button: true,
+      label: 'Étape réussie : ${step.name}, ${step.adventureTitle}',
+      onTap: onTap,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: colors.tertiary,
+            border: Border.all(color: Colors.white, width: 3),
+            boxShadow: const [BoxShadow(blurRadius: 4, color: Colors.black26)],
+          ),
+          child: Icon(Icons.flag, color: colors.onTertiary),
         ),
       ),
     );
