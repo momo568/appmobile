@@ -33,6 +33,12 @@ dependencies:
   mobile_scanner: ^7.5.0
   # Partage du certificat (écran du trésor)
   share_plus: ^13.3.1
+  # Reconnaissance vocale (défi voix)
+  speech_to_text: ^7.5.0
+  # Niveau sonore du micro (défi son)
+  noise_meter: ^6.0.0
+  # Demande de la permission du micro
+  permission_handler: ^13.1.1
 
 dev_dependencies:
   flutter_test:

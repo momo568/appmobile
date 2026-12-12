@@ -96,9 +96,16 @@ void main() {
     ) async {
       // Arrange : préparer
       await tester.pumpWidget(
-        buildView(const VoiceChallenge(answers: ['forum'], locale: 'fr_FR')),
+        buildView(
+          const CompassChallenge(
+            instruction: 'Tourne-toi vers le nord.',
+            targetHeading: 0,
+            tolerance: 20,
+            holdSeconds: 3,
+          ),
+        ),
       );
-      expect(find.text('Défi « Voix »'), findsOneWidget);
+      expect(find.text('Défi « Boussole »'), findsOneWidget);
 
       // Act : agir, une seule action
       await tester.tap(find.text('Valider'));
@@ -114,7 +121,14 @@ void main() {
     ) async {
       // Arrange : préparer
       await tester.pumpWidget(
-        buildView(const VoiceChallenge(answers: ['forum'], locale: 'fr_FR')),
+        buildView(
+          const CompassChallenge(
+            instruction: 'Tourne-toi vers le nord.',
+            targetHeading: 0,
+            tolerance: 20,
+            holdSeconds: 3,
+          ),
+        ),
       );
 
       // Act : agir, une seule action
