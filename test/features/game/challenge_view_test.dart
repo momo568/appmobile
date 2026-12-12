@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kenz/core/services/compass_service.dart';
+import 'package:kenz/core/services/game_sensors.dart';
+import 'package:kenz/core/services/location_service.dart';
+import 'package:kenz/core/services/vibration_service.dart';
 import 'package:kenz/features/adventures/domain/entities/challenge.dart';
 import 'package:kenz/features/adventures/domain/entities/step_type.dart';
 import 'package:kenz/features/game/presentation/challenges/challenge_view.dart';
@@ -35,11 +39,16 @@ const List<Challenge> oneChallengePerType = [
 void main() {
   var solved = 0;
   var failed = 0;
+  // Faux capteurs : le défi boussole n'appelle pas la vraie boussole.
+  late FakeCompassService compass;
 
   setUp(() {
     solved = 0;
     failed = 0;
+    compass = FakeCompassService();
   });
+
+  tearDown(() => compass.dispose());
 
   Widget buildView(Challenge challenge) {
     return MaterialApp(
@@ -49,6 +58,11 @@ void main() {
             challenge: challenge,
             onSolved: () => solved++,
             onFailed: () => failed++,
+            sensors: GameSensors(
+              location: FakeLocationService(),
+              compass: compass,
+              vibration: FakeVibrationService(),
+            ),
           ),
         ),
       ),
@@ -96,16 +110,9 @@ void main() {
     ) async {
       // Arrange : préparer
       await tester.pumpWidget(
-        buildView(
-          const CompassChallenge(
-            instruction: 'Tourne-toi vers le nord.',
-            targetHeading: 0,
-            tolerance: 20,
-            holdSeconds: 3,
-          ),
-        ),
+        buildView(const PhotoChallenge(instruction: 'Prends une photo.')),
       );
-      expect(find.text('Défi « Boussole »'), findsOneWidget);
+      expect(find.text('Défi « Photo »'), findsOneWidget);
 
       // Act : agir, une seule action
       await tester.tap(find.text('Valider'));
@@ -121,14 +128,7 @@ void main() {
     ) async {
       // Arrange : préparer
       await tester.pumpWidget(
-        buildView(
-          const CompassChallenge(
-            instruction: 'Tourne-toi vers le nord.',
-            targetHeading: 0,
-            tolerance: 20,
-            holdSeconds: 3,
-          ),
-        ),
+        buildView(const PhotoChallenge(instruction: 'Prends une photo.')),
       );
 
       // Act : agir, une seule action
