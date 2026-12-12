@@ -5,13 +5,19 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:kenz/core/services/audio_note_service.dart';
 import 'package:kenz/features/memories/domain/memory.dart';
+import 'package:kenz/features/memories/domain/solved_steps_reader.dart';
 import 'package:kenz/features/memories/presentation/memories_cubit.dart';
 import 'package:kenz/features/memories/presentation/photo_picker.dart';
 import 'package:kenz/features/memories/presentation/screens/memories_screen.dart';
 import 'package:kenz/features/memories/presentation/screens/memory_detail_screen.dart';
 import 'package:kenz/features/memories/presentation/screens/new_memory_screen.dart';
+import 'package:kenz/features/memories/presentation/solved_steps_cubit.dart';
 
+import '../../helpers/adventure_fixtures.dart';
 import '../../helpers/in_memory_memory_repository.dart';
+import '../../helpers/in_memory_progress_repository.dart';
+import '../../helpers/in_memory_result_repository.dart';
+import '../../helpers/profile_fixtures.dart';
 
 /// Fait défiler le formulaire jusqu'au bouton « Enregistrer ».
 /// (Les champs de texte ont leur propre défilement : on vise la liste.)
@@ -39,6 +45,7 @@ void main() {
     String initialLocation = '/map',
     PickPhoto? pickPhoto,
     AudioNoteService? audio,
+    InMemoryResultRepository? results,
   }) async {
     // Taille d'un téléphone (360 × 800 dp).
     tester.view.physicalSize = const Size(1080, 2400);
@@ -67,9 +74,21 @@ void main() {
       ],
     );
     addTearDown(router.dispose);
+    // Étapes réussies : aucune partie, sauf si le test en donne.
+    final steps = SolvedStepsCubit(
+      SolvedStepsReader(
+        adventures: FakeAdventureRepository(),
+        progress: InMemoryProgressRepository(),
+        results: results ?? InMemoryResultRepository(),
+      ),
+    );
+    addTearDown(steps.close);
     await tester.pumpWidget(
-      BlocProvider.value(
-        value: cubit,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: cubit),
+          BlocProvider.value(value: steps),
+        ],
         child: MaterialApp.router(routerConfig: router),
       ),
     );
@@ -96,6 +115,13 @@ void main() {
 
     // Assert : retour à la liste, avec le souvenir.
     expect(find.text('Souvenir enregistré'), findsOneWidget);
+    // Sans position, il n'est pas sur la carte : il est dans la liste.
+    expect(
+      find.text('1 souvenir sans position : il est dans la liste.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Liste'));
+    await tester.pumpAndSettle();
     expect(find.bySemanticsLabel(RegExp('^Souvenir, ')), findsOneWidget);
     expect((await cubit.find('m1'))?.note, 'Le forum au coucher du soleil');
   });
@@ -153,12 +179,14 @@ void main() {
     );
   });
 
-  testWidgets('toucher un souvenir ouvre son détail', (tester) async {
-    // Arrange
+  testWidgets('toucher un repère de la carte ouvre le souvenir', (
+    tester,
+  ) async {
+    // Arrange : l'onglet s'ouvre sur la carte.
     await pumpMemories(tester, memories: [capitole]);
 
     // Act
-    await tester.tap(find.bySemanticsLabel(RegExp('^Le Capitole')));
+    await tester.tap(find.bySemanticsLabel('Souvenir : Le Capitole'));
     await tester.pumpAndSettle();
 
     // Assert
@@ -170,6 +198,9 @@ void main() {
   testWidgets('supprimer demande une confirmation', (tester) async {
     // Arrange
     final cubit = await pumpMemories(tester, memories: [capitole]);
+    // Cette fois, on passe par la liste.
+    await tester.tap(find.text('Liste'));
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel(RegExp('^Le Capitole')));
     await tester.pumpAndSettle();
 
@@ -273,4 +304,23 @@ void main() {
     // Assert : le bouton revient à « Écouter ».
     expect(find.text('Écouter la note vocale'), findsOneWidget);
   });
+
+  testWidgets(
+    'sans souvenir mais avec une étape réussie : la carte s’affiche',
+    (tester) async {
+      // Arrange : une aventure terminée (étape 1 « Musée » réussie).
+      final results = InMemoryResultRepository();
+      await results.save(result(solvedSteps: 1, totalSteps: 2));
+
+      // Act : l'onglet Carte s'ouvre et relit les étapes.
+      await pumpMemories(tester, results: results);
+
+      // Assert : le drapeau de l'étape, pas le message « Aucun souvenir ».
+      expect(
+        find.bySemanticsLabel('Étape réussie : Musée, Le secret de Sufetula'),
+        findsOneWidget,
+      );
+      expect(find.text('Aucun souvenir pour l’instant'), findsNothing);
+    },
+  );
 }

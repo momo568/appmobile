@@ -4,18 +4,54 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
 import '../../../adventures/presentation/widgets/message_view.dart';
+import '../../domain/memory.dart';
+import '../../domain/solved_step.dart';
 import '../memories_cubit.dart';
 import '../memories_state.dart';
+import '../solved_steps_cubit.dart';
+import '../widgets/memories_map.dart';
 import '../widgets/memory_tile.dart';
 
-/// Onglet « Carte » : la liste des souvenirs.
-///
-/// La carte OpenStreetMap des souvenirs viendra s'ajouter au-dessus.
-class MemoriesScreen extends StatelessWidget {
+/// Les deux façons de voir les souvenirs.
+enum MemoriesView { map, list }
+
+/// Onglet « Carte » : les souvenirs sur une carte OpenStreetMap,
+/// ou en liste.
+class MemoriesScreen extends StatefulWidget {
   const MemoriesScreen({super.key});
 
   @override
+  State<MemoriesScreen> createState() => _MemoriesScreenState();
+}
+
+class _MemoriesScreenState extends State<MemoriesScreen> {
+  MemoriesView _view = MemoriesView.map;
+
+  /// Vrai quand l'onglet Carte est affiché.
+  bool _visible = false;
+
+  void _open(Memory memory) => context.push(AppRoutes.memory(memory.id));
+
+  void _openAdventure(SolvedStep step) =>
+      context.push(AppRoutes.adventure(step.adventureId));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Les onglets restent en mémoire : TickerMode dit si celui-ci est
+    // affiché. À chaque retour sur la carte, on relit les étapes
+    // réussies (une partie a pu avancer entre-temps).
+    final visible = TickerMode.valuesOf(context).enabled;
+    if (visible && !_visible) {
+      context.read<SolvedStepsCubit>().load();
+    }
+    _visible = visible;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final steps = context.watch<SolvedStepsCubit>().state;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mes souvenirs'),
@@ -39,6 +75,13 @@ class MemoriesScreen extends StatelessWidget {
             MemoriesLoading() => const Center(
               child: CircularProgressIndicator(),
             ),
+            // Pas de souvenir, mais des étapes réussies : on les montre.
+            MemoriesEmpty() when steps.isNotEmpty => _MapView(
+              memories: const [],
+              steps: steps,
+              onOpen: _open,
+              onOpenStep: _openAdventure,
+            ),
             MemoriesEmpty() => const MessageView(
               icon: Icons.photo_library_outlined,
               title: 'Aucun souvenir pour l’instant',
@@ -55,22 +98,141 @@ class MemoriesScreen extends StatelessWidget {
                 child: const Text('Réessayer'),
               ),
             ),
-            MemoriesLoaded(:final memories) => ListView.separated(
-              // Place en bas pour que le bouton ne cache pas la dernière carte.
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-              itemCount: memories.length,
-              separatorBuilder: (context, index) => const SizedBox(height: 8),
-              itemBuilder: (context, index) {
-                final memory = memories[index];
-                return MemoryTile(
-                  memory: memory,
-                  onTap: () => context.push(AppRoutes.memory(memory.id)),
-                );
-              },
+            final MemoriesLoaded loaded => Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: _ViewSwitch(
+                    view: _view,
+                    onChanged: (view) => setState(() => _view = view),
+                  ),
+                ),
+                Expanded(
+                  child: switch (_view) {
+                    MemoriesView.map => _MapView(
+                      memories: loaded.memories,
+                      steps: steps,
+                      onOpen: _open,
+                      onOpenStep: _openAdventure,
+                    ),
+                    MemoriesView.list => _ListView(
+                      memories: loaded.memories,
+                      onOpen: _open,
+                    ),
+                  },
+                ),
+              ],
             ),
           };
         },
       ),
+    );
+  }
+}
+
+/// Boutons « Carte » / « Liste ».
+class _ViewSwitch extends StatelessWidget {
+  const _ViewSwitch({required this.view, required this.onChanged});
+
+  final MemoriesView view;
+  final ValueChanged<MemoriesView> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: SegmentedButton<MemoriesView>(
+        segments: const [
+          ButtonSegment(
+            value: MemoriesView.map,
+            icon: Icon(Icons.map),
+            label: Text('Carte'),
+          ),
+          ButtonSegment(
+            value: MemoriesView.list,
+            icon: Icon(Icons.view_list),
+            label: Text('Liste'),
+          ),
+        ],
+        selected: {view},
+        onSelectionChanged: (selection) => onChanged(selection.first),
+      ),
+    );
+  }
+}
+
+class _MapView extends StatelessWidget {
+  const _MapView({
+    required this.memories,
+    required this.steps,
+    required this.onOpen,
+    required this.onOpenStep,
+  });
+
+  final List<Memory> memories;
+  final List<SolvedStep> steps;
+  final ValueChanged<Memory> onOpen;
+  final ValueChanged<SolvedStep> onOpenStep;
+
+  @override
+  Widget build(BuildContext context) {
+    final hidden = memories.where((memory) => memory.position == null).length;
+    return Stack(
+      children: [
+        MemoriesMap(
+          memories: memories,
+          onMemoryTap: onOpen,
+          solvedSteps: steps,
+          onStepTap: onOpenStep,
+        ),
+        // Les souvenirs sans position ne sont pas sur la carte : on le dit.
+        if (hidden > 0)
+          Positioned(
+            top: 8,
+            left: 8,
+            right: 8,
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    const Icon(Icons.location_off),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        hidden == 1
+                            ? '1 souvenir sans position : il est dans la liste.'
+                            : '$hidden souvenirs sans position : ils sont '
+                                  'dans la liste.',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ListView extends StatelessWidget {
+  const _ListView({required this.memories, required this.onOpen});
+
+  final List<Memory> memories;
+  final ValueChanged<Memory> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.separated(
+      // Place en bas pour que le bouton ne cache pas la dernière carte.
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+      itemCount: memories.length,
+      separatorBuilder: (context, index) => const SizedBox(height: 8),
+      itemBuilder: (context, index) {
+        final memory = memories[index];
+        return MemoryTile(memory: memory, onTap: () => onOpen(memory));
+      },
     );
   }
 }
