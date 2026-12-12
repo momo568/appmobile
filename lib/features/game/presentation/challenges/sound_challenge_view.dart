@@ -46,7 +46,8 @@ class _SoundChallengeViewState extends State<SoundChallengeView> {
   bool _recording = false;
   // Vrai pendant la demande du micro : un 2e appui rapide est ignoré.
   bool _starting = false;
-  bool _permissionDenied = false;
+  // Message si le micro est refusé ou en panne (`null` : tout va bien).
+  String? _micMessage;
   Duration _recorded = Duration.zero;
   double _level = 0;
   double _peak = 0;
@@ -79,29 +80,54 @@ class _SoundChallengeViewState extends State<SoundChallengeView> {
     final granted = await _recorder.requestPermission();
     if (!mounted) return;
     if (!granted) {
-      setState(() => _permissionDenied = true);
+      setState(
+        () => _micMessage =
+            'Micro refusé : autorise le micro dans les réglages du '
+            'téléphone pour relever ce défi.',
+      );
       return;
     }
 
     setState(() {
       _recording = true;
-      _permissionDenied = false;
+      _micMessage = null;
       _recorded = Duration.zero;
       _level = 0;
       _peak = 0;
     });
-    _subscription = _recorder.decibels().listen((decibels) {
-      if (!mounted) return;
-      setState(() {
-        _level = decibels;
-        if (decibels > _peak) _peak = decibels;
-      });
-    });
+    _subscription = _recorder.decibels().listen(
+      (decibels) {
+        if (!mounted) return;
+        setState(() {
+          _level = decibels;
+          if (decibels > _peak) _peak = decibels;
+        });
+      },
+      // Micro déjà pris par une autre appli, ou en panne.
+      onError: (Object _) => _onMicError(),
+      cancelOnError: true,
+    );
     // Le temps avance de 100 ms à chaque tic.
     _timer = Timer.periodic(_tick, (_) {
       if (!mounted) return;
       setState(() => _recorded += _tick);
       if (_recorded >= widget.challenge.requiredDuration) _finish();
+    });
+  }
+
+  /// Le micro a planté : on arrête tout, sans compter d'erreur
+  /// (pas d'attente de 30 s), et le joueur peut réessayer.
+  void _onMicError() {
+    _stopListening();
+    if (!mounted) return;
+    setState(() {
+      _recording = false;
+      _recorded = Duration.zero;
+      _level = 0;
+      _peak = 0;
+      _micMessage =
+          'Micro indisponible : il est peut-être utilisé par une autre '
+          'application. Ferme-la, puis réessaie.';
     });
   }
 
@@ -162,12 +188,14 @@ class _SoundChallengeViewState extends State<SoundChallengeView> {
           progress: (_level / 100).clamp(0, 1),
           color: reachedPeak ? colorScheme.primary : colorScheme.tertiary,
         ),
-        if (_permissionDenied) ...[
+        if (_micMessage case final message?) ...[
           const SizedBox(height: 16),
-          Text(
-            'Micro refusé : autorise le micro dans les réglages du '
-            'téléphone pour relever ce défi.',
-            style: textTheme.bodyMedium?.copyWith(color: colorScheme.error),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              message,
+              style: textTheme.bodyMedium?.copyWith(color: colorScheme.error),
+            ),
           ),
         ],
         const SizedBox(height: 16),

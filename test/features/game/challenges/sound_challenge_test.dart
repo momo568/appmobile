@@ -19,6 +19,16 @@ class SlowPermissionRecorder implements SoundRecorderService {
       Stream.periodic(const Duration(milliseconds: 100), (_) => 60);
 }
 
+/// Faux micro déjà pris par une autre application : le flux plante.
+class BusyMicRecorder implements SoundRecorderService {
+  @override
+  Future<bool> requestPermission() async => true;
+
+  @override
+  Stream<double> decibels() =>
+      Stream.error(Exception('Micro utilisé par une autre application'));
+}
+
 void main() {
   const theatre = SoundChallenge(minSeconds: 10, minDecibels: 55);
 
@@ -147,5 +157,32 @@ void main() {
     await tester.pumpAndSettle();
     // … et le défi n'est validé qu'une fois.
     expect(calls.solved, 1);
+  });
+
+  testWidgets('micro pris par une autre appli : message, pas d’erreur', (
+    tester,
+  ) async {
+    // Arrange
+    final calls = ChallengeCalls();
+    await tester.pumpWidget(
+      wrapChallenge(
+        SoundChallengeView(
+          challenge: theatre,
+          recorder: BusyMicRecorder(),
+          onSolved: () => calls.solved++,
+          onFailed: () => calls.failed++,
+        ),
+      ),
+    );
+
+    // Act
+    await tester.tap(find.text('Commencer l’enregistrement'));
+    await tester.pump(const Duration(seconds: 1));
+
+    // Assert : enregistrement arrêté, on peut réessayer, rien n'est compté.
+    expect(find.textContaining('Micro indisponible'), findsOneWidget);
+    expect(find.text('Commencer l’enregistrement'), findsOneWidget);
+    expect(find.text('0 s / 10 s'), findsOneWidget);
+    expect(calls.solved + calls.failed, 0);
   });
 }
