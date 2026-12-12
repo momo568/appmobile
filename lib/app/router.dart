@@ -8,7 +8,7 @@ import '../features/adventures/presentation/screens/adventure_detail_screen.dart
 import '../features/adventures/presentation/screens/adventures_screen.dart';
 import '../features/game/domain/game_result.dart';
 import '../features/game/presentation/screens/game_screen.dart';
-import '../features/game/presentation/screens/treasure_placeholder_screen.dart';
+import '../features/game/presentation/screens/treasure_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import 'placeholder_screen.dart';
 import 'shell_scaffold.dart';
@@ -104,16 +104,14 @@ GoRouter createRouter() {
         builder: (context, state) =>
             GamePage(adventureId: state.pathParameters['id'] ?? ''),
       ),
-      // Trésor (partie d'Oumaima) : écran provisoire pour l'instant.
+      // Trésor : coffre animé, score, temps et certificat.
       // Route à part (pas sous `/play/:id`) : en allant au trésor avec
       // `context.go`, l'écran de jeu est fermé et le GPS s'arrête.
       GoRoute(
         path: '/play/:id/treasure',
         builder: (context, state) {
           final extra = state.extra;
-          return TreasurePlaceholderScreen(
-            result: extra is GameResult ? extra : null,
-          );
+          return TreasureScreen(result: extra is GameResult ? extra : null);
         },
       ),
       GoRoute(
