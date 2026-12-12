@@ -20,6 +20,7 @@ class Progress extends Equatable {
     required this.letters,
     required this.score,
     required this.startedAt,
+    this.retryAt,
   });
 
   /// Une aventure qui commence : première étape, 0 point.
@@ -29,7 +30,8 @@ class Progress extends Equatable {
       hintsUsed = 0,
       totalHintsUsed = 0,
       letters = const [],
-      score = 0;
+      score = 0,
+      retryAt = null;
 
   final String adventureId;
 
@@ -54,9 +56,25 @@ class Progress extends Equatable {
   /// Heure de début, pour le temps de jeu.
   final DateTime startedAt;
 
+  /// Après une mauvaise réponse : heure à partir de laquelle on peut
+  /// réessayer le défi (règle 5). Sauvegardée, pour que fermer et rouvrir
+  /// l'application ne permette pas de réessayer tout de suite.
+  final DateTime? retryAt;
+
   /// Vrai quand toutes les étapes de l'aventure sont réussies.
   bool isFinished(Adventure adventure) =>
       currentStepIndex >= adventure.steps.length;
+
+  /// Secondes à attendre à l'heure [now] avant de réessayer le défi
+  /// (0 : on peut réessayer). Arrondi au-dessus : 0,2 s restante → 1 s.
+  int secondsBeforeRetry(DateTime now) {
+    final until = retryAt;
+    if (until == null || !now.isBefore(until)) return 0;
+    return (until.difference(now).inMilliseconds / 1000).ceil();
+  }
+
+  /// Mauvaise réponse : on ne peut pas réessayer avant [time].
+  Progress waitUntil(DateTime time) => _copyWith(retryAt: time);
 
   /// Un indice de plus pour l'étape en cours.
   Progress withHint() {
@@ -76,6 +94,8 @@ class Progress extends Equatable {
       hintsUsed: 0,
       letters: letter == null ? letters : [...letters, letter],
       score: score + ScoreCalculator.stepPoints(hintsUsed: hintsUsed),
+      // Nouvelle étape : plus d'attente.
+      clearRetryAt: true,
     );
   }
 
@@ -101,6 +121,8 @@ class Progress extends Equatable {
     int? totalHintsUsed,
     List<String>? letters,
     int? score,
+    DateTime? retryAt,
+    bool clearRetryAt = false,
   }) {
     return Progress(
       adventureId: adventureId,
@@ -111,6 +133,7 @@ class Progress extends Equatable {
       letters: letters ?? this.letters,
       score: score ?? this.score,
       startedAt: startedAt,
+      retryAt: clearRetryAt ? null : (retryAt ?? this.retryAt),
     );
   }
 
@@ -124,5 +147,6 @@ class Progress extends Equatable {
     letters,
     score,
     startedAt,
+    retryAt,
   ];
 }

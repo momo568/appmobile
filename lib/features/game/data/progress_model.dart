@@ -11,6 +11,7 @@ class ProgressModel extends Progress {
     required super.letters,
     required super.score,
     required super.startedAt,
+    super.retryAt,
   });
 
   /// Copie d'une progression du domain, pour pouvoir la sauvegarder.
@@ -24,6 +25,7 @@ class ProgressModel extends Progress {
       letters: progress.letters,
       score: progress.score,
       startedAt: progress.startedAt,
+      retryAt: progress.retryAt,
     );
   }
 
@@ -38,6 +40,11 @@ class ProgressModel extends Progress {
       letters: List<String>.from(json['letters'] as List),
       score: json['score'] as int,
       startedAt: DateTime.parse(json['startedAt'] as String),
+      // Absent dans les sauvegardes d'avant la règle 5 : pas d'attente.
+      retryAt: switch (json['retryAt']) {
+        final String time => DateTime.parse(time),
+        _ => null,
+      },
     );
   }
 
@@ -51,6 +58,7 @@ class ProgressModel extends Progress {
       'letters': letters,
       'score': score,
       'startedAt': startedAt.toIso8601String(),
+      'retryAt': retryAt?.toIso8601String(),
     };
   }
 }

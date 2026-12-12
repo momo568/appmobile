@@ -3,6 +3,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kenz/core/services/compass_service.dart';
 import 'package:kenz/core/services/location_service.dart';
+import 'package:kenz/core/services/shake_service.dart';
 import 'package:kenz/core/services/vibration_service.dart';
 import 'package:kenz/core/utils/geo_utils.dart';
 import 'package:kenz/features/adventures/domain/entities/adventure_step.dart';
@@ -27,6 +28,7 @@ void main() {
   late FakeLocationService location;
   late FakeCompassService compass;
   late FakeVibrationService vibration;
+  late FakeShakeService shake;
 
   setUp(() {
     adventures = FakeAdventureRepository();
@@ -34,11 +36,13 @@ void main() {
     location = FakeLocationService();
     compass = FakeCompassService();
     vibration = FakeVibrationService();
+    shake = FakeShakeService();
   });
 
   tearDown(() async {
     await location.dispose();
     await compass.dispose();
+    await shake.dispose();
   });
 
   GameCubit buildCubit({bool vibrationsEnabled = true}) {
@@ -48,6 +52,7 @@ void main() {
       location: location,
       compass: compass,
       vibration: vibration,
+      shake: shake,
       vibrationsEnabled: vibrationsEnabled,
       clock: () => startedAt,
     );
@@ -292,6 +297,61 @@ void main() {
     );
   });
 
+  group('GameCubit : règle 4 (secouer pour un indice)', () {
+    blocTest<GameCubit, GameState>(
+      'secouer pendant la recherche révèle un indice',
+      build: buildCubit,
+      act: (cubit) async {
+        await cubit.start('sbeitla');
+        shake.shake();
+        await flush();
+      },
+      expect: () => [
+        navigating(0),
+        isA<GameNavigating>()
+            .having((s) => s.revealedHints, 'indices', ['Près de l’entrée.'])
+            .having((s) => s.progress.hintsUsed, 'utilisés', 1),
+      ],
+      verify: (_) => expect(progress.saved['sbeitla']?.hintsUsed, 1),
+    );
+
+    blocTest<GameCubit, GameState>(
+      'secouer quand il ne reste plus d’indice ne change rien',
+      build: buildCubit,
+      act: (cubit) async {
+        await cubit.start('sbeitla');
+        shake.shake();
+        await flush();
+        shake.shake(); // l’étape 1 n’a qu’un indice
+        await flush();
+      },
+      skip: 1,
+      expect: () => [
+        isA<GameNavigating>().having((s) => s.hintsLeft, 'restants', 0),
+      ],
+    );
+
+    test('secouer pendant le défi ne coûte aucun point', () async {
+      // Arrange : préparer (joueur sur le lieu, défi ouvert)
+      final cubit = buildCubit();
+      await cubit.start('sbeitla');
+      location.moveTo(near(museum, 10));
+      await flush();
+      cubit.openChallenge();
+
+      // Act : agir, une seule action
+      shake.shake();
+      await flush();
+
+      // Assert : vérifier
+      expect(
+        cubit.state,
+        isA<GameChallenge>().having((s) => s.progress.hintsUsed, 'indices', 0),
+      );
+      await cubit.close();
+    });
+  });
+
   group('GameCubit : règle 5 (attente de 30 s)', () {
     test('après une erreur, il faut attendre 30 s avant de réessayer', () {
       fakeAsync((async) {
@@ -341,6 +401,62 @@ void main() {
         expect(cubit.state, isA<GameCooldown>());
         cubit.close();
       });
+    });
+
+    test('l’heure de fin de l’attente est sauvegardée', () async {
+      // Arrange : préparer (joueur sur le lieu, défi ouvert)
+      final cubit = buildCubit();
+      await cubit.start('sbeitla');
+      location.moveTo(near(museum, 10));
+      await flush();
+      cubit.openChallenge();
+
+      // Act : agir, une seule action
+      await cubit.challengeFailed();
+
+      // Assert : vérifier
+      expect(
+        progress.saved['sbeitla']?.retryAt,
+        startedAt.add(const Duration(seconds: 30)),
+      );
+      await cubit.close();
+    });
+
+    test('rouvrir l’appli ne permet pas de réessayer tout de suite', () async {
+      // Arrange : préparer (erreur 10 s avant la fermeture de l’appli)
+      progress = InMemoryProgressRepository(
+        start.waitUntil(startedAt.add(const Duration(seconds: 20))),
+      );
+      final cubit = buildCubit();
+      await cubit.start('sbeitla');
+      location.moveTo(near(museum, 10));
+      await flush();
+
+      // Act : agir, une seule action
+      cubit.openChallenge();
+
+      // Assert : vérifier
+      expect(
+        cubit.state,
+        isA<GameCooldown>().having((s) => s.secondsLeft, 'secondes', 20),
+      );
+      await cubit.close();
+    });
+
+    test('une attente déjà finie laisse relever le défi', () async {
+      // Arrange : préparer
+      progress = InMemoryProgressRepository(start.waitUntil(startedAt));
+      final cubit = buildCubit();
+      await cubit.start('sbeitla');
+      location.moveTo(near(museum, 10));
+      await flush();
+
+      // Act : agir, une seule action
+      cubit.openChallenge();
+
+      // Assert : vérifier
+      expect(cubit.state, isA<GameChallenge>());
+      await cubit.close();
     });
   });
 

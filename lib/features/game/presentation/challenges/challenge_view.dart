@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/services/game_sensors.dart';
 import '../../../adventures/domain/entities/challenge.dart';
+import '../../../memories/domain/memory.dart';
 import 'anagram_challenge_view.dart';
 import 'code_challenge_view.dart';
+import 'compass_challenge_view.dart';
 import 'gps_challenge_view.dart';
-import 'placeholder_challenge.dart';
+import 'image_tap_challenge_view.dart';
+import 'order_challenge_view.dart';
+import 'photo_challenge_view.dart';
+import 'puzzle_challenge_view.dart';
 import 'qr_challenge_view.dart';
 import 'quiz_challenge_view.dart';
 import 'sound_challenge_view.dart';
@@ -32,11 +38,20 @@ class ChallengeView extends StatelessWidget {
     required this.challenge,
     required this.onSolved,
     required this.onFailed,
+    this.photoMemory = const MemoryDraft(),
+    this.sensors,
   });
 
   final Challenge challenge;
   final VoidCallback onSolved;
   final VoidCallback onFailed;
+
+  /// Défi photo : le souvenir à créer avec la photo (étape, position).
+  final MemoryDraft photoMemory;
+
+  /// Les capteurs du jeu (la boussole pour le défi `compass`).
+  /// `null` : les vrais capteurs du téléphone.
+  final GameSensors? sensors;
 
   @override
   Widget build(BuildContext context) {
@@ -52,20 +67,41 @@ class ChallengeView extends StatelessWidget {
         onFailed: onFailed,
       ),
 
-      // Défis de Mahmoud (étape 4) : provisoires pour l'instant.
-      final CompassChallenge c => _placeholder(c),
-      final PuzzleChallenge c => _placeholder(c),
-      final ImageTapChallenge c => _placeholder(c),
-      final OrderChallenge c => _placeholder(c),
+      // Défis de Mahmoud (étape 4).
+      final CompassChallenge c => CompassChallengeView(
+        challenge: c,
+        onSolved: onSolved,
+        onFailed: onFailed,
+        compass: (sensors ?? const GameSensors.device()).compass,
+      ),
+      final PuzzleChallenge c => PuzzleChallengeView(
+        challenge: c,
+        onSolved: onSolved,
+        onFailed: onFailed,
+      ),
+      final ImageTapChallenge c => ImageTapChallengeView(
+        challenge: c,
+        onSolved: onSolved,
+        onFailed: onFailed,
+      ),
+      final OrderChallenge c => OrderChallengeView(
+        challenge: c,
+        onSolved: onSolved,
+        onFailed: onFailed,
+      ),
 
-      // Défis d'Oumaima : remplacer `_placeholder(c)` par le vrai widget,
-      // ex. `QuizChallengeView(challenge: c, onSolved: onSolved, ...)`.
+      // Défis d'Oumaima.
       final QrChallenge c => QrChallengeView(
         challenge: c,
         onSolved: onSolved,
         onFailed: onFailed,
       ),
-      final PhotoChallenge c => _placeholder(c),
+      final PhotoChallenge c => PhotoChallengeView(
+        challenge: c,
+        onSolved: onSolved,
+        onFailed: onFailed,
+        memory: photoMemory,
+      ),
       final QuizChallenge c => QuizChallengeView(
         challenge: c,
         onSolved: onSolved,
@@ -102,13 +138,5 @@ class ChallengeView extends StatelessWidget {
         onFailed: onFailed,
       ),
     };
-  }
-
-  Widget _placeholder(Challenge challenge) {
-    return PlaceholderChallenge(
-      challenge: challenge,
-      onSolved: onSolved,
-      onFailed: onFailed,
-    );
   }
 }

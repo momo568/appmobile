@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router.dart';
 import '../../../adventures/presentation/widgets/message_view.dart';
 import '../../domain/memory.dart';
+import '../../domain/solved_step.dart';
 import '../memories_cubit.dart';
 import '../memories_state.dart';
+import '../solved_steps_cubit.dart';
 import '../widgets/memories_map.dart';
 import '../widgets/memory_tile.dart';
 
@@ -25,14 +27,41 @@ class MemoriesScreen extends StatefulWidget {
 class _MemoriesScreenState extends State<MemoriesScreen> {
   MemoriesView _view = MemoriesView.map;
 
+  /// Vrai quand l'onglet Carte est affiché.
+  bool _visible = false;
+
   void _open(Memory memory) => context.push(AppRoutes.memory(memory.id));
+
+  void _openAdventure(SolvedStep step) =>
+      context.push(AppRoutes.adventure(step.adventureId));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Les onglets restent en mémoire : TickerMode dit si celui-ci est
+    // affiché. À chaque retour sur la carte, on relit les étapes
+    // réussies (une partie a pu avancer entre-temps).
+    final visible = TickerMode.valuesOf(context).enabled;
+    if (visible && !_visible) {
+      context.read<SolvedStepsCubit>().load();
+    }
+    _visible = visible;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final steps = context.watch<SolvedStepsCubit>().state;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mes souvenirs'),
         actions: [
+          // Bonus : les lieux Wikipédia autour du joueur.
+          IconButton(
+            tooltip: 'Sites historiques à proximité',
+            icon: const Icon(Icons.account_balance),
+            onPressed: () => context.push(AppRoutes.nearby),
+          ),
           IconButton(
             tooltip: 'Réglages',
             icon: const Icon(Icons.settings),
@@ -51,6 +80,13 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
           return switch (state) {
             MemoriesLoading() => const Center(
               child: CircularProgressIndicator(),
+            ),
+            // Pas de souvenir, mais des étapes réussies : on les montre.
+            MemoriesEmpty() when steps.isNotEmpty => _MapView(
+              memories: const [],
+              steps: steps,
+              onOpen: _open,
+              onOpenStep: _openAdventure,
             ),
             MemoriesEmpty() => const MessageView(
               icon: Icons.photo_library_outlined,
@@ -79,7 +115,12 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                 ),
                 Expanded(
                   child: switch (_view) {
-                    MemoriesView.map => _MapView(state: loaded, onOpen: _open),
+                    MemoriesView.map => _MapView(
+                      memories: loaded.memories,
+                      steps: steps,
+                      onOpen: _open,
+                      onOpenStep: _openAdventure,
+                    ),
                     MemoriesView.list => _ListView(
                       memories: loaded.memories,
                       onOpen: _open,
@@ -127,18 +168,29 @@ class _ViewSwitch extends StatelessWidget {
 }
 
 class _MapView extends StatelessWidget {
-  const _MapView({required this.state, required this.onOpen});
+  const _MapView({
+    required this.memories,
+    required this.steps,
+    required this.onOpen,
+    required this.onOpenStep,
+  });
 
-  final MemoriesLoaded state;
+  final List<Memory> memories;
+  final List<SolvedStep> steps;
   final ValueChanged<Memory> onOpen;
+  final ValueChanged<SolvedStep> onOpenStep;
 
   @override
   Widget build(BuildContext context) {
-    final located = state.located.length;
-    final hidden = state.memories.length - located;
+    final hidden = memories.where((memory) => memory.position == null).length;
     return Stack(
       children: [
-        MemoriesMap(memories: state.memories, onMemoryTap: onOpen),
+        MemoriesMap(
+          memories: memories,
+          onMemoryTap: onOpen,
+          solvedSteps: steps,
+          onStepTap: onOpenStep,
+        ),
         // Les souvenirs sans position ne sont pas sur la carte : on le dit.
         if (hidden > 0)
           Positioned(

@@ -4,13 +4,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:kenz/core/services/audio_note_service.dart';
+import 'package:kenz/core/services/location_service.dart';
 import 'package:kenz/features/memories/domain/memory.dart';
+import 'package:kenz/features/memories/domain/solved_steps_reader.dart';
 import 'package:kenz/features/memories/presentation/memories_cubit.dart';
+import 'package:kenz/features/memories/presentation/photo_picker.dart';
 import 'package:kenz/features/memories/presentation/screens/memories_screen.dart';
 import 'package:kenz/features/memories/presentation/screens/memory_detail_screen.dart';
 import 'package:kenz/features/memories/presentation/screens/new_memory_screen.dart';
+import 'package:kenz/features/memories/presentation/solved_steps_cubit.dart';
 
+import '../../helpers/adventure_fixtures.dart';
 import '../../helpers/in_memory_memory_repository.dart';
+import '../../helpers/in_memory_progress_repository.dart';
+import '../../helpers/in_memory_result_repository.dart';
+import '../../helpers/profile_fixtures.dart';
 
 /// Fait défiler le formulaire jusqu'au bouton « Enregistrer ».
 /// (Les champs de texte ont leur propre défilement : on vise la liste.)
@@ -38,6 +46,8 @@ void main() {
     String initialLocation = '/map',
     PickPhoto? pickPhoto,
     AudioNoteService? audio,
+    InMemoryResultRepository? results,
+    LocationService? location,
   }) async {
     // Taille d'un téléphone (360 × 800 dp).
     tester.view.physicalSize = const Size(1080, 2400);
@@ -54,6 +64,7 @@ void main() {
           builder: (_, _) => NewMemoryScreen(
             pickPhoto: pickPhoto ?? (_) async => null,
             audio: audio ?? FakeAudioNoteService(),
+            location: location,
           ),
         ),
         GoRoute(
@@ -66,9 +77,21 @@ void main() {
       ],
     );
     addTearDown(router.dispose);
+    // Étapes réussies : aucune partie, sauf si le test en donne.
+    final steps = SolvedStepsCubit(
+      SolvedStepsReader(
+        adventures: FakeAdventureRepository(),
+        progress: InMemoryProgressRepository(),
+        results: results ?? InMemoryResultRepository(),
+      ),
+    );
+    addTearDown(steps.close);
     await tester.pumpWidget(
-      BlocProvider.value(
-        value: cubit,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: cubit),
+          BlocProvider.value(value: steps),
+        ],
         child: MaterialApp.router(routerConfig: router),
       ),
     );
@@ -283,5 +306,126 @@ void main() {
 
     // Assert : le bouton revient à « Écouter ».
     expect(find.text('Écouter la note vocale'), findsOneWidget);
+  });
+
+  testWidgets(
+    'sans souvenir mais avec une étape réussie : la carte s’affiche',
+    (tester) async {
+      // Arrange : une aventure terminée (étape 1 « Musée » réussie).
+      final results = InMemoryResultRepository();
+      await results.save(result(solvedSteps: 1, totalSteps: 2));
+
+      // Act : l'onglet Carte s'ouvre et relit les étapes.
+      await pumpMemories(tester, results: results);
+
+      // Assert : le drapeau de l'étape, pas le message « Aucun souvenir ».
+      expect(
+        find.bySemanticsLabel('Étape réussie : Musée, Le secret de Sufetula'),
+        findsOneWidget,
+      );
+      expect(find.text('Aucun souvenir pour l’instant'), findsNothing);
+    },
+  );
+
+  group('position du souvenir', () {
+    const forum = (lat: 35.2398, lon: 9.1199);
+
+    testWidgets('« Ajouter ma position » place le souvenir sur la carte', (
+      tester,
+    ) async {
+      // Arrange
+      final cubit = await pumpMemories(
+        tester,
+        initialLocation: '/memory/new',
+        location: FakeLocationService(start: forum),
+      );
+      expect(
+        find.text('Pas de position : le souvenir ne sera pas sur la carte.'),
+        findsOneWidget,
+      );
+
+      // Act : la position, une note, « Enregistrer ».
+      await tester.enterText(find.widgetWithText(TextField, 'Note'), 'Ici');
+      await tester.ensureVisible(find.text('Ajouter ma position'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ajouter ma position'));
+      await tester.pumpAndSettle();
+
+      // Assert : coordonnées affichées, puis enregistrées.
+      expect(find.text('Position : 35.2398, 9.1199'), findsOneWidget);
+      expect(find.text('Retirer la position'), findsOneWidget);
+      await scrollToSave(tester);
+      await tester.tap(find.text('Enregistrer le souvenir'));
+      await tester.pumpAndSettle();
+      expect((await cubit.find('m1'))?.position, forum);
+    });
+
+    testWidgets('position refusée : message clair, souvenir sans position', (
+      tester,
+    ) async {
+      // Arrange
+      await pumpMemories(
+        tester,
+        initialLocation: '/memory/new',
+        location: FakeLocationService(
+          start: forum,
+          access: LocationAccess.denied,
+        ),
+      );
+
+      // Act
+      await tester.ensureVisible(find.text('Ajouter ma position'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ajouter ma position'));
+      await tester.pumpAndSettle();
+
+      // Assert : le bouton reste là pour réessayer.
+      expect(
+        find.text(
+          'Position refusée : le souvenir sera enregistré sans position.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Ajouter ma position'), findsOneWidget);
+    });
+
+    testWidgets('« Retirer la position » enlève la position de l’étape', (
+      tester,
+    ) async {
+      // Arrange : souvenir pré-rempli par une étape (avec position).
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        BlocProvider(
+          create: (_) => MemoriesCubit(InMemoryMemoryRepository()),
+          child: MaterialApp(
+            home: NewMemoryScreen(
+              initial: const MemoryDraft.atStep(
+                adventureId: 'sbeitla',
+                stepName: 'Le Capitole',
+                position: (lat: 35.2403, lon: 9.1197),
+              ),
+              pickPhoto: (_) async => null,
+              audio: FakeAudioNoteService(),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Position : 35.2403, 9.1197'), findsOneWidget);
+
+      // Act
+      await tester.ensureVisible(find.text('Retirer la position'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Retirer la position'));
+      await tester.pump();
+
+      // Assert
+      expect(
+        find.text('Pas de position : le souvenir ne sera pas sur la carte.'),
+        findsOneWidget,
+      );
+      expect(find.text('Ajouter ma position'), findsOneWidget);
+    });
   });
 }

@@ -51,6 +51,52 @@ void main() {
       expect(next.totalHintsUsed, 2);
     });
 
+    test('règle 5 : après une erreur, il reste 30 s à attendre', () {
+      // Arrange : préparer
+      final now = DateTime(2026, 12, 12, 10);
+
+      // Act : agir, une seule action
+      final waiting = progress.waitUntil(now.add(const Duration(seconds: 30)));
+
+      // Assert : vérifier
+      expect(waiting.secondsBeforeRetry(now), 30);
+    });
+
+    test('règle 5 : 0,2 s restante compte comme 1 seconde', () {
+      final now = DateTime(2026, 12, 12, 10);
+      final waiting = progress.waitUntil(
+        now.add(const Duration(milliseconds: 200)),
+      );
+
+      expect(waiting.secondsBeforeRetry(now), 1);
+    });
+
+    test('règle 5 : une fois l’heure passée, on peut réessayer', () {
+      final now = DateTime(2026, 12, 12, 10);
+      final waiting = progress.waitUntil(now);
+
+      expect(waiting.secondsBeforeRetry(now), 0);
+    });
+
+    test('un indice pendant l’attente ne l’annule pas', () {
+      final now = DateTime(2026, 12, 12, 10);
+      final waiting = progress
+          .waitUntil(now.add(const Duration(seconds: 30)))
+          .withHint();
+
+      expect(waiting.secondsBeforeRetry(now), 30);
+    });
+
+    test('réussir l’étape efface l’attente', () {
+      final now = DateTime(2026, 12, 12, 10);
+      final next = progress
+          .waitUntil(now.add(const Duration(seconds: 30)))
+          .solve(firstStep);
+
+      expect(next.retryAt, isNull);
+      expect(next.secondsBeforeRetry(now), 0);
+    });
+
     test('après la dernière étape, l’aventure est finie', () {
       final finished = progress.solve(firstStep).solve(secondStep);
 
