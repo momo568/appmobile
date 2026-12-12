@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:kenz/core/services/audio_note_service.dart';
 import 'package:kenz/features/memories/domain/memory.dart';
 import 'package:kenz/features/memories/presentation/memories_cubit.dart';
+import 'package:kenz/features/memories/presentation/photo_picker.dart';
 import 'package:kenz/features/memories/presentation/screens/memories_screen.dart';
 import 'package:kenz/features/memories/presentation/screens/memory_detail_screen.dart';
 import 'package:kenz/features/memories/presentation/screens/new_memory_screen.dart';

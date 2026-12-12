@@ -77,6 +77,17 @@ class MemoryDraft extends Equatable {
     this.stepName,
   });
 
+  /// Souvenir d'une étape du jeu (défi photo) : titré avec le nom
+  /// du lieu, et placé à la position de l'étape sur la carte.
+  const MemoryDraft.atStep({
+    required String this.adventureId,
+    required String this.stepName,
+    required LatLon this.position,
+  }) : title = stepName,
+       note = '',
+       photoPath = null,
+       audioPath = null;
+
   final String title;
   final String note;
   final String? photoPath;
