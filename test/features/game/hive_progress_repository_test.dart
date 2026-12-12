@@ -24,6 +24,24 @@ void main() {
       await directory.delete(recursive: true);
     });
 
+    test(
+      'règle 5 : l’attente de 30 s est relue après un redémarrage',
+      () async {
+        // Arrange : préparer
+        final retryAt = DateTime(2026, 12, 12, 9, 0, 30);
+        final progress = Progress.start(
+          adventureId: 'sbeitla',
+          startedAt: DateTime(2026, 12, 12, 9),
+        ).waitUntil(retryAt);
+
+        // Act : agir, une seule action
+        await HiveProgressRepository(box).save(progress);
+
+        // Assert : vérifier
+        expect(HiveProgressRepository(box).load('sbeitla')?.retryAt, retryAt);
+      },
+    );
+
     test('aventure jamais commencée : pas de progression', () {
       expect(HiveProgressRepository(box).load('sbeitla'), isNull);
     });

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/services/compass_service.dart';
 import '../../../../core/services/location_service.dart';
+import '../../../../core/services/shake_service.dart';
 import '../../../../core/services/vibration_service.dart';
 import '../../../../core/utils/geo_utils.dart';
 import '../../../../core/utils/score_calculator.dart';
@@ -28,6 +29,7 @@ class GameCubit extends Cubit<GameState> {
     required this.location,
     required this.compass,
     required this.vibration,
+    this.shake = const NoShakeService(),
     this.vibrationsEnabled = true,
     DateTime Function()? clock,
   }) : _progressRepository = progress,
@@ -46,11 +48,15 @@ class GameCubit extends Cubit<GameState> {
   final CompassService compass;
   final VibrationService vibration;
 
+  /// Secouer le téléphone donne un indice (règle 4).
+  final ShakeService shake;
+
   final ProgressRepository _progressRepository;
   final DateTime Function() _clock;
 
   StreamSubscription<LocationFix>? _positions;
   StreamSubscription<double>? _headings;
+  StreamSubscription<void>? _shakes;
   Timer? _heatTimer;
   Heat? _heat;
   Timer? _cooldownTimer;
@@ -103,6 +109,7 @@ class GameCubit extends Cubit<GameState> {
     // arrêter le jeu : on garde la dernière mesure et on attend la suivante.
     _positions = location.positions().listen(_onFix, onError: _ignore);
     _headings = compass.headings().listen(_onHeading, onError: _ignore);
+    _shakes = shake.shakes().listen((_) => _onShake(), onError: _ignore);
   }
 
   /// « Relever le défi » : possible seulement sur le lieu (moins de 30 m).
@@ -112,14 +119,7 @@ class GameCubit extends Cubit<GameState> {
       return;
     }
     _setHeat(null);
-    emit(
-      GameChallenge(
-        adventure: current.adventure,
-        progress: current.progress,
-        step: current.step,
-        attempt: 1,
-      ),
-    );
+    _openChallenge(current);
   }
 
   /// Le widget du défi a appelé `onSolved`.
@@ -129,38 +129,23 @@ class GameCubit extends Cubit<GameState> {
   }
 
   /// Le widget du défi a appelé `onFailed` : 30 secondes d'attente.
-  void challengeFailed() {
+  ///
+  /// L'heure de fin de l'attente est sauvegardée : fermer et rouvrir
+  /// l'application ne permet pas de réessayer tout de suite.
+  Future<void> challengeFailed() async {
     final current = state;
     if (current is! GameChallenge) return;
-    var secondsLeft = cooldown.inSeconds;
-    GameCooldown cooldownState() => GameCooldown(
-      adventure: current.adventure,
-      progress: current.progress,
-      step: current.step,
-      attempt: current.attempt,
-      secondsLeft: secondsLeft,
+    final progress = current.progress.waitUntil(_clock().add(cooldown));
+    _startCooldown(
+      GameChallenge(
+        adventure: current.adventure,
+        progress: progress,
+        step: current.step,
+        attempt: current.attempt,
+      ),
+      cooldown.inSeconds,
     );
-
-    emit(cooldownState());
-    _cooldownTimer?.cancel();
-    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (isClosed) return timer.cancel();
-      secondsLeft--;
-      if (secondsLeft > 0) {
-        emit(cooldownState());
-        return;
-      }
-      // Fin de l'attente : nouvel essai, avec un défi tout neuf.
-      timer.cancel();
-      emit(
-        GameChallenge(
-          adventure: current.adventure,
-          progress: current.progress,
-          step: current.step,
-          attempt: current.attempt + 1,
-        ),
-      );
-    });
+    await _progressRepository.save(progress);
   }
 
   /// Bouton « Indice » : révèle l'indice suivant (−20 points sur l'étape).
@@ -193,14 +178,7 @@ class GameCubit extends Cubit<GameState> {
     if (challenge is GpsChallenge || challenge is QrChallenge) {
       await _solveStep(current, 1);
     } else {
-      emit(
-        GameChallenge(
-          adventure: current.adventure,
-          progress: current.progress,
-          step: current.step,
-          attempt: 1,
-        ),
-      );
+      _openChallenge(current);
     }
     return true;
   }
@@ -225,6 +203,69 @@ class GameCubit extends Cubit<GameState> {
   }
 
   // ---------------------------------------------------------------------
+
+  /// Ouvre le défi, ou l'attente si une erreur est encore « punie »
+  /// (par exemple après avoir fermé et rouvert l'application).
+  void _openChallenge(GameNavigating current) {
+    final challenge = GameChallenge(
+      adventure: current.adventure,
+      progress: current.progress,
+      step: current.step,
+      attempt: 1,
+    );
+    final wait = current.progress.secondsBeforeRetry(_clock());
+    if (wait > 0) {
+      _startCooldown(challenge, wait);
+    } else {
+      emit(challenge);
+    }
+  }
+
+  /// Compte à rebours de [seconds] secondes, puis nouvel essai du défi.
+  void _startCooldown(GameChallenge challenge, int seconds) {
+    var secondsLeft = seconds;
+    GameCooldown cooldownState() => GameCooldown(
+      adventure: challenge.adventure,
+      progress: challenge.progress,
+      step: challenge.step,
+      attempt: challenge.attempt,
+      secondsLeft: secondsLeft,
+    );
+
+    emit(cooldownState());
+    _cooldownTimer?.cancel();
+    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (isClosed) return timer.cancel();
+      secondsLeft--;
+      if (secondsLeft > 0) {
+        emit(cooldownState());
+        return;
+      }
+      // Fin de l'attente : nouvel essai, avec un défi tout neuf.
+      timer.cancel();
+      emit(
+        GameChallenge(
+          adventure: challenge.adventure,
+          progress: challenge.progress,
+          step: challenge.step,
+          attempt: challenge.attempt + 1,
+        ),
+      );
+    });
+  }
+
+  /// Le joueur a secoué le téléphone : un indice, s'il en reste.
+  ///
+  /// Seulement pendant la recherche du lieu : les indices aident à
+  /// trouver le lieu, ils ne sont pas affichés pendant le défi.
+  void _onShake() {
+    final current = state;
+    if (isClosed || current is! GameNavigating || current.hintsLeft == 0) {
+      return;
+    }
+    if (vibrationsEnabled) unawaited(vibration.pulse());
+    unawaited(useHint());
+  }
 
   Future<void> _onFix(LocationFix fix) async {
     // Règle 1 : une position trop imprécise est ignorée.
@@ -314,8 +355,10 @@ class GameCubit extends Cubit<GameState> {
     _cooldownTimer?.cancel();
     await _positions?.cancel();
     await _headings?.cancel();
+    await _shakes?.cancel();
     _positions = null;
     _headings = null;
+    _shakes = null;
   }
 
   static String _accessMessage(LocationAccess access) {

@@ -50,6 +50,8 @@ dependencies:
   audioplayers: ^6.8.1
   # Lampe torche (bonus) : éclairer le chemin pendant le jeu
   torch_light: ^2.0.0
+  # Accéléromètre : secouer le téléphone pour un indice (règle 4)
+  sensors_plus: ^7.1.1
 
 dev_dependencies:
   flutter_test:
