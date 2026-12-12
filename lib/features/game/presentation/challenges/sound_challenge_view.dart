@@ -1,0 +1,221 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../../../core/services/sound_recorder_service.dart';
+import '../../../adventures/domain/entities/challenge.dart';
+import 'widgets/answer_feedback.dart';
+import 'widgets/answer_status.dart';
+
+/// Défi `sound` : faire du bruit (chanter, applaudir…) pendant au moins
+/// 10 secondes, avec un pic assez fort.
+///
+/// Le niveau sonore vient d'un [SoundRecorderService] (un faux dans les
+/// tests). La règle (durée, décibels) est dans `SoundChallenge.accepts`.
+class SoundChallengeView extends StatefulWidget {
+  const SoundChallengeView({
+    super.key,
+    required this.challenge,
+    required this.onSolved,
+    required this.onFailed,
+    this.recorder,
+  });
+
+  final SoundChallenge challenge;
+  final VoidCallback onSolved;
+  final VoidCallback onFailed;
+
+  /// `null` : le vrai micro du téléphone.
+  final SoundRecorderService? recorder;
+
+  @override
+  State<SoundChallengeView> createState() => _SoundChallengeViewState();
+}
+
+class _SoundChallengeViewState extends State<SoundChallengeView> {
+  // Créé seulement au premier appui : aucun appel au micro à l'ouverture.
+  late final SoundRecorderService _recorder =
+      widget.recorder ?? NoiseMeterSoundService();
+
+  static const Duration _tick = Duration(milliseconds: 100);
+
+  StreamSubscription<double>? _subscription;
+  Timer? _timer;
+
+  AnswerStatus _status = AnswerStatus.pending;
+  bool _recording = false;
+  bool _permissionDenied = false;
+  Duration _recorded = Duration.zero;
+  double _level = 0;
+  double _peak = 0;
+  String? _wrongMessage;
+
+  @override
+  void dispose() {
+    _stopListening();
+    super.dispose();
+  }
+
+  void _stopListening() {
+    _timer?.cancel();
+    _subscription?.cancel();
+    _timer = null;
+    _subscription = null;
+  }
+
+  Future<void> _start() async {
+    final granted = await _recorder.requestPermission();
+    if (!mounted) return;
+    if (!granted) {
+      setState(() => _permissionDenied = true);
+      return;
+    }
+
+    setState(() {
+      _recording = true;
+      _permissionDenied = false;
+      _recorded = Duration.zero;
+      _level = 0;
+      _peak = 0;
+    });
+    _subscription = _recorder.decibels().listen((decibels) {
+      if (!mounted) return;
+      setState(() {
+        _level = decibels;
+        if (decibels > _peak) _peak = decibels;
+      });
+    });
+    // Le temps avance de 100 ms à chaque tic.
+    _timer = Timer.periodic(_tick, (_) {
+      if (!mounted) return;
+      setState(() => _recorded += _tick);
+      if (_recorded >= widget.challenge.requiredDuration) _finish();
+    });
+  }
+
+  /// Fin de l'enregistrement (durée atteinte ou bouton « Arrêter »).
+  void _finish() {
+    _stopListening();
+    final challenge = widget.challenge;
+    final correct = challenge.accepts(recorded: _recorded, peakDecibels: _peak);
+    setState(() {
+      _recording = false;
+      _status = correct ? AnswerStatus.correct : AnswerStatus.wrong;
+      _wrongMessage = _recorded < challenge.requiredDuration
+          ? 'Trop court : il faut au moins '
+                '${challenge.requiredDuration.inSeconds} secondes.'
+          : 'Pas assez fort : vise au moins '
+                '${challenge.minDecibels.round()} dB.';
+    });
+    if (correct) {
+      widget.onSolved();
+    } else {
+      widget.onFailed();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final challenge = widget.challenge;
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final answered = _status != AnswerStatus.pending;
+    final seconds = challenge.requiredDuration.inSeconds;
+    final target = challenge.minDecibels.round();
+    final reachedPeak = _peak >= challenge.minDecibels;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Fais du bruit pendant au moins $seconds secondes, avec un pic '
+          'à $target dB : chante, récite ou applaudis !',
+          style: textTheme.bodyLarge,
+        ),
+        const SizedBox(height: 16),
+        _Gauge(
+          label: 'Temps',
+          valueText: '${_recorded.inSeconds} s / $seconds s',
+          progress: challenge.progress(_recorded),
+          color: colorScheme.primary,
+        ),
+        const SizedBox(height: 12),
+        _Gauge(
+          label: 'Volume',
+          valueText:
+              '${_level.round()} dB · pic ${_peak.round()} dB / $target dB',
+          // Barre de 0 à 100 dB.
+          progress: (_level / 100).clamp(0, 1),
+          color: reachedPeak ? colorScheme.primary : colorScheme.tertiary,
+        ),
+        if (_permissionDenied) ...[
+          const SizedBox(height: 16),
+          Text(
+            'Micro refusé : autorise le micro dans les réglages du '
+            'téléphone pour relever ce défi.',
+            style: textTheme.bodyMedium?.copyWith(color: colorScheme.error),
+          ),
+        ],
+        const SizedBox(height: 16),
+        if (_recording)
+          OutlinedButton.icon(
+            onPressed: _finish,
+            icon: const Icon(Icons.stop),
+            label: const Text('Arrêter'),
+          )
+        else
+          FilledButton.icon(
+            onPressed: answered ? null : _start,
+            icon: const Icon(Icons.mic),
+            label: const Text('Commencer l’enregistrement'),
+          ),
+        AnswerFeedback(status: _status, wrongMessage: _wrongMessage),
+      ],
+    );
+  }
+}
+
+/// Une jauge : libellé, valeur en texte et barre de progression.
+class _Gauge extends StatelessWidget {
+  const _Gauge({
+    required this.label,
+    required this.valueText,
+    required this.progress,
+    required this.color,
+  });
+
+  final String label;
+  final String valueText;
+  final double progress;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Semantics(
+      label: '$label : $valueText',
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Text(label, style: textTheme.labelLarge),
+              const Spacer(),
+              Text(valueText, style: textTheme.labelLarge),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 12,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
