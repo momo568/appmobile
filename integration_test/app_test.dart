@@ -17,6 +17,7 @@ import 'package:kenz/features/weather/domain/weather_repository.dart';
 import '../test/helpers/adventure_fixtures.dart';
 import '../test/helpers/in_memory_memory_repository.dart';
 import '../test/helpers/in_memory_progress_repository.dart';
+import '../test/helpers/in_memory_result_repository.dart';
 import '../test/helpers/in_memory_settings_repository.dart';
 
 /// Test d'intégration (cours « Tests et CI/CD ») : une aventure complète,
@@ -80,6 +81,8 @@ void main() {
         ),
         // Souvenirs : aucun au départ (onglet Carte).
         memoryRepository: InMemoryMemoryRepository(),
+        // Profil : la partie y est enregistrée à l'ouverture du trésor.
+        resultRepository: InMemoryResultRepository(),
       ),
     );
     await tester.pumpAndSettle();
