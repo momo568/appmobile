@@ -94,6 +94,21 @@ class _TreasureContent extends StatelessWidget {
   final GameResult result;
   final ShareCertificate share;
 
+  /// Ouvre le menu de partage. S'il échoue (aucune application de partage,
+  /// erreur du système), le joueur voit un message au lieu d'un plantage.
+  Future<void> _share(BuildContext context, Certificate certificate) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await share(certificate);
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Partage impossible, réessaie plus tard.'),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -156,7 +171,9 @@ class _TreasureContent extends StatelessWidget {
                       const _MissingStepsNote(),
                     const SizedBox(height: 24),
                     if (certificate != null)
-                      _ShareButton(onPressed: () => share(certificate)),
+                      _ShareButton(
+                        onPressed: () => _share(context, certificate),
+                      ),
                     const SizedBox(height: 8),
                     TextButton(
                       onPressed: () => context.go(AppRoutes.adventures),

@@ -88,6 +88,34 @@ void main() {
       expect(shared.single.code, 'SUFETULA');
     });
 
+    testWidgets('si le partage échoue : message « Partage impossible »', (
+      tester,
+    ) async {
+      // Arrange : un partage qui lève une erreur.
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: TreasureScreen(
+            result: sbeitlaResult(),
+            share: (_) async => throw Exception('aucune application'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Act
+      await tester.ensureVisible(find.text('Partager le certificat'));
+      await tester.tap(find.text('Partager le certificat'));
+      await tester.pump();
+
+      // Assert : pas de plantage, un message clair.
+      expect(tester.takeException(), isNull);
+      expect(
+        find.text('Partage impossible, réessaie plus tard.'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('pas de bouton de partage sans certificat', (tester) async {
       await tester.pumpWidget(wrap(sbeitlaResult(solvedSteps: 13)));
       await tester.pumpAndSettle();
