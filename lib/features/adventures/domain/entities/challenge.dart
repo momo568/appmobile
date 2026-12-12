@@ -227,8 +227,26 @@ final class TextChallenge extends Challenge {
 final class SoundChallenge extends Challenge {
   const SoundChallenge({required this.minSeconds, required this.minDecibels});
 
+  /// Règle 6 : un enregistrement dure **au moins 10 secondes**, même si
+  /// le JSON demande moins.
+  static const int minimumSeconds = 10;
+
   final int minSeconds;
   final double minDecibels;
+
+  /// Durée à atteindre : la plus grande entre le JSON et la règle 6.
+  Duration get requiredDuration => Duration(
+    seconds: minSeconds > minimumSeconds ? minSeconds : minimumSeconds,
+  );
+
+  /// Avancement de l'enregistrement, de 0 à 1 (pour la barre de progression).
+  double progress(Duration recorded) =>
+      (recorded.inMilliseconds / requiredDuration.inMilliseconds).clamp(0, 1);
+
+  /// Réussi si l'enregistrement a duré assez longtemps **et** si le son
+  /// le plus fort a atteint [minDecibels].
+  bool accepts({required Duration recorded, required double peakDecibels}) =>
+      recorded >= requiredDuration && peakDecibels >= minDecibels;
 
   @override
   StepType get type => StepType.sound;

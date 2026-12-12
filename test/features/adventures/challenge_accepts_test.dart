@@ -84,4 +84,54 @@ void main() {
     expect(fallback.accepts('SUFETULA'), isTrue);
     expect(fallback.accepts('carthage'), isFalse);
   });
+
+  group('SoundChallenge (règle 6 : au moins 10 s)', () {
+    const theatre = SoundChallenge(minSeconds: 10, minDecibels: 55);
+
+    test('10 s avec un pic à 60 dB → réussi', () {
+      // Act
+      final ok = theatre.accepts(
+        recorded: const Duration(seconds: 10),
+        peakDecibels: 60,
+      );
+
+      // Assert
+      expect(ok, isTrue);
+    });
+
+    test('trop court (9 s) → raté, même très fort', () {
+      expect(
+        theatre.accepts(recorded: const Duration(seconds: 9), peakDecibels: 90),
+        isFalse,
+      );
+    });
+
+    test('assez long mais trop faible (50 dB) → raté', () {
+      expect(
+        theatre.accepts(
+          recorded: const Duration(seconds: 12),
+          peakDecibels: 50,
+        ),
+        isFalse,
+      );
+    });
+
+    test('le JSON demande 5 s : il faut quand même 10 s', () {
+      // Arrange
+      const short = SoundChallenge(minSeconds: 5, minDecibels: 40);
+
+      // Assert
+      expect(short.requiredDuration, const Duration(seconds: 10));
+      expect(
+        short.accepts(recorded: const Duration(seconds: 6), peakDecibels: 70),
+        isFalse,
+      );
+    });
+
+    test('progression de 0 à 1', () {
+      expect(theatre.progress(Duration.zero), 0);
+      expect(theatre.progress(const Duration(seconds: 5)), 0.5);
+      expect(theatre.progress(const Duration(seconds: 30)), 1);
+    });
+  });
 }
