@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/torch_button.dart';
 import 'score_chip.dart';
 
-/// Barre du haut de l'écran de jeu : ✕, titre, sous-titre et score.
+/// Barre du haut de l'écran de jeu : ✕, titre, sous-titre, lampe torche
+/// et score.
 class GameAppBar extends StatelessWidget implements PreferredSizeWidget {
   const GameAppBar({
     super.key,
@@ -54,6 +56,8 @@ class GameAppBar extends StatelessWidget implements PreferredSizeWidget {
         ],
       ),
       actions: [
+        // Bonus : la lampe torche, pour jouer le soir sur le site.
+        const TorchButton(),
         if (score != null)
           Padding(
             padding: const EdgeInsets.only(right: 12),
