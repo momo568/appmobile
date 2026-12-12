@@ -62,6 +62,7 @@ class _GamePageState extends State<GamePage> {
           location: demoLocation ?? sensors.location,
           compass: sensors.compass,
           vibration: sensors.vibration,
+          shake: sensors.shake,
           vibrationsEnabled: context
               .read<SettingsCubit>()
               .state
