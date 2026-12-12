@@ -43,6 +43,8 @@ dependencies:
   noise_meter: ^6.0.0
   # Demande de la permission du micro
   permission_handler: ^13.1.1
+  # Lampe torche (bonus) : éclairer le chemin pendant le jeu
+  torch_light: ^2.0.0
 
 dev_dependencies:
   flutter_test:
