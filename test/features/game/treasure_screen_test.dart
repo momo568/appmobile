@@ -7,20 +7,14 @@ import 'package:kenz/features/game/domain/certificate.dart';
 import 'package:kenz/features/game/domain/game_result.dart';
 import 'package:kenz/features/game/presentation/screens/treasure_screen.dart';
 
-GameResult sbeitlaResult({int solvedSteps = 14}) => GameResult(
-  adventureId: 'sbeitla',
-  adventureTitle: 'Le secret de Sufetula',
-  score: 1340,
-  duration: const Duration(hours: 2, minutes: 12),
-  letters: const ['S', 'U', 'F', 'E', 'T', 'U', 'L', 'A'],
-  solvedSteps: solvedSteps,
-  totalSteps: 14,
-  finishedAt: DateTime(2026, 12, 10, 17, 30),
-);
+import '../../helpers/game_result_fixtures.dart';
 
-Widget wrap(GameResult? result) => MaterialApp(
+/// L'écran du trésor seul, avec un partage remplaçable.
+Widget wrap(GameResult? result, {ShareCertificate? share}) => MaterialApp(
   theme: AppTheme.light,
-  home: TreasureScreen(result: result),
+  home: share == null
+      ? TreasureScreen(result: result)
+      : TreasureScreen(result: result, share: share),
 );
 
 void main() {
@@ -28,9 +22,11 @@ void main() {
     testWidgets('affiche le code, le score, le temps et les étapes', (
       tester,
     ) async {
+      // Arrange + Act : afficher l'écran, attendre la fin du coffre animé.
       await tester.pumpWidget(wrap(sbeitlaResult()));
       await tester.pumpAndSettle();
 
+      // Assert
       expect(find.text('Trésor trouvé !'), findsOneWidget);
       expect(
         find.bySemanticsLabel('Code du trésor : SUFETULA'),
@@ -44,9 +40,11 @@ void main() {
     testWidgets('toutes les étapes réussies : certificat d’explorateur', (
       tester,
     ) async {
+      // Arrange + Act
       await tester.pumpWidget(wrap(sbeitlaResult()));
       await tester.pumpAndSettle();
 
+      // Assert
       expect(find.text('Certificat d’explorateur'), findsOneWidget);
       expect(find.text('Le secret de Sufetula · 10 déc. 2026'), findsOneWidget);
     });
@@ -54,11 +52,14 @@ void main() {
     testWidgets('une étape manquante : pas de certificat (règle 10)', (
       tester,
     ) async {
+      // Arrange + Act
       await tester.pumpWidget(wrap(sbeitlaResult(solvedSteps: 13)));
       await tester.pumpAndSettle();
 
+      // Assert
       expect(find.text('Aventure terminée'), findsOneWidget);
       expect(find.text('Certificat d’explorateur'), findsNothing);
+      expect(find.text('Partager le certificat'), findsNothing);
       expect(
         find.text('Termine toutes les étapes pour obtenir le certificat.'),
         findsOneWidget,
@@ -68,22 +69,22 @@ void main() {
     testWidgets('« Partager le certificat » envoie le certificat', (
       tester,
     ) async {
+      // Arrange : un faux partage qui garde ce qu'on lui envoie.
       final shared = <Certificate>[];
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light,
-          home: TreasureScreen(
-            result: sbeitlaResult(),
-            share: (certificate) async => shared.add(certificate),
-          ),
+        wrap(
+          sbeitlaResult(),
+          share: (certificate) async => shared.add(certificate),
         ),
       );
       await tester.pumpAndSettle();
 
+      // Act
       await tester.ensureVisible(find.text('Partager le certificat'));
       await tester.tap(find.text('Partager le certificat'));
       await tester.pump();
 
+      // Assert
       expect(shared, hasLength(1));
       expect(shared.single.code, 'SUFETULA');
     });
@@ -93,12 +94,9 @@ void main() {
     ) async {
       // Arrange : un partage qui lève une erreur.
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light,
-          home: TreasureScreen(
-            result: sbeitlaResult(),
-            share: (_) async => throw Exception('aucune application'),
-          ),
+        wrap(
+          sbeitlaResult(),
+          share: (_) async => throw Exception('aucune application'),
         ),
       );
       await tester.pumpAndSettle();
@@ -114,13 +112,6 @@ void main() {
         find.text('Partage impossible, réessaie plus tard.'),
         findsOneWidget,
       );
-    });
-
-    testWidgets('pas de bouton de partage sans certificat', (tester) async {
-      await tester.pumpWidget(wrap(sbeitlaResult(solvedSteps: 13)));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Partager le certificat'), findsNothing);
     });
 
     testWidgets('bouton retour d’Android : retour à la liste des aventures', (
@@ -157,20 +148,25 @@ void main() {
     });
 
     testWidgets('sans résultat : message simple', (tester) async {
+      // Arrange + Act
       await tester.pumpWidget(wrap(null));
 
+      // Assert
       expect(find.text('Aucun résultat à afficher.'), findsOneWidget);
       expect(find.text('Certificat d’explorateur'), findsNothing);
     });
 
     testWidgets('tient sur un petit téléphone en paysage', (tester) async {
+      // Arrange : écran de 640 × 360.
       tester.view.physicalSize = const Size(640, 360);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
+      // Act
       await tester.pumpWidget(wrap(sbeitlaResult()));
       await tester.pumpAndSettle();
 
+      // Assert : aucun débordement.
       expect(tester.takeException(), isNull);
     });
   });
