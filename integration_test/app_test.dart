@@ -15,6 +15,7 @@ import 'package:kenz/features/weather/domain/weather.dart';
 import 'package:kenz/features/weather/domain/weather_repository.dart';
 
 import '../test/helpers/adventure_fixtures.dart';
+import '../test/helpers/fake_nearby_sites_repository.dart';
 import '../test/helpers/in_memory_memory_repository.dart';
 import '../test/helpers/in_memory_progress_repository.dart';
 import '../test/helpers/in_memory_result_repository.dart';
@@ -83,6 +84,8 @@ void main() {
         memoryRepository: InMemoryMemoryRepository(),
         // Profil : la partie y est enregistrée à l'ouverture du trésor.
         resultRepository: InMemoryResultRepository(),
+        // Sites à proximité : aucun (pas de réseau dans le test).
+        nearbySitesRepository: FakeNearbySitesRepository(),
       ),
     );
     await tester.pumpAndSettle();
