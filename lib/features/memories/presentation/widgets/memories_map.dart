@@ -51,7 +51,11 @@ class MemoriesMap extends StatelessWidget {
               ),
           ],
         ),
-        SimpleAttributionLayer.singleLink(text: '© OpenStreetMap'),
+        // En bas à gauche : le bouton « Nouveau souvenir » est à droite.
+        SimpleAttributionLayer.singleLink(
+          text: '© OpenStreetMap',
+          alignment: Alignment.bottomLeft,
+        ),
       ],
     );
   }
