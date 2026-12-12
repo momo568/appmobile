@@ -6,6 +6,7 @@ import 'anagram_challenge_view.dart';
 import 'code_challenge_view.dart';
 import 'compass_challenge_view.dart';
 import 'gps_challenge_view.dart';
+import 'image_tap_challenge_view.dart';
 import 'placeholder_challenge.dart';
 import 'qr_challenge_view.dart';
 import 'quiz_challenge_view.dart';
@@ -67,7 +68,11 @@ class ChallengeView extends StatelessWidget {
         compass: (sensors ?? const GameSensors.device()).compass,
       ),
       final PuzzleChallenge c => _placeholder(c),
-      final ImageTapChallenge c => _placeholder(c),
+      final ImageTapChallenge c => ImageTapChallengeView(
+        challenge: c,
+        onSolved: onSolved,
+        onFailed: onFailed,
+      ),
       final OrderChallenge c => _placeholder(c),
 
       // Défis d'Oumaima : remplacer `_placeholder(c)` par le vrai widget,
