@@ -1,5 +1,6 @@
 import 'compass_service.dart';
 import 'location_service.dart';
+import 'notification_service.dart';
 import 'shake_service.dart';
 import 'vibration_service.dart';
 
@@ -13,6 +14,7 @@ class GameSensors {
     required this.compass,
     required this.vibration,
     this.shake = const NoShakeService(),
+    this.notification = const NoNotificationService(),
   });
 
   /// Les vrais capteurs du téléphone.
@@ -20,7 +22,8 @@ class GameSensors {
     : location = const GeolocatorLocationService(),
       compass = const FlutterCompassService(),
       vibration = const DeviceVibrationService(),
-      shake = const AccelerometerShakeService();
+      shake = const AccelerometerShakeService(),
+      notification = const LocalNotificationService();
 
   final LocationService location;
   final CompassService compass;
@@ -29,4 +32,7 @@ class GameSensors {
   /// Secouer le téléphone pour un indice (aucune secousse si on ne
   /// donne rien : pratique pour les tests qui n'en ont pas besoin).
   final ShakeService shake;
+
+  /// Notification quand l'étape est à moins de 50 m (règle 14).
+  final NotificationService notification;
 }
