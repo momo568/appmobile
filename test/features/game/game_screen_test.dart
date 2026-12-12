@@ -240,5 +240,15 @@ void main() {
       await tester.pump(const Duration(seconds: 30));
       expect(find.textContaining('Réessaie dans'), findsNothing);
     });
+
+    testWidgets('la barre du jeu propose la lampe torche (bonus)', (
+      tester,
+    ) async {
+      await openGame(tester);
+      location.moveTo(GeoUtils.destination(museum, 0, 120));
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip('Allumer la lampe torche'), findsOneWidget);
+    });
   });
 }
