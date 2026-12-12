@@ -15,3 +15,23 @@ jobs:
       # Sans --no-fatal-infos : le barème demande 0 avertissement.
       - run: flutter analyze
       - run: flutter test --coverage
+
+  # CD (livraison continue) : l'APK de release, construit seulement si
+  # le job « test » est vert, puis téléchargeable dans l'onglet Actions.
+  build-apk:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Java 17 : demandé par Gradle pour construire l'application Android.
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.47.7, cache: true }
+      - run: flutter pub get
+      # Signée avec la clé de debug (projet étudiant) : aucun secret ici.
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-release
+          path: build/app/outputs/flutter-apk/app-release.apk

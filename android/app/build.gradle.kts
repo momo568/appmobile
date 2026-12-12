@@ -6,7 +6,9 @@ plugins {
 
 android {
     namespace = "tn.sesame.kenz"
-    compileSdk = flutter.compileSdkVersion
+    // Android 37 : demandé par permission_handler (micro des défis voix et son).
+    // Cela ne change pas les téléphones compatibles (minSdk et targetSdk).
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Micro : défi voix (reconnaissance vocale) et défi son. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Notifications locales (Android 13 et plus) : étape à moins de 50 m. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:label="Kenz"
