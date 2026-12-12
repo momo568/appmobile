@@ -7,16 +7,20 @@ import 'answer_status.dart';
 /// `liveRegion` : le lecteur d'écran (TalkBack) lit le message dès qu'il
 /// apparaît, sans que l'utilisateur ait à le chercher.
 class AnswerFeedback extends StatelessWidget {
-  const AnswerFeedback({super.key, required this.status});
+  const AnswerFeedback({super.key, required this.status, this.wrongMessage});
 
   final AnswerStatus status;
+
+  /// Message d'erreur plus précis (ex. « Trop court »). Par défaut :
+  /// « Ce n'est pas ça… ».
+  final String? wrongMessage;
 
   @override
   Widget build(BuildContext context) {
     final message = switch (status) {
       AnswerStatus.pending => null,
       AnswerStatus.correct => (Icons.celebration, 'Bonne réponse !'),
-      AnswerStatus.wrong => (Icons.close, "Ce n'est pas ça…"),
+      AnswerStatus.wrong => (Icons.close, wrongMessage ?? "Ce n'est pas ça…"),
     };
     final colors = status.colors(Theme.of(context).colorScheme);
 

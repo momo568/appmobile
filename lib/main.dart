@@ -6,9 +6,11 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'app/app.dart';
 import 'app/app_bloc_observer.dart';
 import 'core/network/dio_client.dart';
+import 'core/services/game_sensors.dart';
 import 'features/adventures/data/datasources/adventure_local_data_source.dart';
 import 'features/adventures/data/datasources/adventure_remote_data_source.dart';
 import 'features/adventures/data/repositories/adventure_repository_impl.dart';
+import 'features/game/data/hive_progress_repository.dart';
 import 'features/memories/data/hive_memory_repository.dart';
 import 'features/memories/data/memory_file_store.dart';
 import 'features/places/data/place_local_data_source.dart';
@@ -28,6 +30,9 @@ Future<void> main() async {
     HiveSettingsRepository.boxName,
   );
   final placesBox = await Hive.openBox<dynamic>(PlaceLocalDataSource.boxName);
+  final progressBox = await Hive.openBox<dynamic>(
+    HiveProgressRepository.boxName,
+  );
   final memoriesBox = await Hive.openBox<dynamic>(HiveMemoryRepository.boxName);
 
   // Un seul client HTTP pour toutes les API.
@@ -50,6 +55,10 @@ Future<void> main() async {
         local: PlaceLocalDataSource(placesBox),
       ),
       weatherRepository: WeatherRepositoryImpl(WeatherRemoteDataSource(dio)),
+      // Partie en cours, reprise après fermeture de l'application.
+      progressRepository: HiveProgressRepository(progressBox),
+      // Les vrais capteurs du téléphone (le mode démo remplace le GPS).
+      sensors: const GameSensors.device(),
       memoryRepository: HiveMemoryRepository(
         memoriesBox,
         AppDirectoryFileStore(),

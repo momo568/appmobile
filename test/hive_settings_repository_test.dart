@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:kenz/features/settings/data/hive_settings_repository.dart';
+import 'package:kenz/features/settings/domain/setting_switch.dart';
 import 'package:kenz/features/settings/domain/theme_preference.dart';
 
 void main() {
@@ -42,6 +43,23 @@ void main() {
       expect(
         HiveSettingsRepository(box).loadThemePreference(),
         ThemePreference.system,
+      );
+    });
+
+    test('premier lancement : mode démo éteint', () {
+      expect(
+        HiveSettingsRepository(box).loadSwitch(SettingSwitch.demoMode),
+        isFalse,
+      );
+    });
+
+    test('relit un interrupteur sauvegardé', () async {
+      await HiveSettingsRepository(box)
+          .saveSwitch(SettingSwitch.demoMode, true);
+
+      expect(
+        HiveSettingsRepository(box).loadSwitch(SettingSwitch.demoMode),
+        isTrue,
       );
     });
   });

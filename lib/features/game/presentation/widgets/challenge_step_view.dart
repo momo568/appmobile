@@ -1,0 +1,61 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../adventures/presentation/step_type_ui.dart';
+import '../challenges/challenge_view.dart';
+import '../cubit/game_cubit.dart';
+import '../cubit/game_state.dart';
+import 'cooldown_banner.dart';
+import 'riddle_card.dart';
+
+/// Le joueur est sur le lieu : énigme, puis le widget du défi.
+///
+/// Pendant l'attente de 30 s, le défi reste affiché (avec la réponse en
+/// rouge) mais ne réagit plus. Après l'attente, `ValueKey(attempt)`
+/// change : Flutter recrée le défi, qui repart de zéro.
+class ChallengeStepView extends StatelessWidget {
+  const ChallengeStepView({super.key, required this.state});
+
+  /// [GameChallenge] ou [GameCooldown].
+  final GameInProgress state;
+
+  @override
+  Widget build(BuildContext context) {
+    final (attempt, secondsLeft) = switch (state) {
+      GameChallenge(:final attempt) => (attempt, null),
+      GameCooldown(:final attempt, :final secondsLeft) => (
+        attempt,
+        secondsLeft,
+      ),
+      _ => (1, null),
+    };
+    final type = state.step.type;
+    final cubit = context.read<GameCubit>();
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      children: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Chip(avatar: Icon(type.icon), label: Text(type.label)),
+        ),
+        const SizedBox(height: 12),
+        RiddleCard(riddle: state.step.riddle),
+        const SizedBox(height: 16),
+        if (secondsLeft != null) ...[
+          CooldownBanner(secondsLeft: secondsLeft),
+          const SizedBox(height: 16),
+        ],
+        IgnorePointer(
+          ignoring: secondsLeft != null,
+          child: ChallengeView(
+            key: ValueKey(attempt),
+            challenge: state.step.challenge,
+            onSolved: cubit.challengeSolved,
+            onFailed: cubit.challengeFailed,
+          ),
+        ),
+      ],
+    );
+  }
+}

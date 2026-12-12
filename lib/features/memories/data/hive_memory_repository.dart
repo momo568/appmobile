@@ -24,10 +24,8 @@ class HiveMemoryRepository implements MemoryRepository {
   @override
   Future<List<Memory>> getAll() async {
     try {
-      final memories = _box.values
-          .whereType<Map<dynamic, dynamic>>()
-          .map(MemoryModel.fromJson)
-          .toList();
+      // Une entrée abîmée est ignorée : les autres souvenirs s'affichent.
+      final memories = _box.values.map(_read).nonNulls.toList();
       // Du plus récent au plus ancien.
       memories.sort((a, b) => b.createdAt.compareTo(a.createdAt));
       return memories;
@@ -38,8 +36,23 @@ class HiveMemoryRepository implements MemoryRepository {
 
   @override
   Future<Memory?> getById(String id) async {
-    final entry = _box.get(id);
-    return entry is Map ? MemoryModel.fromJson(entry) : null;
+    try {
+      return _read(_box.get(id));
+    } on Object {
+      // Boîte illisible : le souvenir est « introuvable ».
+      return null;
+    }
+  }
+
+  /// Convertit une entrée de la boîte en souvenir.
+  /// `null` si elle est absente ou abîmée (champ manquant, mauvais type).
+  Memory? _read(Object? entry) {
+    if (entry is! Map) return null;
+    try {
+      return MemoryModel.fromJson(entry);
+    } on Object {
+      return null;
+    }
   }
 
   @override

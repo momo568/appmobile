@@ -1,0 +1,341 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/services/compass_service.dart';
+import '../../../../core/services/location_service.dart';
+import '../../../../core/services/vibration_service.dart';
+import '../../../../core/utils/geo_utils.dart';
+import '../../../../core/utils/score_calculator.dart';
+import '../../../adventures/domain/entities/adventure.dart';
+import '../../../adventures/domain/entities/challenge.dart';
+import '../../../adventures/domain/repositories/adventure_repository.dart';
+import '../../domain/heat.dart';
+import '../../domain/progress.dart';
+import '../../domain/progress_repository.dart';
+import '../../domain/step_state.dart';
+import 'game_state.dart';
+
+/// ViewModel de l'écran de jeu (MVVM).
+///
+/// Il reçoit les positions GPS et la boussole par des **interfaces**
+/// de service (jamais les packages directement) : dans les tests et en
+/// mode démo, on lui donne de fausses versions.
+class GameCubit extends Cubit<GameState> {
+  GameCubit({
+    required this.adventures,
+    required ProgressRepository progress,
+    required this.location,
+    required this.compass,
+    required this.vibration,
+    this.vibrationsEnabled = true,
+    DateTime Function()? clock,
+  }) : _progressRepository = progress,
+       _clock = clock ?? DateTime.now,
+       super(const GameLoading());
+
+  /// Attente après une mauvaise réponse (règle 5).
+  static const Duration cooldown = Duration(seconds: 30);
+
+  /// Réglage « Vibrations » : sans lui, pas de jeu chaud / froid.
+  final bool vibrationsEnabled;
+
+  /// Le repository des aventures et les capteurs (interfaces de service).
+  final AdventureRepository adventures;
+  final LocationService location;
+  final CompassService compass;
+  final VibrationService vibration;
+
+  final ProgressRepository _progressRepository;
+  final DateTime Function() _clock;
+
+  StreamSubscription<LocationFix>? _positions;
+  StreamSubscription<double>? _headings;
+  Timer? _heatTimer;
+  Heat? _heat;
+  Timer? _cooldownTimer;
+
+  /// Dernière position assez précise, gardée pour l'étape suivante.
+  LocationFix? _lastFix;
+
+  /// Démarre (ou reprend) l'aventure [adventureId].
+  Future<void> start(String adventureId) async {
+    if (state is! GameLoading) emit(const GameLoading());
+    await _stopSensors();
+
+    final Adventure? adventure;
+    try {
+      adventure = await adventures.getAdventureById(adventureId);
+    } on Object {
+      emit(const GameError("Impossible de charger l'aventure."));
+      return;
+    }
+    if (adventure == null || adventure.steps.isEmpty) {
+      emit(const GameError("Cette aventure n'existe pas."));
+      return;
+    }
+
+    // Règle 8 : on reprend la partie sauvegardée, sinon on en commence une.
+    final saved = _progressRepository.load(adventureId);
+    if (saved != null && saved.isFinished(adventure)) {
+      await _finish(adventure, saved);
+      return;
+    }
+    final progress =
+        saved ?? Progress.start(adventureId: adventureId, startedAt: _clock());
+    await _progressRepository.save(progress);
+
+    // La permission est demandée au moment où elle sert.
+    final access = await location.requestAccess();
+    if (access != LocationAccess.granted) {
+      emit(GameError(_accessMessage(access)));
+      return;
+    }
+
+    emit(
+      GameNavigating(
+        adventure: adventure,
+        progress: progress,
+        step: adventure.steps[progress.currentStepIndex],
+      ),
+    );
+    // Une erreur d'un capteur (GPS coupé, pas de boussole) ne doit pas
+    // arrêter le jeu : on garde la dernière mesure et on attend la suivante.
+    _positions = location.positions().listen(_onFix, onError: _ignore);
+    _headings = compass.headings().listen(_onHeading, onError: _ignore);
+  }
+
+  /// « Relever le défi » : possible seulement sur le lieu (moins de 30 m).
+  void openChallenge() {
+    final current = state;
+    if (current is! GameNavigating || current.stepState is! StepUnlocked) {
+      return;
+    }
+    _setHeat(null);
+    emit(
+      GameChallenge(
+        adventure: current.adventure,
+        progress: current.progress,
+        step: current.step,
+        attempt: 1,
+      ),
+    );
+  }
+
+  /// Le widget du défi a appelé `onSolved`.
+  Future<void> challengeSolved() async {
+    final current = state;
+    if (current is GameChallenge) await _solveStep(current, current.attempt);
+  }
+
+  /// Le widget du défi a appelé `onFailed` : 30 secondes d'attente.
+  void challengeFailed() {
+    final current = state;
+    if (current is! GameChallenge) return;
+    var secondsLeft = cooldown.inSeconds;
+    GameCooldown cooldownState() => GameCooldown(
+      adventure: current.adventure,
+      progress: current.progress,
+      step: current.step,
+      attempt: current.attempt,
+      secondsLeft: secondsLeft,
+    );
+
+    emit(cooldownState());
+    _cooldownTimer?.cancel();
+    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (isClosed) return timer.cancel();
+      secondsLeft--;
+      if (secondsLeft > 0) {
+        emit(cooldownState());
+        return;
+      }
+      // Fin de l'attente : nouvel essai, avec un défi tout neuf.
+      timer.cancel();
+      emit(
+        GameChallenge(
+          adventure: current.adventure,
+          progress: current.progress,
+          step: current.step,
+          attempt: current.attempt + 1,
+        ),
+      );
+    });
+  }
+
+  /// Bouton « Indice » : révèle l'indice suivant (−20 points sur l'étape).
+  Future<void> useHint() async {
+    final current = state;
+    if (current is! GameInProgress || current.hintsLeft == 0) return;
+    final progress = current.progress.withHint();
+    if (current is GameNavigating) {
+      emit(current.copyWith(progress: progress));
+    } else if (current is GameChallenge) {
+      emit(current.copyWith(progress: progress));
+    } else {
+      return;
+    }
+    await _progressRepository.save(progress);
+  }
+
+  /// Question de secours si le lieu est fermé (règle 7).
+  ///
+  /// Une bonne réponse remplace l'arrivée GPS ; pour un défi `gps` ou `qr`,
+  /// elle valide aussi l'étape. Renvoie `false` si la réponse est fausse.
+  Future<bool> answerFallback(String answer) async {
+    final current = state;
+    if (current is! GameNavigating) return false;
+    final question = current.step.fallbackQuestion;
+    if (question == null || !question.accepts(answer)) return false;
+
+    _setHeat(null);
+    final challenge = current.step.challenge;
+    if (challenge is GpsChallenge || challenge is QrChallenge) {
+      await _solveStep(current, 1);
+    } else {
+      emit(
+        GameChallenge(
+          adventure: current.adventure,
+          progress: current.progress,
+          step: current.step,
+          attempt: 1,
+        ),
+      );
+    }
+    return true;
+  }
+
+  /// « Continuer » après « Lieu découvert ! » : étape suivante, ou trésor.
+  Future<void> continueAfterDiscovery() async {
+    final current = state;
+    if (current is! GameStepDiscovered) return;
+    if (current.isLastStep) {
+      await _finish(current.adventure, current.progress);
+      return;
+    }
+    final next = GameNavigating(
+      adventure: current.adventure,
+      progress: current.progress,
+      step: current.adventure.steps[current.progress.currentStepIndex],
+    );
+    emit(next);
+    // Le joueur est peut-être déjà près de l'étape suivante.
+    final fix = _lastFix;
+    if (fix != null) await _navigate(next, fix);
+  }
+
+  // ---------------------------------------------------------------------
+
+  Future<void> _onFix(LocationFix fix) async {
+    // Règle 1 : une position trop imprécise est ignorée.
+    if (isClosed || fix.accuracy > StepRules.maxAccuracy) return;
+    _lastFix = fix;
+    final current = state;
+    if (current is GameNavigating) await _navigate(current, fix);
+  }
+
+  static void _ignore(Object error) {}
+
+  void _onHeading(double heading) {
+    final current = state;
+    if (isClosed || current is! GameNavigating) return;
+    // On ignore les petits mouvements, pour ne pas reconstruire l'écran
+    // des dizaines de fois par seconde.
+    final previous = current.heading;
+    if (previous != null && (heading - previous).abs() < 2) return;
+    emit(current.copyWith(heading: heading));
+  }
+
+  /// Met à jour la distance, le cap et la chaleur pour la position [fix].
+  Future<void> _navigate(GameNavigating current, LocationFix fix) async {
+    final step = current.step;
+    final stepState = StepRules.evaluate(fix, step.location);
+    if (stepState == null) return;
+
+    final justArrived =
+        stepState is StepUnlocked && current.stepState is! StepUnlocked;
+    if (justArrived && vibrationsEnabled) unawaited(vibration.success());
+
+    // Type `gps` : l'arrivée à moins de 30 m suffit.
+    if (stepState is StepUnlocked && step.challenge is GpsChallenge) {
+      _setHeat(null);
+      await _solveStep(current, 1);
+      return;
+    }
+
+    emit(
+      current.copyWith(
+        stepState: stepState,
+        bearing: GeoUtils.bearingDegrees(fix.position, step.location),
+      ),
+    );
+    final navigating = state;
+    if (navigating is GameNavigating) _setHeat(navigating.heat);
+  }
+
+  /// L'étape est réussie : points, lettre, sauvegarde, « Lieu découvert ! ».
+  Future<void> _solveStep(GameInProgress current, int attempt) async {
+    final hintsUsed = current.progress.hintsUsed;
+    final progress = current.progress.solve(current.step);
+    emit(
+      GameStepDiscovered(
+        adventure: current.adventure,
+        progress: progress,
+        step: current.step,
+        attempt: attempt,
+        pointsEarned: ScoreCalculator.stepPoints(hintsUsed: hintsUsed),
+        hintsUsed: hintsUsed,
+      ),
+    );
+    if (vibrationsEnabled) unawaited(vibration.success());
+    await _progressRepository.save(progress);
+  }
+
+  /// Fin de l'aventure : résultat, progression effacée, capteurs arrêtés.
+  Future<void> _finish(Adventure adventure, Progress progress) async {
+    await _stopSensors();
+    emit(GameFinished(progress.toResult(adventure, finishedAt: _clock())));
+    await _progressRepository.clear(adventure.id);
+  }
+
+  /// Change le rythme des vibrations « chaud / froid » (règle 13).
+  void _setHeat(Heat? heat) {
+    if (heat == _heat) return;
+    _heat = heat;
+    _heatTimer?.cancel();
+    _heatTimer = null;
+    final interval = heat?.pulseInterval;
+    if (interval == null || !vibrationsEnabled) return;
+    _heatTimer = Timer.periodic(interval, (_) => vibration.pulse());
+  }
+
+  Future<void> _stopSensors() async {
+    _setHeat(null);
+    _cooldownTimer?.cancel();
+    await _positions?.cancel();
+    await _headings?.cancel();
+    _positions = null;
+    _headings = null;
+  }
+
+  static String _accessMessage(LocationAccess access) {
+    return switch (access) {
+      LocationAccess.serviceDisabled =>
+        'Le GPS du téléphone est éteint. Allume la localisation, '
+            'puis réessaie.',
+      LocationAccess.deniedForever =>
+        'La localisation est bloquée pour Kenz. Autorise-la dans les '
+            'réglages du téléphone, ou active le mode démo.',
+      LocationAccess.denied || LocationAccess.granted =>
+        'Kenz a besoin de ta position pour te guider jusqu’aux lieux. '
+            'Autorise la localisation, ou active le mode démo dans les '
+            'réglages.',
+    };
+  }
+
+  @override
+  Future<void> close() async {
+    await _stopSensors();
+    return super.close();
+  }
+}

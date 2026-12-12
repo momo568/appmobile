@@ -12,6 +12,7 @@ Adventure buildAdventure({
   String city = 'Sbeitla',
   String governorate = 'Kasserine',
   Difficulty difficulty = Difficulty.medium,
+  List<AdventureStep>? steps,
 }) {
   return Adventure(
     id: id,
@@ -26,26 +27,28 @@ Adventure buildAdventure({
     description: 'Parcours la ville romaine de Sufetula.',
     secretCode: 'SU',
     coordsVerified: false,
-    steps: const [
-      AdventureStep(
-        order: 1,
-        name: 'Musée',
-        location: (lat: 35.2400, lon: 9.1225),
-        riddle: 'Passe par la maison des trésors.',
-        hints: ['Près de l’entrée.'],
-        challenge: QrChallenge(qrCode: 'KENZ-01'),
-        letter: 'S',
-      ),
-      AdventureStep(
-        order: 2,
-        name: 'Forum',
-        location: (lat: 35.2403, lon: 9.1197),
-        riddle: 'Le cœur de la ville.',
-        hints: [],
-        challenge: QuizChallenge(choices: ['A', 'B'], answerIndex: 0),
-        letter: 'U',
-      ),
-    ],
+    steps:
+        steps ??
+        const [
+          AdventureStep(
+            order: 1,
+            name: 'Musée',
+            location: (lat: 35.2400, lon: 9.1225),
+            riddle: 'Passe par la maison des trésors.',
+            hints: ['Près de l’entrée.'],
+            challenge: QrChallenge(qrCode: 'KENZ-01'),
+            letter: 'S',
+          ),
+          AdventureStep(
+            order: 2,
+            name: 'Forum',
+            location: (lat: 35.2403, lon: 9.1197),
+            riddle: 'Le cœur de la ville.',
+            hints: [],
+            challenge: QuizChallenge(choices: ['A', 'B'], answerIndex: 0),
+            letter: 'U',
+          ),
+        ],
   );
 }
 

@@ -1,32 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// Cadre commun aux trois onglets : l'écran de l'onglet courant
-/// et la barre de navigation en bas.
-///
-/// La `NavigationRail` pour tablette (largeur ≥ 600 dp) sera ajoutée ici.
+/// Un onglet : ses icônes et son libellé (record Dart).
+typedef _Tab = ({IconData icon, IconData selectedIcon, String label});
+
+/// Cadre commun aux trois onglets, qui s'adapte à la largeur de l'écran :
+/// - téléphone (moins de 600 dp) : `NavigationBar` en bas ;
+/// - tablette ou téléphone en paysage (600 dp et plus) : `NavigationRail`
+///   sur le côté, pour garder la hauteur de l'écran au contenu.
 class ShellScaffold extends StatelessWidget {
   const ShellScaffold({super.key, required this.navigationShell});
+
+  /// Largeur à partir de laquelle on passe à la `NavigationRail`
+  /// (seuil « medium » de Material 3).
+  static const double railBreakpoint = 600;
 
   /// Fourni par `StatefulShellRoute` : il garde l'état de chaque onglet.
   final StatefulNavigationShell navigationShell;
 
-  static const List<NavigationDestination> _destinations = [
-    NavigationDestination(
-      icon: Icon(Icons.explore_outlined),
-      selectedIcon: Icon(Icons.explore),
+  // Une seule liste pour la barre et le rail : ils restent identiques.
+  static const List<_Tab> _tabs = [
+    (
+      icon: Icons.explore_outlined,
+      selectedIcon: Icons.explore,
       label: 'Aventures',
     ),
-    NavigationDestination(
-      icon: Icon(Icons.map_outlined),
-      selectedIcon: Icon(Icons.map),
-      label: 'Carte',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.person_outline),
-      selectedIcon: Icon(Icons.person),
-      label: 'Profil',
-    ),
+    (icon: Icons.map_outlined, selectedIcon: Icons.map, label: 'Carte'),
+    (icon: Icons.person_outline, selectedIcon: Icons.person, label: 'Profil'),
   ];
 
   void _onDestinationSelected(int index) {
@@ -39,12 +39,57 @@ class ShellScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // La largeur disponible décide : elle change quand on tourne le téléphone.
+    final isWide = MediaQuery.sizeOf(context).width >= railBreakpoint;
+    return isWide ? _withRail(context) : _withBar();
+  }
+
+  /// Téléphone en portrait : barre en bas.
+  Widget _withBar() {
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
         onDestinationSelected: _onDestinationSelected,
-        destinations: _destinations,
+        destinations: [
+          for (final tab in _tabs)
+            NavigationDestination(
+              icon: Icon(tab.icon),
+              selectedIcon: Icon(tab.selectedIcon),
+              label: tab.label,
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Tablette ou paysage : rail à gauche, contenu à droite.
+  Widget _withRail(BuildContext context) {
+    return Scaffold(
+      body: Row(
+        children: [
+          // SafeArea : en paysage, l'encoche de l'appareil photo est à gauche.
+          SafeArea(
+            right: false,
+            child: NavigationRail(
+              selectedIndex: navigationShell.currentIndex,
+              onDestinationSelected: _onDestinationSelected,
+              // Libellés toujours visibles, comme dans la barre du téléphone.
+              labelType: NavigationRailLabelType.all,
+              groupAlignment: 0,
+              destinations: [
+                for (final tab in _tabs)
+                  NavigationRailDestination(
+                    icon: Icon(tab.icon),
+                    selectedIcon: Icon(tab.selectedIcon),
+                    label: Text(tab.label),
+                  ),
+              ],
+            ),
+          ),
+          const VerticalDivider(width: 1, thickness: 1),
+          Expanded(child: navigationShell),
+        ],
       ),
     );
   }
