@@ -96,7 +96,7 @@ void main() {
     ) async {
       await pumpScreen(tester, FakeAdventureRepository());
 
-      await tester.enterText(find.byType(SearchBar), 'carthage');
+      await tester.enterText(find.byType(TextField), 'carthage');
       await tester.pumpAndSettle();
       expect(find.text('Aucun résultat'), findsOneWidget);
       expect(find.text('Le secret de Sufetula'), findsNothing);

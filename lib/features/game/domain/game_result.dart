@@ -14,6 +14,7 @@ final class GameResult extends Equatable {
     required this.solvedSteps,
     required this.totalSteps,
     required this.finishedAt,
+    this.hintsUsed = 0,
   });
 
   final String adventureId;
@@ -35,6 +36,9 @@ final class GameResult extends Equatable {
   /// Date de fin, pour le certificat.
   final DateTime finishedAt;
 
+  /// Indices utilisés pendant toute l'aventure (pour le profil).
+  final int hintsUsed;
+
   /// Règle 10 : le certificat n'est délivré que si toutes les étapes
   /// sont validées.
   bool get allStepsSolved => totalSteps > 0 && solvedSteps >= totalSteps;
@@ -52,5 +56,6 @@ final class GameResult extends Equatable {
     solvedSteps,
     totalSteps,
     finishedAt,
+    hintsUsed,
   ];
 }
