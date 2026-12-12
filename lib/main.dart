@@ -16,6 +16,7 @@ import 'features/memories/data/memory_file_store.dart';
 import 'features/places/data/place_local_data_source.dart';
 import 'features/places/data/place_remote_data_source.dart';
 import 'features/places/data/place_repository_impl.dart';
+import 'features/profile/data/hive_result_repository.dart';
 import 'features/settings/data/hive_settings_repository.dart';
 import 'features/weather/data/weather_remote_data_source.dart';
 import 'features/weather/data/weather_repository_impl.dart';
@@ -34,6 +35,7 @@ Future<void> main() async {
     HiveProgressRepository.boxName,
   );
   final memoriesBox = await Hive.openBox<dynamic>(HiveMemoryRepository.boxName);
+  final resultsBox = await Hive.openBox<dynamic>(HiveResultRepository.boxName);
 
   // Un seul client HTTP pour toutes les API.
   final dio = DioClient.create();
@@ -63,6 +65,8 @@ Future<void> main() async {
         memoriesBox,
         AppDirectoryFileStore(),
       ),
+      // Parties terminées, pour le profil.
+      resultRepository: HiveResultRepository(resultsBox),
     ),
   );
 }
