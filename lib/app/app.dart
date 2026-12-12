@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/services/game_sensors.dart';
 import '../features/adventures/domain/repositories/adventure_repository.dart';
+import '../features/game/domain/progress_repository.dart';
 import '../features/places/domain/place_repository.dart';
 import '../features/settings/domain/settings_repository.dart';
 import '../features/settings/presentation/settings_cubit.dart';
@@ -24,6 +26,8 @@ class KenzApp extends StatefulWidget {
     required this.adventureRepository,
     required this.placeRepository,
     required this.weatherRepository,
+    required this.progressRepository,
+    required this.sensors,
   });
 
   /// Les repositories sont reçus de `main.dart` (vraies versions)
@@ -32,6 +36,10 @@ class KenzApp extends StatefulWidget {
   final AdventureRepository adventureRepository;
   final PlaceRepository placeRepository;
   final WeatherRepository weatherRepository;
+  final ProgressRepository progressRepository;
+
+  /// GPS, boussole et vibrations (vrais capteurs ou fausses versions).
+  final GameSensors sensors;
 
   @override
   State<KenzApp> createState() => _KenzAppState();
@@ -62,6 +70,10 @@ class _KenzAppState extends State<KenzApp> {
         RepositoryProvider<WeatherRepository>.value(
           value: widget.weatherRepository,
         ),
+        RepositoryProvider<ProgressRepository>.value(
+          value: widget.progressRepository,
+        ),
+        RepositoryProvider<GameSensors>.value(value: widget.sensors),
       ],
       child: BlocProvider(
         create: (_) => SettingsCubit(widget.settingsRepository),

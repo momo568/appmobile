@@ -7,6 +7,7 @@ import '../features/adventures/presentation/cubit/adventures_cubit.dart';
 import '../features/adventures/presentation/screens/adventure_detail_screen.dart';
 import '../features/adventures/presentation/screens/adventures_screen.dart';
 import '../features/game/domain/game_result.dart';
+import '../features/game/presentation/screens/game_screen.dart';
 import '../features/game/presentation/screens/treasure_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import 'placeholder_screen.dart';
@@ -97,23 +98,21 @@ GoRouter createRouter() {
           );
         },
       ),
-      // Écran de jeu (partie de Mahmoud) : provisoire en attendant le GPS.
+      // Écran de jeu : GPS, boussole, défis.
       GoRoute(
         path: '/play/:id',
-        builder: (context, state) => const PlaceholderScreen(
-          title: 'Jeu',
-          message: "L'écran de jeu arrive bientôt.",
-        ),
-        routes: [
-          // Trésor : coffre animé, score, temps et certificat.
-          GoRoute(
-            path: 'treasure',
-            builder: (context, state) {
-              final extra = state.extra;
-              return TreasureScreen(result: extra is GameResult ? extra : null);
-            },
-          ),
-        ],
+        builder: (context, state) =>
+            GamePage(adventureId: state.pathParameters['id'] ?? ''),
+      ),
+      // Trésor : coffre animé, score, temps et certificat.
+      // Route à part (pas sous `/play/:id`) : en allant au trésor avec
+      // `context.go`, l'écran de jeu est fermé et le GPS s'arrête.
+      GoRoute(
+        path: '/play/:id/treasure',
+        builder: (context, state) {
+          final extra = state.extra;
+          return TreasureScreen(result: extra is GameResult ? extra : null);
+        },
       ),
       GoRoute(
         path: AppRoutes.settings,
