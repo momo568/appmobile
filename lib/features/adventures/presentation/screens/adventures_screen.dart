@@ -287,15 +287,23 @@ class _Filters extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SearchBar(
+        // TextField (et pas SearchBar) : toute la barre de 56 dp est
+        // la zone à toucher, et TalkBack la lit comme un seul champ.
+        TextField(
           controller: controller,
-          hintText: 'Ville, site, aventure…',
-          leading: const Icon(Icons.search),
-          elevation: const WidgetStatePropertyAll(0),
-          padding: const WidgetStatePropertyAll(
-            EdgeInsets.symmetric(horizontal: 16),
-          ),
           onChanged: cubit.search,
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: 'Ville, site, aventure…',
+            prefixIcon: const Icon(Icons.search),
+            filled: true,
+            fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+            contentPadding: const EdgeInsets.symmetric(vertical: 16),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(28),
+              borderSide: BorderSide.none,
+            ),
+          ),
         ),
         const SizedBox(height: 12),
         SizedBox(
