@@ -7,6 +7,7 @@ import 'code_challenge_view.dart';
 import 'compass_challenge_view.dart';
 import 'gps_challenge_view.dart';
 import 'image_tap_challenge_view.dart';
+import 'order_challenge_view.dart';
 import 'placeholder_challenge.dart';
 import 'qr_challenge_view.dart';
 import 'quiz_challenge_view.dart';
@@ -73,7 +74,11 @@ class ChallengeView extends StatelessWidget {
         onSolved: onSolved,
         onFailed: onFailed,
       ),
-      final OrderChallenge c => _placeholder(c),
+      final OrderChallenge c => OrderChallengeView(
+        challenge: c,
+        onSolved: onSolved,
+        onFailed: onFailed,
+      ),
 
       // Défis d'Oumaima : remplacer `_placeholder(c)` par le vrai widget,
       // ex. `QuizChallengeView(challenge: c, onSolved: onSolved, ...)`.
