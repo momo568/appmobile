@@ -109,4 +109,46 @@ void main() {
   test('getById : souvenir inconnu → null', () async {
     expect(await buildRepository().getById('absent'), isNull);
   });
+
+  group('entrée Hive abîmée', () {
+    // Arrange commun : un vrai souvenir et une entrée illisible.
+    Future<Memory> saveWithBrokenEntry() async {
+      final saved = await buildRepository().add(
+        const MemoryDraft(note: 'Le Capitole au coucher du soleil'),
+      );
+      await box.put('abime', {'id': 'abime', 'createdAt': 'pas une date'});
+      return saved;
+    }
+
+    test('getById → null (« souvenir introuvable »), sans planter', () async {
+      // Arrange
+      await saveWithBrokenEntry();
+
+      // Act + Assert
+      expect(await buildRepository().getById('abime'), isNull);
+    });
+
+    test('getAll ignore l’entrée abîmée et garde les autres', () async {
+      // Arrange
+      final saved = await saveWithBrokenEntry();
+
+      // Act
+      final memories = await buildRepository().getAll();
+
+      // Assert
+      expect(memories, [saved]);
+    });
+
+    test('on peut quand même la supprimer', () async {
+      // Arrange
+      await saveWithBrokenEntry();
+
+      // Act
+      await buildRepository().delete('abime');
+
+      // Assert
+      expect(box.containsKey('abime'), isFalse);
+      expect(files.removed, isEmpty);
+    });
+  });
 }
