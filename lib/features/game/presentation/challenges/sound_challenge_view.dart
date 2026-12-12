@@ -44,6 +44,8 @@ class _SoundChallengeViewState extends State<SoundChallengeView> {
 
   AnswerStatus _status = AnswerStatus.pending;
   bool _recording = false;
+  // Vrai pendant la demande du micro : un 2e appui rapide est ignoré.
+  bool _starting = false;
   bool _permissionDenied = false;
   Duration _recorded = Duration.zero;
   double _level = 0;
@@ -64,6 +66,16 @@ class _SoundChallengeViewState extends State<SoundChallengeView> {
   }
 
   Future<void> _start() async {
+    if (_starting || _recording) return;
+    _starting = true;
+    try {
+      await _startRecording();
+    } finally {
+      _starting = false;
+    }
+  }
+
+  Future<void> _startRecording() async {
     final granted = await _recorder.requestPermission();
     if (!mounted) return;
     if (!granted) {
@@ -95,6 +107,8 @@ class _SoundChallengeViewState extends State<SoundChallengeView> {
 
   /// Fin de l'enregistrement (durée atteinte ou bouton « Arrêter »).
   void _finish() {
+    // Déjà terminé : on n'appelle jamais onSolved / onFailed deux fois.
+    if (!_recording) return;
     _stopListening();
     final challenge = widget.challenge;
     final correct = challenge.accepts(recorded: _recorded, peakDecibels: _peak);

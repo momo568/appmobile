@@ -1,9 +1,23 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kenz/core/services/sound_recorder_service.dart';
 import 'package:kenz/features/adventures/domain/entities/challenge.dart';
 import 'package:kenz/features/game/presentation/challenges/sound_challenge_view.dart';
 
 import '../../../helpers/challenge_test_helpers.dart';
+
+/// Faux micro dont la permission répond seulement quand le test le décide.
+class SlowPermissionRecorder implements SoundRecorderService {
+  final permission = Completer<bool>();
+
+  @override
+  Future<bool> requestPermission() => permission.future;
+
+  @override
+  Stream<double> decibels() =>
+      Stream.periodic(const Duration(milliseconds: 100), (_) => 60);
+}
 
 void main() {
   const theatre = SoundChallenge(minSeconds: 10, minDecibels: 55);
@@ -104,5 +118,34 @@ void main() {
       findsOneWidget,
     );
     expect(find.bySemanticsLabel(RegExp('^Volume :')), findsOneWidget);
+  });
+
+  testWidgets('double appui rapide : un seul enregistrement', (tester) async {
+    // Arrange : la permission tarde à répondre.
+    final recorder = SlowPermissionRecorder();
+    final calls = ChallengeCalls();
+    await tester.pumpWidget(
+      wrapChallenge(
+        SoundChallengeView(
+          challenge: theatre,
+          recorder: recorder,
+          onSolved: () => calls.solved++,
+          onFailed: () => calls.failed++,
+        ),
+      ),
+    );
+
+    // Act : deux appuis, puis la permission est accordée.
+    await tester.tap(find.text('Commencer l’enregistrement'));
+    await tester.tap(find.text('Commencer l’enregistrement'));
+    recorder.permission.complete(true);
+    await tester.pump(const Duration(seconds: 5));
+
+    // Assert : le temps ne compte pas deux fois plus vite…
+    expect(find.text('5 s / 10 s'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    // … et le défi n'est validé qu'une fois.
+    expect(calls.solved, 1);
   });
 }

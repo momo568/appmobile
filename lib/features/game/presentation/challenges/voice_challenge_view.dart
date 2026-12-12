@@ -37,6 +37,8 @@ class _VoiceChallengeViewState extends State<VoiceChallengeView> {
 
   AnswerStatus _status = AnswerStatus.pending;
   bool _listening = false;
+  // Vrai pendant la demande du micro : un 2e appui rapide est ignoré.
+  bool _starting = false;
   bool _typing = false;
   bool _micUnavailable = false;
   String _heard = '';
@@ -55,6 +57,16 @@ class _VoiceChallengeViewState extends State<VoiceChallengeView> {
       return;
     }
 
+    if (_starting) return;
+    _starting = true;
+    try {
+      await _startListening();
+    } finally {
+      _starting = false;
+    }
+  }
+
+  Future<void> _startListening() async {
     final ready = await _speech.initialize();
     if (!mounted) return;
     if (!ready) {
