@@ -13,6 +13,7 @@ import '../features/memories/domain/memory.dart';
 import '../features/memories/presentation/screens/memories_screen.dart';
 import '../features/memories/presentation/screens/memory_detail_screen.dart';
 import '../features/memories/presentation/screens/new_memory_screen.dart';
+import '../features/nearby/presentation/nearby_sites_screen.dart';
 import '../features/profile/presentation/screens/profile_screen.dart';
 import '../features/profile/presentation/widgets/record_result.dart';
 import '../features/settings/presentation/settings_screen.dart';
@@ -24,6 +25,9 @@ abstract final class AppRoutes {
   static const String map = '/map';
   static const String profile = '/profile';
   static const String settings = '/settings';
+
+  /// Sites historiques à proximité (bonus, Wikipédia).
+  static const String nearby = '/nearby';
 
   /// Nouveau souvenir. Un `MemoryDraft` pré-rempli peut être passé
   /// dans `extra` (ex. depuis le défi photo).
@@ -144,6 +148,10 @@ GoRouter createRouter() {
       GoRoute(
         path: AppRoutes.settings,
         builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.nearby,
+        builder: (context, state) => const NearbySitesScreen(),
       ),
     ],
   );

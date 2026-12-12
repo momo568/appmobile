@@ -10,6 +10,7 @@ import 'package:kenz/features/settings/domain/theme_preference.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'helpers/adventure_fixtures.dart';
+import 'helpers/fake_nearby_sites_repository.dart';
 import 'helpers/in_memory_progress_repository.dart';
 import 'helpers/in_memory_result_repository.dart';
 import 'helpers/in_memory_memory_repository.dart';
@@ -37,6 +38,7 @@ KenzApp buildApp([InMemorySettingsRepository? settings]) {
     ),
     memoryRepository: InMemoryMemoryRepository(),
     resultRepository: InMemoryResultRepository(),
+    nearbySitesRepository: FakeNearbySitesRepository(),
   );
 }
 

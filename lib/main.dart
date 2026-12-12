@@ -13,6 +13,8 @@ import 'features/adventures/data/repositories/adventure_repository_impl.dart';
 import 'features/game/data/hive_progress_repository.dart';
 import 'features/memories/data/hive_memory_repository.dart';
 import 'features/memories/data/memory_file_store.dart';
+import 'features/nearby/data/nearby_sites_remote_data_source.dart';
+import 'features/nearby/data/nearby_sites_repository_impl.dart';
 import 'features/places/data/place_local_data_source.dart';
 import 'features/places/data/place_remote_data_source.dart';
 import 'features/places/data/place_repository_impl.dart';
@@ -67,6 +69,9 @@ Future<void> main() async {
       ),
       // Parties terminées, pour le profil.
       resultRepository: HiveResultRepository(resultsBox),
+      nearbySitesRepository: NearbySitesRepositoryImpl(
+        NearbySitesRemoteDataSource(dio),
+      ),
     ),
   );
 }
