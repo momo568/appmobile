@@ -1,0 +1,198 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:kenz/features/memories/domain/memory.dart';
+import 'package:kenz/features/memories/presentation/memories_cubit.dart';
+import 'package:kenz/features/memories/presentation/screens/memories_screen.dart';
+import 'package:kenz/features/memories/presentation/screens/memory_detail_screen.dart';
+import 'package:kenz/features/memories/presentation/screens/new_memory_screen.dart';
+
+import '../../helpers/in_memory_memory_repository.dart';
+
+/// Fait défiler le formulaire jusqu'au bouton « Enregistrer ».
+/// (Les champs de texte ont leur propre défilement : on vise la liste.)
+Future<void> scrollToSave(WidgetTester tester) => tester.scrollUntilVisible(
+  find.text('Enregistrer le souvenir'),
+  200,
+  scrollable: find.byType(Scrollable).first,
+);
+
+void main() {
+  final capitole = Memory(
+    id: 'm1',
+    createdAt: DateTime(2026, 12, 10),
+    title: 'Le Capitole',
+    note: 'Trois temples côte à côte.',
+    position: (lat: 35.2403, lon: 9.1197),
+    stepName: 'Le Capitole',
+  );
+
+  /// Les 3 écrans des souvenirs dans un petit routeur, avec un vrai
+  /// MemoriesCubit et un faux dépôt en mémoire.
+  Future<MemoriesCubit> pumpMemories(
+    WidgetTester tester, {
+    List<Memory> memories = const [],
+    String initialLocation = '/map',
+    PickPhoto? pickPhoto,
+  }) async {
+    // Taille d'un téléphone (360 × 800 dp).
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final cubit = MemoriesCubit(InMemoryMemoryRepository(memories));
+    await cubit.load();
+    final router = GoRouter(
+      initialLocation: initialLocation,
+      routes: [
+        GoRoute(path: '/map', builder: (_, _) => const MemoriesScreen()),
+        GoRoute(
+          path: '/memory/new',
+          builder: (_, _) =>
+              NewMemoryScreen(pickPhoto: pickPhoto ?? (_) async => null),
+        ),
+        GoRoute(
+          path: '/memory/:id',
+          builder: (_, state) =>
+              MemoryDetailScreen(memoryId: state.pathParameters['id'] ?? ''),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: cubit,
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return cubit;
+  }
+
+  testWidgets('liste vide : message, puis ajout d’une note', (tester) async {
+    // Arrange
+    final cubit = await pumpMemories(tester);
+    expect(find.text('Aucun souvenir pour l’instant'), findsOneWidget);
+
+    // Act : « Nouveau souvenir », une note, « Enregistrer ».
+    await tester.tap(find.text('Nouveau souvenir'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Note'),
+      'Le forum au coucher du soleil',
+    );
+    await tester.pump();
+    await scrollToSave(tester);
+    await tester.tap(find.text('Enregistrer le souvenir'));
+    await tester.pumpAndSettle();
+
+    // Assert : retour à la liste, avec le souvenir.
+    expect(find.text('Souvenir enregistré'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Souvenir, ')), findsOneWidget);
+    expect((await cubit.find('m1'))?.note, 'Le forum au coucher du soleil');
+  });
+
+  testWidgets('règle 11 : « Enregistrer » désactivé sans photo ni note', (
+    tester,
+  ) async {
+    // Arrange
+    await pumpMemories(tester, initialLocation: '/memory/new');
+
+    // Act : seulement un titre.
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Titre (facultatif)'),
+      'Sans contenu',
+    );
+    await tester.pump();
+    await scrollToSave(tester);
+
+    // Assert
+    final button = tester.widget<ButtonStyleButton>(
+      find.ancestor(
+        of: find.text('Enregistrer le souvenir'),
+        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+      ),
+    );
+    expect(button.onPressed, isNull);
+    expect(
+      find.text('Ajoute au moins une photo, une note ou un audio.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('une photo suffit pour enregistrer', (tester) async {
+    // Arrange : le faux appareil photo renvoie un chemin.
+    ImageSource? asked;
+    await pumpMemories(
+      tester,
+      initialLocation: '/memory/new',
+      pickPhoto: (source) async {
+        asked = source;
+        return 'photo.jpg';
+      },
+    );
+
+    // Act
+    await tester.tap(find.text('Prendre une photo'));
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(asked, ImageSource.camera);
+    expect(find.text('Reprendre'), findsOneWidget);
+    expect(
+      find.text('Ajoute au moins une photo, une note ou un audio.'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('toucher un souvenir ouvre son détail', (tester) async {
+    // Arrange
+    await pumpMemories(tester, memories: [capitole]);
+
+    // Act
+    await tester.tap(find.bySemanticsLabel(RegExp('^Le Capitole')));
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(find.text('Trois temples côte à côte.'), findsOneWidget);
+    expect(find.text('10 déc. 2026'), findsOneWidget);
+    expect(find.text('35.2403, 9.1197'), findsOneWidget);
+  });
+
+  testWidgets('supprimer demande une confirmation', (tester) async {
+    // Arrange
+    final cubit = await pumpMemories(tester, memories: [capitole]);
+    await tester.tap(find.bySemanticsLabel(RegExp('^Le Capitole')));
+    await tester.pumpAndSettle();
+
+    // Act : « Supprimer », puis « Annuler ».
+    await tester.ensureVisible(find.text('Supprimer ce souvenir'));
+    await tester.tap(find.text('Supprimer ce souvenir'));
+    await tester.pumpAndSettle();
+    expect(find.text('Supprimer ce souvenir ?'), findsOneWidget);
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+
+    // Assert : toujours là. Puis on confirme pour de bon.
+    expect(find.text('Trois temples côte à côte.'), findsOneWidget);
+    await tester.tap(find.text('Supprimer ce souvenir'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Supprimer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aucun souvenir pour l’instant'), findsOneWidget);
+    expect(await cubit.find('m1'), isNull);
+  });
+
+  testWidgets('souvenir inconnu → « Souvenir introuvable »', (tester) async {
+    // Arrange + Act
+    await pumpMemories(
+      tester,
+      memories: [capitole],
+      initialLocation: '/memory/absent',
+    );
+
+    // Assert
+    expect(find.text('Souvenir introuvable'), findsOneWidget);
+  });
+}
