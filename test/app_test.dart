@@ -32,6 +32,10 @@ void main() {
   testWidgets("démarre sur l'onglet Aventures avec les 3 onglets", (
     tester,
   ) async {
+    // Taille d'un téléphone : la barre de navigation est en bas.
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
