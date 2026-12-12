@@ -14,6 +14,9 @@ abstract final class ApiConfig {
   static const String wikipediaSummaryUrl =
       'https://fr.wikipedia.org/api/rest_v1/page/summary';
 
+  /// API Wikipédia « action » : la géorecherche (pages autour d'un point).
+  static const String wikipediaApiUrl = 'https://fr.wikipedia.org/w/api.php';
+
   /// Prévisions météo Open-Meteo (gratuit, sans clé).
   static const String openMeteoForecastUrl =
       'https://api.open-meteo.com/v1/forecast';
