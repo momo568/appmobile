@@ -11,6 +11,7 @@ import 'package:mocktail/mocktail.dart';
 
 import 'helpers/adventure_fixtures.dart';
 import 'helpers/in_memory_progress_repository.dart';
+import 'helpers/in_memory_result_repository.dart';
 import 'helpers/in_memory_memory_repository.dart';
 import 'helpers/in_memory_settings_repository.dart';
 import 'helpers/mocks.dart';
@@ -35,6 +36,7 @@ KenzApp buildApp([InMemorySettingsRepository? settings]) {
       vibration: FakeVibrationService(),
     ),
     memoryRepository: InMemoryMemoryRepository(),
+    resultRepository: InMemoryResultRepository(),
   );
 }
 
