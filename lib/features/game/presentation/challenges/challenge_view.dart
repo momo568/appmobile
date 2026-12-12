@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../adventures/domain/entities/challenge.dart';
+import '../../../memories/domain/memory.dart';
 import 'anagram_challenge_view.dart';
 import 'code_challenge_view.dart';
 import 'gps_challenge_view.dart';
+import 'photo_challenge_view.dart';
 import 'placeholder_challenge.dart';
 import 'qr_challenge_view.dart';
 import 'quiz_challenge_view.dart';
@@ -32,11 +34,15 @@ class ChallengeView extends StatelessWidget {
     required this.challenge,
     required this.onSolved,
     required this.onFailed,
+    this.photoMemory = const MemoryDraft(),
   });
 
   final Challenge challenge;
   final VoidCallback onSolved;
   final VoidCallback onFailed;
+
+  /// Défi photo : le souvenir à créer avec la photo (étape, position).
+  final MemoryDraft photoMemory;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +71,12 @@ class ChallengeView extends StatelessWidget {
         onSolved: onSolved,
         onFailed: onFailed,
       ),
-      final PhotoChallenge c => _placeholder(c),
+      final PhotoChallenge c => PhotoChallengeView(
+        challenge: c,
+        onSolved: onSolved,
+        onFailed: onFailed,
+        memory: photoMemory,
+      ),
       final QuizChallenge c => QuizChallengeView(
         challenge: c,
         onSolved: onSolved,
