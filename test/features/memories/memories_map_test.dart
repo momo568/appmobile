@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kenz/features/memories/domain/memory.dart';
+import 'package:kenz/features/memories/domain/solved_step.dart';
 import 'package:kenz/features/memories/presentation/widgets/memories_map.dart';
 
 void main() {
@@ -93,5 +94,47 @@ void main() {
     // Assert : nœud de 48 dp (pas fusionné avec toute la carte).
     expect(node.rect.size, const Size(48, 48));
     expect(tapped, [capitole]);
+  });
+
+  group('étapes réussies', () {
+    const museum = SolvedStep(
+      adventureId: 'sbeitla',
+      adventureTitle: 'Le secret de Sufetula',
+      order: 1,
+      name: 'Musée',
+      position: (lat: 35.2400, lon: 9.1225),
+    );
+
+    testWidgets('un drapeau par étape, à côté des souvenirs, cliquable', (
+      tester,
+    ) async {
+      // Arrange
+      final tapped = <SolvedStep>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: MemoriesMap(
+              memories: [capitole],
+              onMemoryTap: (_) {},
+              solvedSteps: const [museum],
+              onStepTap: tapped.add,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      final marker = find.bySemanticsLabel(
+        'Étape réussie : Musée, Le secret de Sufetula',
+      );
+
+      // Act
+      await tester.tap(marker);
+
+      // Assert : 48 dp, et le souvenir est toujours là.
+      expect(tapped, [museum]);
+      expect(tester.getSize(marker), const Size(48, 48));
+      expect(find.bySemanticsLabel('Souvenir : Le Capitole'), findsOneWidget);
+    });
   });
 }

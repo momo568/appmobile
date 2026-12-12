@@ -7,7 +7,9 @@ import '../core/services/game_sensors.dart';
 import '../features/adventures/domain/repositories/adventure_repository.dart';
 import '../features/game/domain/progress_repository.dart';
 import '../features/memories/domain/memory_repository.dart';
+import '../features/memories/domain/solved_steps_reader.dart';
 import '../features/memories/presentation/memories_cubit.dart';
+import '../features/memories/presentation/solved_steps_cubit.dart';
 import '../features/profile/domain/result_repository.dart';
 import '../features/profile/presentation/profile_cubit.dart';
 import '../features/places/domain/place_repository.dart';
@@ -94,6 +96,17 @@ class _KenzAppState extends State<KenzApp> {
           // l'ajout et le détail.
           BlocProvider(
             create: (_) => MemoriesCubit(widget.memoryRepository)..load(),
+          ),
+          // Étapes réussies sur la carte : relues à chaque retour
+          // sur l'onglet Carte.
+          BlocProvider(
+            create: (_) => SolvedStepsCubit(
+              SolvedStepsReader(
+                adventures: widget.adventureRepository,
+                progress: widget.progressRepository,
+                results: widget.resultRepository,
+              ),
+            ),
           ),
           // Profil : lu au démarrage, mis à jour à chaque trésor trouvé.
           BlocProvider(
