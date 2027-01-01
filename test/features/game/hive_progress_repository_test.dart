@@ -78,6 +78,28 @@ void main() {
       expect(repository.load('sbeitla'), isNull);
     });
 
+    test('retient la dernière aventure jouée, même terminée', () async {
+      // Arrange : préparer
+      final now = DateTime(2027, 1, 2, 10);
+      final repository = HiveProgressRepository(box, now: () => now);
+      expect(repository.lastPlayed, isNull);
+
+      // Act : Sfax, puis Sbeitla, qui se termine.
+      await repository.save(
+        Progress.start(adventureId: 'sfax', startedAt: now),
+      );
+      await repository.save(
+        Progress.start(adventureId: 'sbeitla', startedAt: now),
+      );
+      await repository.clear('sbeitla');
+
+      // Assert : relu par un nouveau repository, comme après un redémarrage.
+      expect(HiveProgressRepository(box).lastPlayed, (
+        adventureId: 'sbeitla',
+        at: now,
+      ));
+    });
+
     test('une sauvegarde abîmée est ignorée', () async {
       await box.put('sbeitla', {'score': 'pas un nombre'});
 

@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../../core/l10n/translations.dart';
+import '../../../../core/utils/geo_utils.dart';
 import '../../../../core/utils/map_frame.dart';
 import '../../domain/memory.dart';
 import '../../domain/solved_step.dart';
@@ -21,6 +22,7 @@ class MemoriesMap extends StatelessWidget {
     required this.onMemoryTap,
     this.solvedSteps = const [],
     this.onStepTap,
+    this.focus,
   });
 
   /// Seuls les souvenirs qui ont une position sont affichés.
@@ -31,20 +33,28 @@ class MemoriesMap extends StatelessWidget {
   final List<SolvedStep> solvedSteps;
   final ValueChanged<SolvedStep>? onStepTap;
 
+  /// Points à cadrer (l'aventure choisie). `null` = tous les repères.
+  final List<LatLon>? focus;
+
   @override
   Widget build(BuildContext context) {
     final located = [
       for (final memory in memories)
         if (memory.position case final position?) (memory, position),
     ];
-    // Le cadrage englobe les souvenirs et les étapes.
-    final frame = MapFrame.forPoints([
-      for (final (_, p) in located) p,
-      for (final step in solvedSteps) step.position,
-    ]);
+    // Sans choix, le cadrage englobe les souvenirs et les étapes.
+    final points =
+        focus ??
+        [
+          for (final (_, p) in located) p,
+          for (final step in solvedSteps) step.position,
+        ];
 
     return FlutterMap(
-      options: _options(frame),
+      // `FlutterMap` lit sa position une seule fois, à sa création. Autres
+      // points à cadrer = autre clé : la carte est recréée au bon endroit.
+      key: ValueKey([for (final p in points) '${p.lat},${p.lon}'].join(';')),
+      options: _options(MapFrame.forPoints(points)),
       children: [
         TileLayer(
           urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',

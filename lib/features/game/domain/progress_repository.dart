@@ -1,5 +1,8 @@
 import 'progress.dart';
 
+/// La dernière sauvegarde : quelle aventure, et quand.
+typedef LastPlayed = ({String adventureId, DateTime at});
+
 /// Contrat de stockage de la progression (une par aventure).
 ///
 /// Le GameCubit ne connaît que ce contrat, pas Hive : dans les tests,
@@ -14,4 +17,8 @@ abstract interface class ProgressRepository {
 
   /// Efface la progression (aventure terminée).
   Future<void> clear(String adventureId);
+
+  /// Dernière aventure jouée, même si elle est terminée (`null` : aucune).
+  /// La carte des souvenirs s'ouvre sur sa ville.
+  LastPlayed? get lastPlayed;
 }

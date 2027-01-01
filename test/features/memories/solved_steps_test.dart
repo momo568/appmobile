@@ -1,10 +1,14 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kenz/core/error/failures.dart';
+import 'package:kenz/features/adventures/domain/entities/adventure_step.dart';
+import 'package:kenz/features/adventures/domain/entities/challenge.dart';
 import 'package:kenz/features/game/domain/progress.dart';
+import 'package:kenz/features/memories/domain/adventure_on_map.dart';
 import 'package:kenz/features/memories/domain/solved_step.dart';
 import 'package:kenz/features/memories/domain/solved_steps_reader.dart';
 import 'package:kenz/features/memories/presentation/solved_steps_cubit.dart';
+import 'package:kenz/features/memories/presentation/solved_steps_state.dart';
 
 import '../../helpers/adventure_fixtures.dart';
 import '../../helpers/in_memory_progress_repository.dart';
@@ -40,16 +44,23 @@ void main() {
       );
 
       // Act
-      final steps = await reader(progress: progress).read();
+      final onMap = await reader(progress: progress).read();
 
       // Assert
-      expect(steps, [
-        const SolvedStep(
-          adventureId: 'sbeitla',
-          adventureTitle: 'Le secret de Sufetula',
-          order: 1,
-          name: 'Musée',
-          position: (lat: 35.2400, lon: 9.1225),
+      expect(onMap, [
+        const AdventureOnMap(
+          id: 'sbeitla',
+          city: 'Sbeitla',
+          location: (lat: 35.2403, lon: 9.1197),
+          steps: [
+            SolvedStep(
+              adventureId: 'sbeitla',
+              adventureTitle: 'Le secret de Sufetula',
+              order: 1,
+              name: 'Musée',
+              position: (lat: 35.2400, lon: 9.1225),
+            ),
+          ],
         ),
       ]);
     });
@@ -60,10 +71,10 @@ void main() {
       await results.save(result(solvedSteps: 2, totalSteps: 2));
 
       // Act
-      final steps = await reader(results: results).read();
+      final onMap = await reader(results: results).read();
 
       // Assert
-      expect(steps.map((step) => step.name), ['Musée', 'Forum']);
+      expect(onMap.single.steps.map((step) => step.name), ['Musée', 'Forum']);
     });
 
     test('une étape réussie deux fois n’apparaît qu’une fois', () async {
@@ -78,10 +89,21 @@ void main() {
       );
 
       // Act
-      final steps = await reader(results: results, progress: progress).read();
+      final onMap = await reader(results: results, progress: progress).read();
 
       // Assert
-      expect(steps, hasLength(2));
+      expect(onMap.single.steps, hasLength(2));
+    });
+
+    test('aventure ouverte, sans étape réussie → sur la carte', () async {
+      final progress = InMemoryProgressRepository(
+        Progress.start(adventureId: 'sbeitla', startedAt: startedAt),
+      );
+
+      final onMap = await reader(progress: progress).read();
+
+      expect(onMap.single.city, 'Sbeitla');
+      expect(onMap.single.steps, isEmpty);
     });
 
     test('résultat d’une aventure retirée du JSON → ignoré', () async {
@@ -95,7 +117,7 @@ void main() {
   group('SolvedStepsCubit', () {
     late InMemoryResultRepository results;
 
-    blocTest<SolvedStepsCubit, List<SolvedStep>>(
+    blocTest<SolvedStepsCubit, SolvedStepsState>(
       'load → la liste des étapes réussies',
       setUp: () async {
         // Une partie terminée (1 étape sur 2) avant l'ouverture de la carte.
@@ -105,11 +127,15 @@ void main() {
       build: () => SolvedStepsCubit(reader(results: results)),
       act: (cubit) => cubit.load(),
       expect: () => [
-        [isA<SolvedStep>().having((step) => step.name, 'name', 'Musée')],
+        isA<SolvedStepsState>().having(
+          (state) => state.steps.map((step) => step.name),
+          'étapes',
+          ['Musée'],
+        ),
       ],
     );
 
-    blocTest<SolvedStepsCubit, List<SolvedStep>>(
+    blocTest<SolvedStepsCubit, SolvedStepsState>(
       'aventures illisibles → liste vide, sans planter',
       build: () => SolvedStepsCubit(
         reader(
@@ -118,17 +144,99 @@ void main() {
           ),
         ),
       ),
-      seed: () => const [
-        SolvedStep(
-          adventureId: 'sbeitla',
-          adventureTitle: 'Le secret de Sufetula',
+      seed: () => const SolvedStepsState(
+        adventures: [
+          AdventureOnMap(
+            id: 'sbeitla',
+            city: 'Sbeitla',
+            location: (lat: 35.2403, lon: 9.1197),
+            steps: [],
+          ),
+        ],
+      ),
+      act: (cubit) => cubit.load(),
+      expect: () => [const SolvedStepsState()],
+    );
+  });
+
+  group('la ville montrée par la carte', () {
+    const gate = (lat: 34.7347, lon: 10.7622);
+    final sbeitla = buildAdventure();
+    final sfax = buildAdventure(
+      id: 'sfax',
+      title: 'Le secret de Taparura',
+      city: 'Sfax',
+      governorate: 'Sfax',
+      steps: const [
+        AdventureStep(
           order: 1,
-          name: 'Musée',
-          position: (lat: 35.2400, lon: 9.1225),
+          name: 'Bab Diwan',
+          location: gate,
+          riddle: 'La porte de la mer.',
+          hints: [],
+          challenge: GpsChallenge(),
+          letter: 'T',
         ),
       ],
-      act: (cubit) => cubit.load(),
-      expect: () => [isEmpty],
     );
+    late InMemoryProgressRepository progress;
+    late SolvedStepsCubit cubit;
+
+    /// Le joueur réussit la première étape de Sfax, puis ouvre la carte.
+    setUp(() async {
+      progress = InMemoryProgressRepository(
+        Progress.start(
+          adventureId: 'sfax',
+          startedAt: startedAt,
+        ).solve(sfax.steps.first),
+      );
+      cubit = SolvedStepsCubit(
+        reader(
+          adventures: FakeAdventureRepository(adventures: [sbeitla, sfax]),
+          progress: progress,
+        ),
+      );
+      await cubit.load();
+    });
+
+    tearDown(() => cubit.close());
+
+    Future<void> playSbeitla() => progress.save(
+      Progress.start(adventureId: 'sbeitla', startedAt: startedAt),
+    );
+
+    test('après une partie à Sfax, la carte montre Sfax', () {
+      expect(cubit.state.selectedId, 'sfax');
+      expect(cubit.state.focus, [gate]);
+    });
+
+    test('entrer dans Sbeitla fait passer la carte à Sbeitla', () async {
+      await playSbeitla();
+      await cubit.load();
+
+      expect(cubit.state.selectedId, 'sbeitla');
+      // Aucune étape réussie : la carte va sur le site.
+      expect(cubit.state.focus, [sbeitla.location]);
+      // Le drapeau de Sfax reste sur la carte.
+      expect(cubit.state.steps.map((step) => step.name), ['Bab Diwan']);
+    });
+
+    test('sans nouvelle partie, le choix du joueur est gardé', () async {
+      cubit.select(null);
+      await cubit.load();
+
+      expect(cubit.state.selectedId, isNull);
+      expect(cubit.state.focus, isNull);
+    });
+
+    test('rejouer à une ville la montre de nouveau', () async {
+      await playSbeitla();
+      await cubit.load();
+      cubit.select('sfax');
+      await playSbeitla();
+      await cubit.load();
+
+      expect(cubit.state.selectedId, 'sbeitla');
+    });
   });
 }
