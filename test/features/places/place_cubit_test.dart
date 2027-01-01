@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kenz/core/error/failures.dart';
@@ -45,5 +47,22 @@ void main() {
       act: (cubit) => cubit.load('Sbeïtla'),
       expect: () => [const PlaceLoading(), const PlaceLoaded(place)],
     );
+
+    test('écran fermé avant la réponse : aucune erreur', () async {
+      // Arrange : préparer (Wikipédia ne répond pas encore)
+      final answer = Completer<Place>();
+      when(() => repository.getPlace('Sbeïtla'))
+          .thenAnswer((_) => answer.future);
+      final cubit = PlaceCubit(repository);
+      final loading = cubit.load('Sbeïtla');
+
+      // Act : agir, l'écran se ferme puis la réponse arrive
+      await cubit.close();
+      answer.complete(place);
+
+      // Assert : vérifier
+      await expectLater(loading, completes);
+      expect(cubit.state, const PlaceLoading());
+    });
   });
 }

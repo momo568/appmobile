@@ -700,4 +700,16 @@ void main() {
       await cubit.close();
     });
   });
+
+  test('écran fermé pendant le démarrage : aucune erreur', () async {
+    // Arrange : préparer
+    final cubit = buildCubit();
+    final starting = cubit.start('sbeitla');
+
+    // Act : agir, une seule action
+    await cubit.close();
+
+    // Assert : vérifier
+    await expectLater(starting, completes);
+  });
 }

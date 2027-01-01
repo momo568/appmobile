@@ -9,6 +9,7 @@ import '../features/adventures/presentation/screens/adventures_screen.dart';
 import '../features/game/domain/game_result.dart';
 import '../features/game/presentation/screens/game_screen.dart';
 import '../features/game/presentation/screens/treasure_screen.dart';
+import '../features/game/presentation/widgets/treasure_sound.dart';
 import '../features/memories/domain/memory.dart';
 import '../features/memories/presentation/screens/memories_screen.dart';
 import '../features/memories/presentation/screens/memory_detail_screen.dart';
@@ -125,7 +126,10 @@ GoRouter createRouter() {
           // La partie est enregistrée dans le profil à l'ouverture du trésor.
           return RecordResult(
             result: result,
-            child: TreasureScreen(result: result),
+            child: TreasureSound(
+              enabled: result != null,
+              child: TreasureScreen(result: result),
+            ),
           );
         },
       ),

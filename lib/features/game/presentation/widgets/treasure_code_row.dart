@@ -95,7 +95,7 @@ class _LetterTile extends StatelessWidget {
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w800,
-              color: won ? colors.onGoldContainer : colors.gold,
+              color: won ? KenzColors.onGold : colors.gold,
             ),
           ),
         ),

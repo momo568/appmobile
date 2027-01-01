@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/services/game_sensors.dart';
+import '../../../adventures/domain/entities/challenge.dart';
 import '../../../adventures/presentation/step_type_ui.dart';
 import '../../../memories/domain/memory.dart';
 import '../challenges/challenge_view.dart';
 import '../cubit/game_cubit.dart';
 import '../cubit/game_state.dart';
 import 'cooldown_banner.dart';
+import 'hints_card.dart';
 import 'riddle_card.dart';
+import 'treasure_code_row.dart';
 
 /// Le joueur est sur le lieu : énigme, puis le widget du défi.
 ///
@@ -37,17 +40,49 @@ class ChallengeStepView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Chip(avatar: Icon(type.icon), label: Text(type.label)),
+        // Tout le haut est dans une seule Column : le défi garde ainsi la
+        // même place dans la liste, et ne perd pas son état (pièces du
+        // puzzle, texte tapé) quand un indice ou l'attente apparaît.
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Chip(avatar: Icon(type.icon), label: Text(type.label)),
+            ),
+            const SizedBox(height: 12),
+            RiddleCard(riddle: state.step.riddle),
+            const SizedBox(height: 16),
+            // Code secret : le joueur a besoin de voir ses lettres.
+            if (state.step.challenge is CodeChallenge) ...[
+              TreasureCodeRow(
+                letters: state.progress.letters,
+                letterCount: state.adventure.letterCount,
+              ),
+              const SizedBox(height: 16),
+            ],
+            if (state.revealedHints.isNotEmpty) ...[
+              HintsCard(hints: state.revealedHints),
+              const SizedBox(height: 16),
+            ],
+            // Pas de nouvel indice pendant les 30 s d'attente.
+            if (state.hintsLeft > 0 && secondsLeft == null) ...[
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                ),
+                icon: const Icon(Icons.lightbulb_outline),
+                label: Text('Indice · ${state.hintsLeft}'),
+                onPressed: cubit.useHint,
+              ),
+              const SizedBox(height: 16),
+            ],
+            if (secondsLeft != null) ...[
+              CooldownBanner(secondsLeft: secondsLeft),
+              const SizedBox(height: 16),
+            ],
+          ],
         ),
-        const SizedBox(height: 12),
-        RiddleCard(riddle: state.step.riddle),
-        const SizedBox(height: 16),
-        if (secondsLeft != null) ...[
-          CooldownBanner(secondsLeft: secondsLeft),
-          const SizedBox(height: 16),
-        ],
         IgnorePointer(
           ignoring: secondsLeft != null,
           child: ChallengeView(

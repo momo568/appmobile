@@ -153,7 +153,7 @@ class _TreasureMarker extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(color: Colors.white, width: 2),
       ),
-      child: Icon(Icons.star, size: 16, color: colors.onGoldContainer),
+      child: Icon(Icons.star, size: 16, color: KenzColors.onGold),
     );
   }
 }

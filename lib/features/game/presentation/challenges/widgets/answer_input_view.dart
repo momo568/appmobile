@@ -76,6 +76,8 @@ class _AnswerInputViewState extends State<AnswerInputView> {
         TextField(
           controller: _controller,
           enabled: !answered,
+          // Un champ désactivé est gris : on garde la réponse bien lisible.
+          style: answered ? TextStyle(color: colors.foreground) : null,
           autocorrect: false,
           textCapitalization: widget.capitalization,
           textInputAction: TextInputAction.done,
@@ -83,6 +85,9 @@ class _AnswerInputViewState extends State<AnswerInputView> {
           decoration: InputDecoration(
             labelText: widget.label,
             hintText: widget.hint,
+            floatingLabelStyle: answered
+                ? TextStyle(color: colors.foreground)
+                : null,
             filled: true,
             fillColor: colors.background,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),

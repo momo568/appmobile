@@ -13,7 +13,7 @@ Projet de TP du module **Développement mobile Flutter (ING2 / S7)**.
 | Mahmoud Chouikha | Base du projet et CI, Wikipédia et météo, jeu GPS (boussole, vibrations), défis boussole et visuels, indices et score, test d'intégration et APK |
 | Oumaima Kammoun | Aventures (API et mode hors connexion), souvenirs et carte, profil, défis (quiz, QR, texte, voix, son, photo), trésor et certificat, accessibilité et responsive |
 
-> Sujet proposé en dehors des quatre sujets, à faire valider par l'enseignant. Il respecte le même socle technique commun et suit la même structure que les sujets A à D.
+> Sujet proposé par le binôme, en dehors des quatre sujets, et accepté par l'enseignant. Il respecte le même socle technique commun et suit la même structure que les sujets A à D.
 
 ## Sommaire
 
@@ -43,7 +43,7 @@ Un touriste ou un étudiant qui visite un lieu, sans compte serveur : progressio
 ## Source de données
 
 - **API Wikipédia**, gratuite et sans clé : présentation d'un lieu (résumé, photo, coordonnées) avec `https://fr.wikipedia.org/api/rest_v1/page/summary/<titre>`, par exemple `.../page/summary/Dar_Lasram`. Les requêtes envoient un en-tête User-Agent qui identifie l'application.
-- **JSON des aventures**, hébergé par le binôme sur GitHub Pages : `https://<compte>.github.io/kenz-data/adventures.json` (aventures, étapes avec latitude, longitude et type de validation, énigmes, sons des quiz).
+- **JSON des aventures**, hébergé par le binôme sur GitHub Pages : `https://momo568.github.io/kenz-data/adventures.json` (aventures, étapes avec latitude, longitude et type de validation, énigmes, sons des quiz).
 - **Cartes OpenStreetMap**, sans clé, affichées avec `flutter_map`.
 
 Les textes Wikipédia sont sous licence CC BY-SA : l'application cite la source sous chaque présentation.
@@ -117,7 +117,7 @@ Trois croquis (dossier `docs/maquettes/`) :
 
 # Captures d'écran
 
-À ajouter dans `docs/screenshots/` quand l'application sera prête.
+Captures prises sur un vrai téléphone Android, en mode démo et en thème sombre.
 
 | Aventures | Jeu | Trésor | Carte |
 | --- | --- | --- | --- |
@@ -194,29 +194,32 @@ L'APK est joint à la [dernière release GitHub](https://github.com/momo568/appm
 
 # Annexes
 
-## Annexe 1 · Exemple d'aventure : le trésor perdu de la médina de Tunis
+## Annexe 1 · L'aventure : Le secret de Sufetula (Sbeitla)
 
-L'aventure de démonstration compte 5 étapes, chacune avec un type de validation différent.
+L'aventure compte 14 étapes sur le site archéologique de Sbeitla. Huit étapes donnent une lettre : ensemble, elles forment le code du trésor.
 
-1. **Bab Bhar (GPS).** À l'arrivée, le GPS débloque la première énigme : « Je suis la porte historique qui marque l'entrée de la médina. Qui suis-je ? »
-2. **Les souks (quiz).** Une question sur les métiers et les produits artisanaux. Il faut la bonne réponse pour continuer.
-3. **Souk En-Nhas (défi sonore).** Le joueur enregistre 10 secondes du bruit des marteaux des artisans du cuivre.
-4. **Mosquée Zitouna (QR code ou question).** Le joueur scanne un QR code placé avec autorisation, ou répond à une question sur l'histoire de la mosquée.
-5. **Dar Lasram (défi final).** Dernière énigme, ouverture du trésor virtuel et certificat de réussite.
+| Étape | Lieu | Défi | Lettre |
+| --- | --- | --- | --- |
+| 1 | Musée de Sbeitla | QR code |  |
+| 2 | Arc de Dioclétien | Boussole | S |
+| 3 | Les huileries | Photo |  |
+| 4 | Les grands thermes | Puzzle | U |
+| 5 | La rue pavée | Anagramme |  |
+| 6 | Arc d'Antonin le Pieux | Quiz | F |
+| 7 | Le forum | Voix | E |
+| 8 | Les trois temples du Capitole | Toucher l'image | T |
+| 9 | Basilique de Bellator | Remettre dans l'ordre | U |
+| 10 | Église de Vitalis | Photo |  |
+| 11 | Les fortins byzantins | Réponse écrite | L |
+| 12 | Le théâtre | Son |  |
+| 13 | Le pont-aqueduc | Vrai ou faux | A |
+| 14 | Le trésor de Sufetula | Code secret |  |
 
-Les QR codes ne seront installés qu'avec l'autorisation des responsables des sites. Si un lieu est fermé ou inaccessible, une question remplace la validation.
+Si un lieu est fermé, une question remplace l'arrivée GPS (et le scan du QR code). Les QR codes ne seront installés sur place qu'avec l'autorisation des responsables du site.
 
-## Annexe 2 · Autres aventures
+## Annexe 2 · Évolutions possibles
 
-| Aventure | Lieu | Thème |
-| --- | --- | --- |
-| Campus SESAME | Université | Aventure de démonstration pour la soutenance |
-| Le secret du village bleu | Sidi Bou Saïd | Histoire, architecture et portes bleues |
-| La civilisation perdue | Carthage | Vestiges et civilisation carthaginoise |
-| L'aventure de l'île | Djerba | Culture, traditions et artisanat |
-| Le mystère du désert | Matmata | Maisons troglodytiques et patrimoine du Sud |
-
-Pour le projet, seules les aventures Campus SESAME et Médina de Tunis seront complètes. Les autres serviront d'exemples dans le fichier de données.
+D'autres aventures (médina de Tunis, Carthage, Djerba) pourront être ajoutées dans le fichier JSON, sans changer le code si elles utilisent les mêmes types de défis.
 
 ## Annexe 3 · Carte des souvenirs et défis sonores
 
@@ -274,12 +277,8 @@ Pas de serveur pour cette version : les aventures sont en lecture seule et tout 
 
 ## Annexe 6 · Démonstration en soutenance
 
-La démonstration suit l'aventure Campus SESAME, jouable dans la salle.
-
 1. Ouvrir la liste des aventures et le détail (animation Hero).
-2. Lancer l'aventure : un trajet GPS simulé dans l'émulateur Android débloque la première étape.
-3. Sur un vrai téléphone : scanner un QR code imprimé, secouer pour un indice, relever un défi sonore.
-4. Ouvrir le trésor et partager le certificat.
-5. Ajouter un souvenir et l'afficher sur la carte.
-
-L'écran du téléphone sera projeté sur le PC avec scrcpy.
+2. Activer le mode démo dans les réglages : le bouton « Avancer de 40 m » simule la marche.
+3. Arriver au musée et scanner le QR code `KENZ-SBEITLA-01`.
+4. Reprendre une partie déjà avancée, entrer le code et ouvrir le trésor.
+5. Partager le certificat, puis ajouter un souvenir et l'afficher sur la carte.

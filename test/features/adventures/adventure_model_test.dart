@@ -68,6 +68,14 @@ void main() {
       }
     });
 
+    test('règle 7 : chaque étape a une question si le lieu est fermé', () {
+      for (final step in sbeitla.steps) {
+        final fallback = step.fallbackQuestion;
+        expect(fallback, isNotNull, reason: 'étape ${step.order}');
+        expect(fallback?.answers, isNotEmpty, reason: 'étape ${step.order}');
+      }
+    });
+
     test('lit les champs propres à chaque défi', () {
       final qr = sbeitla.steps[0];
       expect(qr.challenge, const QrChallenge(qrCode: 'KENZ-SBEITLA-01'));

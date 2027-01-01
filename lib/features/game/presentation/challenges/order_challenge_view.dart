@@ -172,7 +172,12 @@ class _OrderTile extends StatelessWidget {
                   key: OrderChallengeView.handleKey(label),
                   width: 48,
                   height: 48,
-                  child: Icon(Icons.drag_handle, color: colors.foreground),
+                  // Fond transparent : toute la zone de 48 dp réagit au
+                  // doigt, pas seulement le dessin de l'icône (24 dp).
+                  child: ColoredBox(
+                    color: Colors.transparent,
+                    child: Icon(Icons.drag_handle, color: colors.foreground),
+                  ),
                 ),
               ),
             ),

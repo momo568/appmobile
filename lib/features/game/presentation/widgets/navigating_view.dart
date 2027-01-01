@@ -254,10 +254,16 @@ class _NotificationsOffTip extends StatelessWidget {
 }
 
 /// Barre du bas : « Indice » et « Relever le défi ».
+///
+/// En mode démo, un bouton « Avancer de 40 m » s'ajoute au-dessus. Il est
+/// dans la barre, et pas flottant : il ne cache ni la distance ni le cap.
 class NavigatingBottomBar extends StatelessWidget {
-  const NavigatingBottomBar({super.key, required this.state});
+  const NavigatingBottomBar({super.key, required this.state, this.onDemoWalk});
 
   final GameNavigating state;
+
+  /// Avance le faux GPS (`null` hors mode démo : pas de bouton).
+  final VoidCallback? onDemoWalk;
 
   @override
   Widget build(BuildContext context) {
@@ -272,32 +278,48 @@ class NavigatingBottomBar extends StatelessWidget {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-          child: Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Expanded(
-                flex: 2,
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(56),
-                    shape: const StadiumBorder(),
+              if (onDemoWalk != null) ...[
+                FilledButton.tonalIcon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
                   ),
-                  icon: const Icon(Icons.lightbulb_outline),
-                  label: Text('Indice · $hintsLeft', maxLines: 1),
-                  onPressed: hintsLeft == 0
-                      ? null
-                      : () => context.read<GameCubit>().useHint(),
+                  icon: const Icon(Icons.directions_walk),
+                  label: const Text('Avancer de 40 m'),
+                  onPressed: onDemoWalk,
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                flex: 3,
-                child: FilledButton.icon(
-                  icon: Icon(unlocked ? Icons.flag : Icons.lock),
-                  label: Text(unlocked ? 'Relever le défi' : 'Défi à 30 m'),
-                  onPressed: unlocked
-                      ? () => context.read<GameCubit>().openChallenge()
-                      : null,
-                ),
+                const SizedBox(height: 12),
+              ],
+              Row(
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(56),
+                        shape: const StadiumBorder(),
+                      ),
+                      icon: const Icon(Icons.lightbulb_outline),
+                      label: Text('Indice · $hintsLeft', maxLines: 1),
+                      onPressed: hintsLeft == 0
+                          ? null
+                          : () => context.read<GameCubit>().useHint(),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 3,
+                    child: FilledButton.icon(
+                      icon: Icon(unlocked ? Icons.flag : Icons.lock),
+                      label: Text(unlocked ? 'Relever le défi' : 'Défi à 30 m'),
+                      onPressed: unlocked
+                          ? () => context.read<GameCubit>().openChallenge()
+                          : null,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

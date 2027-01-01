@@ -22,6 +22,8 @@ class WeatherCubit extends Cubit<WeatherState> {
     if (state is! WeatherLoading) emit(const WeatherLoading());
     try {
       final weather = await _repository.getWeather(location);
+      // L'écran a été fermé pendant le chargement : on n'émet plus rien.
+      if (isClosed) return;
       final now = _clock();
       emit(
         WeatherLoaded(
@@ -34,8 +36,10 @@ class WeatherCubit extends Cubit<WeatherState> {
         ),
       );
     } on Failure catch (failure) {
+      if (isClosed) return;
       emit(WeatherError(failure.message));
     } catch (_) {
+      if (isClosed) return;
       emit(const WeatherError('La météo est illisible.'));
     }
   }

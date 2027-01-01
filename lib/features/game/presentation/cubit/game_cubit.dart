@@ -78,14 +78,19 @@ class GameCubit extends Cubit<GameState> {
   Future<void> start(String adventureId) async {
     if (state is! GameLoading) emit(const GameLoading());
     await _stopSensors();
+    // `isClosed` : le joueur a quitté l'écran pendant l'attente. Un Cubit
+    // fermé ne doit plus rien émettre (même contrôle après chaque `await`).
+    if (isClosed) return;
 
     final Adventure? adventure;
     try {
       adventure = await adventures.getAdventureById(adventureId);
     } on Object {
+      if (isClosed) return;
       emit(const GameError("Impossible de charger l'aventure."));
       return;
     }
+    if (isClosed) return;
     if (adventure == null || adventure.steps.isEmpty) {
       emit(const GameError("Cette aventure n'existe pas."));
       return;
@@ -103,6 +108,7 @@ class GameCubit extends Cubit<GameState> {
 
     // La permission est demandée au moment où elle sert.
     final access = await location.requestAccess();
+    if (isClosed) return;
     if (access != LocationAccess.granted) {
       emit(GameError(_accessMessage(access)));
       return;
@@ -111,6 +117,7 @@ class GameCubit extends Cubit<GameState> {
     // GPS (Android n'affiche qu'une demande à la fois). Un refus
     // n'arrête pas le jeu : l'écran et les vibrations guident déjà.
     _notificationsAllowed = await notifications.requestPermission();
+    if (isClosed) return;
     _nearbyAlert = NearbyAlert();
 
     emit(
@@ -273,8 +280,9 @@ class GameCubit extends Cubit<GameState> {
 
   /// Le joueur a secoué le téléphone : un indice, s'il en reste.
   ///
-  /// Seulement pendant la recherche du lieu : les indices aident à
-  /// trouver le lieu, ils ne sont pas affichés pendant le défi.
+  /// Seulement pendant la recherche du lieu : pendant un défi, on bouge
+  /// le téléphone (boussole, photo) et un indice partirait par erreur.
+  /// Le bouton « Indice » reste disponible dans le défi.
   void _onShake() {
     final current = state;
     if (isClosed || current is! GameNavigating || current.hintsLeft == 0) {
@@ -368,6 +376,9 @@ class GameCubit extends Cubit<GameState> {
   /// Fin de l'aventure : résultat, progression effacée, capteurs arrêtés.
   Future<void> _finish(Adventure adventure, Progress progress) async {
     await _stopSensors();
+    // Écran fermé : la progression reste sauvegardée, le trésor s'ouvrira
+    // à la prochaine visite.
+    if (isClosed) return;
     emit(GameFinished(progress.toResult(adventure, finishedAt: _clock())));
     await _progressRepository.clear(adventure.id);
   }
