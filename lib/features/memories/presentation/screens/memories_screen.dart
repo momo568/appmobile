@@ -10,6 +10,7 @@ import '../../domain/solved_step.dart';
 import '../memories_cubit.dart';
 import '../memories_state.dart';
 import '../solved_steps_cubit.dart';
+import '../solved_steps_state.dart';
 import '../widgets/memories_map.dart';
 import '../widgets/memory_tile.dart';
 
@@ -51,7 +52,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final steps = context.watch<SolvedStepsCubit>().state;
+    final played = context.watch<SolvedStepsCubit>().state;
 
     return Scaffold(
       appBar: AppBar(
@@ -82,10 +83,10 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
             MemoriesLoading() => const Center(
               child: CircularProgressIndicator(),
             ),
-            // Pas de souvenir, mais des étapes réussies : on les montre.
-            MemoriesEmpty() when steps.isNotEmpty => _MapView(
+            // Pas de souvenir, mais une aventure jouée : on la montre.
+            MemoriesEmpty() when played.adventures.isNotEmpty => _MapView(
               memories: const [],
-              steps: steps,
+              played: played,
               onOpen: _open,
               onOpenStep: _openAdventure,
             ),
@@ -119,7 +120,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                   child: switch (_view) {
                     MemoriesView.map => _MapView(
                       memories: loaded.memories,
-                      steps: steps,
+                      played: played,
                       onOpen: _open,
                       onOpenStep: _openAdventure,
                     ),
@@ -172,26 +173,27 @@ class _ViewSwitch extends StatelessWidget {
 class _MapView extends StatelessWidget {
   const _MapView({
     required this.memories,
-    required this.steps,
+    required this.played,
     required this.onOpen,
     required this.onOpenStep,
   });
 
   final List<Memory> memories;
-  final List<SolvedStep> steps;
+  final SolvedStepsState played;
   final ValueChanged<Memory> onOpen;
   final ValueChanged<SolvedStep> onOpenStep;
 
   @override
   Widget build(BuildContext context) {
     final hidden = memories.where((memory) => memory.position == null).length;
-    return Stack(
+    final map = Stack(
       children: [
         MemoriesMap(
           memories: memories,
           onMemoryTap: onOpen,
-          solvedSteps: steps,
+          solvedSteps: played.steps,
           onStepTap: onOpenStep,
+          focus: played.focus,
         ),
         // Les souvenirs sans position ne sont pas sur la carte : on le dit.
         if (hidden > 0)
@@ -224,6 +226,48 @@ class _MapView extends StatelessWidget {
             ),
           ),
       ],
+    );
+    // Une seule aventure : rien à choisir.
+    if (played.adventures.length < 2) return map;
+    return Column(
+      children: [
+        _AdventureChips(played: played),
+        Expanded(child: map),
+      ],
+    );
+  }
+}
+
+/// Pastilles « Toutes », « Sbeitla », « Sfax » : la carte va sur la ville.
+class _AdventureChips extends StatelessWidget {
+  const _AdventureChips({required this.played});
+
+  final SolvedStepsState played;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<SolvedStepsCubit>();
+    // Sans hauteur fixe : les pastilles grandissent avec la taille du texte.
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Row(
+        children: [
+          ChoiceChip(
+            label: Text(context.tr('Toutes')),
+            selected: played.selectedId == null,
+            onSelected: (_) => cubit.select(null),
+          ),
+          for (final adventure in played.adventures) ...[
+            const SizedBox(width: 8),
+            ChoiceChip(
+              label: Text(adventure.city),
+              selected: adventure.id == played.selectedId,
+              onSelected: (_) => cubit.select(adventure.id),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

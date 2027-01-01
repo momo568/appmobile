@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kenz/core/utils/geo_utils.dart';
 import 'package:kenz/features/memories/domain/memory.dart';
 import 'package:kenz/features/memories/domain/solved_step.dart';
 import 'package:kenz/features/memories/presentation/widgets/memories_map.dart';
@@ -94,6 +96,38 @@ void main() {
     // Assert : nœud de 48 dp (pas fusionné avec toute la carte).
     expect(node.rect.size, const Size(48, 48));
     expect(tapped, [capitole]);
+  });
+
+  testWidgets('changer de ville déplace la carte déjà ouverte', (tester) async {
+    // Arrange : la carte est ouverte sur Sfax.
+    const sfax = (lat: 34.7347, lon: 10.7622);
+    const sbeitla = (lat: 35.2403, lon: 9.1197);
+    Future<void> pumpFocus(LatLon city) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: MemoriesMap(
+              memories: [capitole],
+              onMemoryTap: (_) {},
+              focus: [city],
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+    }
+
+    MapCamera camera() => MapCamera.of(tester.element(find.byType(TileLayer)));
+    await pumpFocus(sfax);
+    expect(camera().center.longitude, closeTo(10.7622, 0.001));
+
+    // Act
+    await pumpFocus(sbeitla);
+
+    // Assert
+    expect(camera().center.latitude, closeTo(35.2403, 0.001));
+    expect(camera().center.longitude, closeTo(9.1197, 0.001));
   });
 
   group('étapes réussies', () {

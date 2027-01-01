@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:kenz/core/services/audio_note_service.dart';
 import 'package:kenz/core/services/location_service.dart';
+import 'package:kenz/features/adventures/domain/entities/adventure.dart';
 import 'package:kenz/features/memories/domain/memory.dart';
 import 'package:kenz/features/memories/domain/solved_steps_reader.dart';
 import 'package:kenz/features/memories/presentation/memories_cubit.dart';
@@ -48,6 +49,7 @@ void main() {
     AudioNoteService? audio,
     InMemoryResultRepository? results,
     LocationService? location,
+    List<Adventure>? adventures,
   }) async {
     // Taille d'un téléphone (360 × 800 dp).
     tester.view.physicalSize = const Size(1080, 2400);
@@ -80,7 +82,7 @@ void main() {
     // Étapes réussies : aucune partie, sauf si le test en donne.
     final steps = SolvedStepsCubit(
       SolvedStepsReader(
-        adventures: FakeAdventureRepository(),
+        adventures: FakeAdventureRepository(adventures: adventures),
         progress: InMemoryProgressRepository(),
         results: results ?? InMemoryResultRepository(),
       ),
@@ -326,6 +328,47 @@ void main() {
       expect(find.text('Aucun souvenir pour l’instant'), findsNothing);
     },
   );
+
+  testWidgets('deux aventures jouées : des pastilles pour changer de ville', (
+    tester,
+  ) async {
+    // Arrange : une étape réussie à Sbeitla et une à Sfax.
+    final results = InMemoryResultRepository();
+    await results.save(result(solvedSteps: 1, totalSteps: 2));
+    await results.save(
+      result(adventureId: 'sfax', solvedSteps: 1, totalSteps: 2),
+    );
+    await pumpMemories(
+      tester,
+      results: results,
+      adventures: [
+        buildAdventure(),
+        buildAdventure(id: 'sfax', city: 'Sfax', governorate: 'Sfax'),
+      ],
+    );
+    ChoiceChip chip(String label) => tester.widget<ChoiceChip>(
+      find.ancestor(of: find.text(label), matching: find.byType(ChoiceChip)),
+    );
+    expect(chip('Toutes').selected, isTrue);
+
+    // Act
+    await tester.tap(find.text('Sbeitla'));
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(chip('Sbeitla').selected, isTrue);
+    expect(chip('Toutes').selected, isFalse);
+    expect(chip('Sfax').selected, isFalse);
+  });
+
+  testWidgets('une seule aventure jouée : pas de pastilles', (tester) async {
+    final results = InMemoryResultRepository();
+    await results.save(result(solvedSteps: 1, totalSteps: 2));
+
+    await pumpMemories(tester, results: results);
+
+    expect(find.byType(ChoiceChip), findsNothing);
+  });
 
   group('position du souvenir', () {
     const forum = (lat: 35.2398, lon: 9.1199);

@@ -255,7 +255,9 @@ Chaque utilisateur construit sa carte personnelle de la Tunisie. À chaque endro
 - un enregistrement audio ;
 - la date, ajoutée automatiquement.
 
-Les souvenirs apparaissent comme des épingles sur la carte. Un appui ouvre le détail. Les étapes réussies des aventures s'ajoutent aussi à la carte.
+Les souvenirs apparaissent comme des épingles sur la carte. Un appui ouvre le détail. Les étapes réussies des aventures s'ajoutent aussi à la carte, avec un drapeau.
+
+La carte s'ouvre sur la ville de la dernière aventure jouée. Dès que deux aventures sont commencées, des pastilles (Toutes, Sbeitla, Sfax) permettent de changer de ville.
 
 ### Défis sonores
 
