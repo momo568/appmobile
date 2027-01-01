@@ -2,6 +2,8 @@
 /// minuscules, sans accents, sans espaces en trop.
 ///
 /// Exemple : « BYZANTIN », « Byzantin » et «  byzantin  » donnent « byzantin ».
+/// En arabe aussi, les variantes d'une même lettre sont réunies :
+/// « الإمبراطورية » et « الامبراطورية » sont égales.
 /// Sert aux défis texte, anagramme, code et voix, et à la recherche.
 abstract final class TextNormalizer {
   /// Lettres accentuées et leur version sans accent.
@@ -33,13 +35,36 @@ abstract final class TextNormalizer {
     'ñ': 'n',
     'œ': 'oe',
     'æ': 'ae',
+    // Arabe : hamzas, alif maqsoura et ta marbouta.
+    'أ': 'ا',
+    'إ': 'ا',
+    'آ': 'ا',
+    'ى': 'ي',
+    'ئ': 'ي',
+    'ؤ': 'و',
+    'ة': 'ه',
+    // Chiffres arabes : « ٦٤٧ » vaut « 647 ».
+    '٠': '0',
+    '١': '1',
+    '٢': '2',
+    '٣': '3',
+    '٤': '4',
+    '٥': '5',
+    '٦': '6',
+    '٧': '7',
+    '٨': '8',
+    '٩': '9',
   };
+
+  /// Voyelles arabes (َ ِ ُ ّ …) et trait d'allongement « ـ » : ignorés.
+  static final RegExp _arabicMarks = RegExp('[\u064B-\u0652\u0640]');
 
   static final RegExp _spaces = RegExp(r'\s+');
 
   static String normalize(String text) {
     final buffer = StringBuffer();
-    for (final char in text.toLowerCase().split('')) {
+    final letters = text.toLowerCase().replaceAll(_arabicMarks, '').split('');
+    for (final char in letters) {
       buffer.write(_accents[char] ?? char);
     }
     // Plusieurs espaces (ou tabulations) deviennent un seul espace.

@@ -45,14 +45,18 @@ Future<void> main() async {
   // Affiche chaque changement d'état des Cubits dans la console.
   Bloc.observer = const AppBlocObserver();
 
+  final settingsRepository = HiveSettingsRepository(settingsBox);
+
   // On assemble ici les vraies implémentations (couche data).
   runApp(
     KenzApp(
-      settingsRepository: HiveSettingsRepository(settingsBox),
+      settingsRepository: settingsRepository,
       // Aventures : notre API sur GitHub Pages, sinon la copie dans les assets.
       adventureRepository: AdventureRepositoryImpl(
         DioAdventureRemoteDataSource(dio),
         AssetAdventureLocalDataSource(rootBundle),
+        // Énigmes dans la langue des réglages.
+        language: settingsRepository.loadLanguage,
       ),
       placeRepository: PlaceRepositoryImpl(
         remote: PlaceRemoteDataSource(dio),

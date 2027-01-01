@@ -1,22 +1,26 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
+
 /// « Quitter l'aventure ? » (règle 9). Renvoie `true` si le joueur confirme.
 Future<bool> confirmQuitAdventure(BuildContext context) async {
   final quit = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text("Quitter l'aventure ?"),
-      content: const Text(
-        'Ta progression est sauvegardée : tu pourras reprendre plus tard.',
+      title: Text(context.tr("Quitter l'aventure ?")),
+      content: Text(
+        context.tr(
+          'Ta progression est sauvegardée : tu pourras reprendre plus tard.',
+        ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Continuer à jouer'),
+          child: Text(context.tr('Continuer à jouer')),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Quitter'),
+          child: Text(context.tr('Quitter')),
         ),
       ],
     ),
@@ -56,7 +60,7 @@ class _FallbackDialogState extends State<_FallbackDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Lieu fermé ?'),
+      title: Text(context.tr('Lieu fermé ?')),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,8 +72,8 @@ class _FallbackDialogState extends State<_FallbackDialog> {
             autofocus: true,
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _submit(),
-            decoration: const InputDecoration(
-              labelText: 'Ta réponse',
+            decoration: InputDecoration(
+              labelText: context.tr('Ta réponse'),
               border: OutlineInputBorder(),
             ),
           ),
@@ -78,9 +82,9 @@ class _FallbackDialogState extends State<_FallbackDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Annuler'),
+          child: Text(context.tr('Annuler')),
         ),
-        FilledButton(onPressed: _submit, child: const Text('Valider')),
+        FilledButton(onPressed: _submit, child: Text(context.tr('Valider'))),
       ],
     );
   }

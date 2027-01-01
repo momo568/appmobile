@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../../core/utils/geo_utils.dart';
 import '../../domain/step_state.dart';
 import '../cubit/game_cubit.dart';
@@ -108,9 +109,14 @@ class _Compass extends StatelessWidget {
     final bearing = state.bearing;
     return Semantics(
       label: distance == null || bearing == null
-          ? 'Boussole : en attente de ta position'
-          : 'Boussole : le lieu est à ${distance.round()} mètres, '
-                'cap au ${CompassPoint.fromBearing(bearing).label}',
+          ? context.tr('Boussole : en attente de ta position')
+          : context.tr(
+              'Boussole : le lieu est à {n} mètres, cap au {direction}',
+              {
+                'n': distance.round(),
+                'direction': context.tr(CompassPoint.fromBearing(bearing).label),
+              },
+            ),
       excludeSemantics: true,
       child: CompassView(heading: state.heading, bearing: bearing),
     );
@@ -129,7 +135,7 @@ class _Distance extends StatelessWidget {
     final bearing = state.bearing;
     if (distance == null || bearing == null) {
       return Text(
-        'Recherche de ta position GPS…',
+        context.tr('Recherche de ta position GPS…'),
         textAlign: TextAlign.center,
         style: textTheme.titleMedium,
       );
@@ -146,7 +152,7 @@ class _Distance extends StatelessWidget {
                 ),
               ),
               TextSpan(
-                text: ' m',
+                text: ' ${context.tr('m')}',
                 style: textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -156,13 +162,15 @@ class _Distance extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
         Text(
-          'Cap au ${CompassPoint.fromBearing(bearing).label}',
+          context.tr('Cap au {direction}', {
+            'direction': context.tr(CompassPoint.fromBearing(bearing).label),
+          }),
           textAlign: TextAlign.center,
           style: textTheme.titleMedium,
         ),
         if (state.heading == null)
           Text(
-            'Boussole indisponible : le nord est en haut.',
+            context.tr('Boussole indisponible : le nord est en haut.'),
             textAlign: TextAlign.center,
             style: textTheme.bodySmall,
           ),
@@ -181,18 +189,21 @@ class _FallbackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextButton.icon(
       icon: const Icon(Icons.block),
-      label: const Text('Lieu fermé ou inaccessible ?'),
+      label: Text(context.tr('Lieu fermé ou inaccessible ?')),
       onPressed: () async {
         final question = state.step.fallbackQuestion;
         if (question == null) return;
         final cubit = context.read<GameCubit>();
         final messenger = ScaffoldMessenger.of(context);
+        final translations = context.translations;
         final answer = await askFallbackQuestion(context, question.question);
         if (answer == null) return;
         final accepted = await cubit.answerFallback(answer);
         if (!accepted) {
           messenger.showSnackBar(
-            const SnackBar(content: Text("Ce n'est pas la bonne réponse.")),
+            SnackBar(
+              content: Text(translations.tr("Ce n'est pas la bonne réponse.")),
+            ),
           );
         }
       },
@@ -213,8 +224,10 @@ class _ShakeTip extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            'Bloqué ? Secoue le téléphone (ou touche « Indice ») '
-            'pour un indice.',
+            context.tr(
+              'Bloqué ? Secoue le téléphone (ou touche « Indice ») '
+              'pour un indice.',
+            ),
             style: Theme.of(context).textTheme.bodyMedium
                 ?.copyWith(color: colorScheme.onSurfaceVariant),
           ),
@@ -241,9 +254,11 @@ class _NotificationsOffTip extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            'Notifications refusées : Kenz ne pourra pas te prévenir à '
-            '50 m du lieu. Tu peux les autoriser dans les réglages du '
-            'téléphone.',
+            context.tr(
+              'Notifications refusées : Kenz ne pourra pas te prévenir à '
+              '50 m du lieu. Tu peux les autoriser dans les réglages du '
+              'téléphone.',
+            ),
             style: Theme.of(context).textTheme.bodyMedium
                 ?.copyWith(color: colorScheme.onSurfaceVariant),
           ),
@@ -287,7 +302,7 @@ class NavigatingBottomBar extends StatelessWidget {
                     minimumSize: const Size.fromHeight(48),
                   ),
                   icon: const Icon(Icons.directions_walk),
-                  label: const Text('Avancer de 40 m'),
+                  label: Text(context.tr('Avancer de 40 m')),
                   onPressed: onDemoWalk,
                 ),
                 const SizedBox(height: 12),
@@ -302,7 +317,10 @@ class NavigatingBottomBar extends StatelessWidget {
                         shape: const StadiumBorder(),
                       ),
                       icon: const Icon(Icons.lightbulb_outline),
-                      label: Text('Indice · $hintsLeft', maxLines: 1),
+                      label: Text(
+                        context.tr('Indice · {n}', {'n': hintsLeft}),
+                        maxLines: 1,
+                      ),
                       onPressed: hintsLeft == 0
                           ? null
                           : () => context.read<GameCubit>().useHint(),
@@ -313,7 +331,11 @@ class NavigatingBottomBar extends StatelessWidget {
                     flex: 3,
                     child: FilledButton.icon(
                       icon: Icon(unlocked ? Icons.flag : Icons.lock),
-                      label: Text(unlocked ? 'Relever le défi' : 'Défi à 30 m'),
+                      label: Text(
+                        unlocked
+                            ? context.tr('Relever le défi')
+                            : context.tr('Défi à 30 m'),
+                      ),
                       onPressed: unlocked
                           ? () => context.read<GameCubit>().openChallenge()
                           : null,

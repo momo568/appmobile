@@ -1,5 +1,6 @@
 import 'package:hive/hive.dart';
 
+import '../../../core/l10n/app_language.dart';
 import '../domain/setting_switch.dart';
 import '../domain/settings_repository.dart';
 import '../domain/theme_preference.dart';
@@ -15,6 +16,8 @@ class HiveSettingsRepository implements SettingsRepository {
   /// Nom de la boîte Hive, ouverte dans `main.dart`.
   static const String boxName = 'settings';
   static const String _themeKey = 'themePreference';
+  static const String _languageKey = 'language';
+  static const String _playerNameKey = 'playerName';
 
   final Box<dynamic> _box;
 
@@ -43,5 +46,30 @@ class HiveSettingsRepository implements SettingsRepository {
   @override
   Future<void> saveSwitch(SettingSwitch setting, bool value) {
     return _box.put(setting.name, value);
+  }
+
+  @override
+  AppLanguage loadLanguage() {
+    final Object? saved = _box.get(_languageKey);
+    return AppLanguage.values.firstWhere(
+      (language) => language.code == saved,
+      orElse: () => AppLanguage.french,
+    );
+  }
+
+  @override
+  Future<void> saveLanguage(AppLanguage language) {
+    return _box.put(_languageKey, language.code);
+  }
+
+  @override
+  String loadPlayerName() {
+    final Object? saved = _box.get(_playerNameKey);
+    return saved is String ? saved : '';
+  }
+
+  @override
+  Future<void> savePlayerName(String name) {
+    return _box.put(_playerNameKey, name);
   }
 }

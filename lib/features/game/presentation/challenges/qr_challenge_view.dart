@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../adventures/domain/entities/challenge.dart';
 import 'qr_scanner_screen.dart';
 import 'widgets/answer_feedback.dart';
@@ -56,7 +57,7 @@ class _QrChallengeViewState extends State<QrChallengeView> {
   Widget build(BuildContext context) {
     if (_manualEntry) {
       return AnswerInputView(
-        label: 'Code écrit sous le QR code',
+        label: context.tr('Code écrit sous le QR code'),
         hint: 'KENZ-…',
         capitalization: TextCapitalization.characters,
         accepts: widget.challenge.acceptsTyped,
@@ -72,7 +73,7 @@ class _QrChallengeViewState extends State<QrChallengeView> {
         FilledButton.icon(
           onPressed: answered ? null : _scan,
           icon: const Icon(Icons.qr_code_scanner),
-          label: const Text('Scanner le QR code'),
+          label: Text(context.tr('Scanner le QR code')),
         ),
         const SizedBox(height: 8),
         TextButton.icon(
@@ -80,7 +81,7 @@ class _QrChallengeViewState extends State<QrChallengeView> {
               ? null
               : () => setState(() => _manualEntry = true),
           icon: const Icon(Icons.keyboard),
-          label: const Text('Taper le code à la main'),
+          label: Text(context.tr('Taper le code à la main')),
         ),
         AnswerFeedback(status: _status),
       ],

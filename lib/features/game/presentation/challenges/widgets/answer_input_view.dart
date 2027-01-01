@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/l10n/translations.dart';
 import 'answer_feedback.dart';
 import 'answer_status.dart';
 
@@ -102,7 +103,7 @@ class _AnswerInputViewState extends State<AnswerInputView> {
         FilledButton.icon(
           onPressed: _canSubmit ? _submit : null,
           icon: const Icon(Icons.check),
-          label: const Text('Valider'),
+          label: Text(context.tr('Valider')),
         ),
         AnswerFeedback(status: _status),
       ],

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/l10n/translations.dart';
+
 /// Un onglet : ses icônes et son libellé (record Dart).
 typedef _Tab = ({IconData icon, IconData selectedIcon, String label});
 
@@ -41,11 +43,11 @@ class ShellScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     // La largeur disponible décide : elle change quand on tourne le téléphone.
     final isWide = MediaQuery.sizeOf(context).width >= railBreakpoint;
-    return isWide ? _withRail(context) : _withBar();
+    return isWide ? _withRail(context) : _withBar(context);
   }
 
   /// Téléphone en portrait : barre en bas.
-  Widget _withBar() {
+  Widget _withBar(BuildContext context) {
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: NavigationBar(
@@ -56,21 +58,25 @@ class ShellScaffold extends StatelessWidget {
             NavigationDestination(
               icon: Icon(tab.icon),
               selectedIcon: Icon(tab.selectedIcon),
-              label: tab.label,
+              label: context.tr(tab.label),
             ),
         ],
       ),
     );
   }
 
-  /// Tablette ou paysage : rail à gauche, contenu à droite.
+  /// Tablette ou paysage : rail sur le côté, contenu à côté.
   Widget _withRail(BuildContext context) {
+    // En arabe, tout est retourné : le rail est à droite.
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
     return Scaffold(
       body: Row(
         children: [
-          // SafeArea : en paysage, l'encoche de l'appareil photo est à gauche.
+          // SafeArea : en paysage, l'encoche de l'appareil photo est du
+          // côté du rail.
           SafeArea(
-            right: false,
+            left: !isRtl,
+            right: isRtl,
             child: NavigationRail(
               selectedIndex: navigationShell.currentIndex,
               onDestinationSelected: _onDestinationSelected,
@@ -82,7 +88,7 @@ class ShellScaffold extends StatelessWidget {
                   NavigationRailDestination(
                     icon: Icon(tab.icon),
                     selectedIcon: Icon(tab.selectedIcon),
-                    label: Text(tab.label),
+                    label: Text(context.tr(tab.label)),
                   ),
               ],
             ),

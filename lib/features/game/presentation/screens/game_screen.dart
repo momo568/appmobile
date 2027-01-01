@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
+import '../../../../core/l10n/translations.dart';
 import '../../../../core/services/game_sensors.dart';
 import '../../../../core/services/location_service.dart';
 import '../../../adventures/domain/repositories/adventure_repository.dart';
@@ -51,6 +52,8 @@ class _GamePageState extends State<GamePage> {
         ? (_demoLocation ??= FakeLocationService())
         : null;
 
+    final translations = context.translations;
+
     return BlocProvider(
       // Nouvelle clé = nouveau GameCubit, qui reprend la partie sauvegardée.
       key: ValueKey(demoMode),
@@ -68,6 +71,7 @@ class _GamePageState extends State<GamePage> {
               .read<SettingsCubit>()
               .state
               .vibrationsEnabled,
+          translate: translations.tr,
         )..start(widget.adventureId);
       },
       child: GameScreen(
@@ -105,10 +109,10 @@ class GameScreen extends StatelessWidget {
   Widget _challengeScaffold(BuildContext context, GameInProgress state) {
     return Scaffold(
       appBar: GameAppBar(
-        title: "Défi de l'étape ${state.step.order}",
+        title: context.tr("Défi de l'étape {n}", {'n': state.step.order}),
         // Pas le nom du lieu : il donnerait la réponse (« Arc d'Antonin le
         // Pieux »). On le découvre seulement après avoir réussi le défi.
-        subtitle: 'Lieu mystère',
+        subtitle: context.tr('Lieu mystère'),
         score: state.progress.score,
         onClose: () => _quit(context),
       ),
@@ -149,9 +153,10 @@ class GameScreen extends StatelessWidget {
             GameNavigating() => Scaffold(
               appBar: GameAppBar(
                 title: state.adventure.title,
-                subtitle:
-                    'Étape ${state.step.order} sur '
-                    '${state.adventure.stepCount}',
+                subtitle: context.tr('Étape {n} sur {total}', {
+                  'n': state.step.order,
+                  'total': state.adventure.stepCount,
+                }),
                 score: state.progress.score,
                 onClose: () => _quit(context),
               ),
@@ -167,10 +172,11 @@ class GameScreen extends StatelessWidget {
             GameCooldown() => _challengeScaffold(context, state),
             GameStepDiscovered() => Scaffold(
               appBar: GameAppBar(
-                title: 'Lieu découvert !',
-                subtitle:
-                    'Étape ${state.step.order} sur '
-                    '${state.adventure.stepCount}',
+                title: context.tr('Lieu découvert !'),
+                subtitle: context.tr('Étape {n} sur {total}', {
+                  'n': state.step.order,
+                  'total': state.adventure.stepCount,
+                }),
                 score: state.progress.score,
                 onClose: () => _quit(context),
               ),
@@ -193,13 +199,15 @@ class _LoadingScaffold extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Fermer',
+          tooltip: context.tr('Fermer'),
           icon: const Icon(Icons.close),
           onPressed: onClose,
         ),
       ),
-      body: const Center(
-        child: CircularProgressIndicator(semanticsLabel: 'Chargement du jeu'),
+      body: Center(
+        child: CircularProgressIndicator(
+          semanticsLabel: context.tr('Chargement du jeu'),
+        ),
       ),
     );
   }
@@ -225,7 +233,7 @@ class _ErrorScaffold extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Fermer',
+          tooltip: context.tr('Fermer'),
           icon: const Icon(Icons.close),
           onPressed: onClose,
         ),
@@ -243,14 +251,14 @@ class _ErrorScaffold extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                message,
+                context.tr(message),
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 24),
               FilledButton.icon(
                 icon: const Icon(Icons.refresh),
-                label: const Text('Réessayer'),
+                label: Text(context.tr('Réessayer')),
                 onPressed: onRetry,
               ),
               if (!demoMode) ...[
@@ -261,7 +269,7 @@ class _ErrorScaffold extends StatelessWidget {
                     shape: const StadiumBorder(),
                   ),
                   icon: const Icon(Icons.directions_walk),
-                  label: const Text('Activer le mode démo'),
+                  label: Text(context.tr('Activer le mode démo')),
                   onPressed: () => context.read<SettingsCubit>().toggle(
                     SettingSwitch.demoMode,
                     true,

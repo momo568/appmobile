@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../../core/utils/map_frame.dart';
 import '../../domain/memory.dart';
 import '../../domain/solved_step.dart';
+import '../memory_title.dart';
 import 'memory_photo.dart';
 
 /// Carte OpenStreetMap des souvenirs : un repère rond par souvenir placé
@@ -123,7 +125,9 @@ class _MemoryMarker extends StatelessWidget {
       // Nœud à part : sinon TalkBack fusionne le repère avec la carte.
       container: true,
       button: true,
-      label: 'Souvenir : ${memory.displayTitle}',
+      label: context.tr('Souvenir : {title}', {
+        'title': memory.titleIn(context),
+      }),
       // Double appui de TalkBack = toucher le repère.
       onTap: onTap,
       excludeSemantics: true,
@@ -167,7 +171,10 @@ class _StepMarker extends StatelessWidget {
     return Semantics(
       container: true,
       button: true,
-      label: 'Étape réussie : ${step.name}, ${step.adventureTitle}',
+      label: context.tr('Étape réussie : {step}, {adventure}', {
+        'step': step.name,
+        'adventure': step.adventureTitle,
+      }),
       onTap: onTap,
       excludeSemantics: true,
       child: GestureDetector(

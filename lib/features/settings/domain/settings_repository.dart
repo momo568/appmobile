@@ -1,3 +1,4 @@
+import '../../../core/l10n/app_language.dart';
 import 'setting_switch.dart';
 import 'theme_preference.dart';
 
@@ -17,4 +18,16 @@ abstract interface class SettingsRepository {
 
   /// Sauvegarde la valeur d'un interrupteur.
   Future<void> saveSwitch(SettingSwitch setting, bool value);
+
+  /// Langue sauvegardée, ou le français au premier lancement.
+  AppLanguage loadLanguage();
+
+  /// Sauvegarde la langue choisie.
+  Future<void> saveLanguage(AppLanguage language);
+
+  /// Nom écrit sur le certificat (vide tant que le joueur n'a rien écrit).
+  String loadPlayerName();
+
+  /// Sauvegarde le nom du joueur, pour ne pas le redemander.
+  Future<void> savePlayerName(String name);
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../../core/theme/kenz_colors.dart';
 
 /// Pastille dorée « ★ 300 pts » en haut de l'écran de jeu.
@@ -12,7 +13,7 @@ class ScoreChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.kenzColors;
     return Semantics(
-      label: 'Score : $score points',
+      label: context.tr('Score : {n} points', {'n': score}),
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -26,7 +27,7 @@ class ScoreChip extends StatelessWidget {
             Icon(Icons.star_rounded, size: 20, color: colors.gold),
             const SizedBox(width: 4),
             Text(
-              '$score pts',
+              context.tr('{n} pts', {'n': score}),
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 color: colors.onGoldContainer,

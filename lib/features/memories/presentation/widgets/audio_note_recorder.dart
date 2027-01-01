@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../../core/services/audio_note_service.dart';
-import '../../../../core/utils/french_format.dart';
 
 /// Bloc « Note vocale » du formulaire : enregistrer, réécouter, retirer.
 ///
@@ -104,13 +104,17 @@ class _AudioNoteRecorderState extends State<AudioNoteRecorder> {
           Expanded(
             child: Semantics(
               liveRegion: true,
-              child: Text('Enregistrement… ${FrenchFormat.duration(_elapsed)}'),
+              child: Text(
+                context.tr('Enregistrement… {time}', {
+                  'time': context.duration(_elapsed),
+                }),
+              ),
             ),
           ),
           FilledButton.icon(
             onPressed: _stop,
             icon: const Icon(Icons.stop),
-            label: const Text('Arrêter'),
+            label: Text(context.tr('Arrêter')),
           ),
         ],
       );
@@ -118,12 +122,14 @@ class _AudioNoteRecorderState extends State<AudioNoteRecorder> {
       content = Row(
         children: [
           IconButton.filledTonal(
-            tooltip: _playing ? 'Arrêter la lecture' : 'Écouter la note vocale',
+            tooltip: _playing
+                ? context.tr('Arrêter la lecture')
+                : context.tr('Écouter la note vocale'),
             onPressed: () => _togglePlay(path),
             icon: Icon(_playing ? Icons.stop : Icons.play_arrow),
           ),
           const SizedBox(width: 8),
-          const Expanded(child: Text('Note vocale enregistrée')),
+          Expanded(child: Text(context.tr('Note vocale enregistrée'))),
           TextButton.icon(
             onPressed: () {
               _service.stopPlaying();
@@ -131,7 +137,7 @@ class _AudioNoteRecorderState extends State<AudioNoteRecorder> {
               widget.onChanged(null);
             },
             icon: const Icon(Icons.delete_outline),
-            label: const Text('Retirer'),
+            label: Text(context.tr('Retirer')),
           ),
         ],
       );
@@ -145,13 +151,15 @@ class _AudioNoteRecorderState extends State<AudioNoteRecorder> {
               minimumSize: const Size.fromHeight(48),
             ),
             icon: const Icon(Icons.mic),
-            label: const Text('Enregistrer une note vocale'),
+            label: Text(context.tr('Enregistrer une note vocale')),
           ),
           if (_denied) ...[
             const SizedBox(height: 8),
             Text(
-              'Micro refusé : autorise le micro dans les réglages du '
-              'téléphone pour ajouter une note vocale.',
+              context.tr(
+                'Micro refusé : autorise le micro dans les réglages du '
+                'téléphone pour ajouter une note vocale.',
+              ),
               style: TextStyle(color: colors.error),
             ),
           ],
@@ -213,7 +221,9 @@ class _AudioNotePlayerState extends State<AudioNotePlayer> {
       onPressed: _toggle,
       style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
       icon: Icon(_playing ? Icons.stop : Icons.play_arrow),
-      label: Text(_playing ? 'Arrêter' : 'Écouter la note vocale'),
+      label: Text(
+        _playing ? context.tr('Arrêter') : context.tr('Écouter la note vocale'),
+      ),
     );
   }
 }

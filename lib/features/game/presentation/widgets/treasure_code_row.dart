@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../../core/theme/kenz_colors.dart';
 
 /// « CODE DU TRÉSOR » : les lettres gagnées, puis des cases vides.
@@ -23,24 +24,33 @@ class TreasureCodeRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Semantics(
       label:
-          'Code du trésor : ${letters.length} lettres sur $letterCount'
-          '${letters.isEmpty ? '' : ', ${letters.join(' ')}'}',
+          [
+            context,
+            .tr,
+            (
+              'Code du trésor : {n} lettres sur {total}',
+              {'n': letters.length, 'total': letterCount},
+            ),
+            if (letters.isNotEmpty) letters.join(' '),
+          ].join(', '),
       excludeSemantics: true,
       child: Row(
         children: [
           SizedBox(
             width: 84,
             child: Text(
-              'CODE DU TRÉSOR',
+              context.tr('CODE DU TRÉSOR'),
               style: textTheme.labelMedium?.copyWith(
                 fontWeight: FontWeight.w700,
-                letterSpacing: 1,
+                letterSpacing: context.capsSpacing(1),
               ),
             ),
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Row(
+              // Le code se lit de gauche à droite, même en arabe.
+              textDirection: TextDirection.ltr,
               children: [
                 for (var index = 0; index < letterCount; index++)
                   Expanded(

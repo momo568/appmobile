@@ -10,9 +10,10 @@ abstract final class ApiConfig {
   /// Copie locale du JSON, utilisée si le réseau échoue.
   static const String localAdventuresAsset = 'assets/data/adventures.json';
 
-  /// Résumé d'une page Wikipédia : `<wikipediaSummaryUrl>/<titre>`.
-  static const String wikipediaSummaryUrl =
-      'https://fr.wikipedia.org/api/rest_v1/page/summary';
+  /// Résumé d'une page Wikipédia dans la langue [language] (`fr`, `en`, `ar`) :
+  /// `<wikipediaSummaryUrl('fr')>/<titre>`.
+  static String wikipediaSummaryUrl(String language) =>
+      'https://$language.wikipedia.org/api/rest_v1/page/summary';
 
   /// API Wikipédia « action » : la géorecherche (pages autour d'un point).
   static const String wikipediaApiUrl = 'https://fr.wikipedia.org/w/api.php';

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../../core/theme/kenz_colors.dart';
 import '../../domain/entities/adventure.dart';
 import '../adventure_formatters.dart';
@@ -28,20 +29,20 @@ class AdventureInfoChips extends StatelessWidget {
         if (showDifficulty)
           InfoChip(
             icon: adventure.difficulty.icon,
-            label: adventure.difficulty.label,
+            label: context.tr(adventure.difficulty.label),
           ),
         InfoChip(
           icon: Icons.schedule,
-          label: formatDuration(adventure.durationMinutes),
+          label: context.minutes(adventure.durationMinutes),
         ),
         InfoChip(
           icon: Icons.flag_outlined,
-          label: pluralize(adventure.stepCount, 'étape', 'étapes'),
+          label: context.count(adventure.stepCount, 'étape', 'étapes'),
         ),
         if (adventure.letterCount > 0)
           InfoChip(
             icon: Icons.key,
-            label: pluralize(adventure.letterCount, 'lettre', 'lettres'),
+            label: context.count(adventure.letterCount, 'lettre', 'lettres'),
             background: gold.goldContainer,
             foreground: gold.onGoldContainer,
           ),
@@ -120,7 +121,7 @@ class DifficultyBadge extends StatelessWidget {
             Icon(difficulty.icon, size: 18, color: iconColor),
             const SizedBox(width: 4),
             Text(
-              difficulty.label,
+              context.tr(difficulty.label),
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
                 color: colors.onSurface,
                 fontWeight: FontWeight.w700,

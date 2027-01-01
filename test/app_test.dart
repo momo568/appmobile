@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kenz/core/l10n/app_language.dart';
 import 'package:kenz/features/settings/domain/theme_preference.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -87,5 +88,28 @@ void main() {
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.themeMode, ThemeMode.dark);
     expect(settings.saved, ThemePreference.dark);
+  });
+
+  testWidgets('choisir l’arabe traduit l’application et change le sens', (
+    tester,
+  ) async {
+    final settings = InMemorySettingsRepository();
+    await tester.pumpWidget(buildApp(settings));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Réglages'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('العربية'));
+    await tester.pumpAndSettle();
+
+    final title = find.text('الإعدادات');
+    expect(title, findsOneWidget);
+    expect(Directionality.of(tester.element(title)), TextDirection.rtl);
+    expect(settings.language, AppLanguage.arabic);
+
+    // Retour au français : tout revient comme avant.
+    await tester.tap(find.text('Français'));
+    await tester.pumpAndSettle();
+    expect(find.text('Réglages'), findsOneWidget);
   });
 }

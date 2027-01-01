@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/utils/french_format.dart';
+import '../../../../core/l10n/translations.dart';
 import '../../domain/memory.dart';
+import '../memory_title.dart';
 import 'memory_photo.dart';
 
 /// Un souvenir dans la liste : vignette, titre, date et contenu.
@@ -12,23 +13,28 @@ class MemoryTile extends StatelessWidget {
   final VoidCallback onTap;
 
   /// « photo, note » : ce que contient le souvenir, pour TalkBack.
-  String get _contents => [
-    if (memory.hasPhoto) 'photo',
-    if (memory.hasNote) 'note',
-    if (memory.hasAudio) 'audio',
+  String _contents(BuildContext context) => [
+    if (memory.hasPhoto) context.tr('photo'),
+    if (memory.hasNote) context.tr('note'),
+    if (memory.hasAudio) context.tr('audio'),
   ].join(', ');
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final date = FrenchFormat.date(memory.createdAt);
+    final title = memory.titleIn(context);
+    final date = context.date(memory.createdAt);
     final photo = memory.photoPath;
     final step = memory.stepName;
 
     return Semantics(
       button: true,
-      label: '${memory.displayTitle}, $date, contient : $_contents',
+      label: context.tr('{title}, {date}, contient : {contents}', {
+        'title': title,
+        'date': date,
+        'contents': _contents(context),
+      }),
       excludeSemantics: true,
       child: Card(
         clipBehavior: Clip.antiAlias,
@@ -62,14 +68,14 @@ class MemoryTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        memory.displayTitle,
+                        title,
                         style: textTheme.titleMedium,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        step == null || step == memory.displayTitle
+                        step == null || step == title
                             ? date
                             : '$date · $step',
                         style: textTheme.bodyMedium?.copyWith(
@@ -108,7 +114,7 @@ class _ContentIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 4),
+      padding: const EdgeInsetsDirectional.only(start: 4),
       child: Icon(icon, size: 18, color: Theme.of(context).colorScheme.primary),
     );
   }

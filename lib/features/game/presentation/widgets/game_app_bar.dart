@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../../core/widgets/torch_button.dart';
 import 'score_chip.dart';
 
@@ -33,7 +34,7 @@ class GameAppBar extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       toolbarHeight: 64,
       leading: IconButton(
-        tooltip: "Quitter l'aventure",
+        tooltip: context.tr("Quitter l'aventure"),
         icon: const Icon(Icons.close),
         onPressed: onClose,
       ),
@@ -65,7 +66,7 @@ class GameAppBar extends StatelessWidget implements PreferredSizeWidget {
         const TorchButton(),
         if (score != null)
           Padding(
-            padding: const EdgeInsets.only(right: 12),
+            padding: const EdgeInsetsDirectional.only(end: 12),
             child: ScoreChip(score: score),
           ),
       ],

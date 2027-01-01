@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kenz/core/l10n/app_language.dart';
 import 'package:kenz/features/settings/domain/setting_switch.dart';
 import 'package:kenz/features/settings/domain/theme_preference.dart';
 import 'package:kenz/features/settings/presentation/settings_cubit.dart';
@@ -82,6 +83,39 @@ void main() {
           isFalse,
         ),
       ],
+    );
+
+    test('premier lancement : en français, sans nom de joueur', () {
+      final state = SettingsCubit(repository).state;
+
+      expect(state.language, AppLanguage.french);
+      expect(state.playerName, isEmpty);
+    });
+
+    blocTest<SettingsCubit, SettingsState>(
+      'change la langue et la sauvegarde',
+      build: () => SettingsCubit(repository),
+      act: (cubit) => cubit.changeLanguage(AppLanguage.arabic),
+      expect: () => [
+        const SettingsState(
+          themePreference: ThemePreference.system,
+          language: AppLanguage.arabic,
+        ),
+      ],
+      verify: (_) => expect(repository.language, AppLanguage.arabic),
+    );
+
+    blocTest<SettingsCubit, SettingsState>(
+      'garde le nom du certificat, sans les espaces autour',
+      build: () => SettingsCubit(repository),
+      act: (cubit) => cubit.changePlayerName('  Amira Ben Salah '),
+      expect: () => [
+        const SettingsState(
+          themePreference: ThemePreference.system,
+          playerName: 'Amira Ben Salah',
+        ),
+      ],
+      verify: (_) => expect(repository.playerName, 'Amira Ben Salah'),
     );
   });
 }

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../adventures/domain/entities/challenge.dart';
 import '../../domain/order_rules.dart';
 import 'widgets/answer_feedback.dart';
@@ -72,8 +73,10 @@ class _OrderChallengeViewState extends State<OrderChallengeView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Glisse les lignes par leur poignée pour les remettre dans '
-          'l’ordre, du plus ancien au plus récent.',
+          context.tr(
+            'Glisse les lignes par leur poignée pour les remettre dans '
+            'l’ordre, du plus ancien au plus récent.',
+          ),
           style: Theme.of(context).textTheme.titleMedium,
           textAlign: TextAlign.center,
         ),
@@ -104,11 +107,11 @@ class _OrderChallengeViewState extends State<OrderChallengeView> {
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
           onPressed: _answered ? null : _check,
           icon: const Icon(Icons.check),
-          label: const Text('Vérifier l’ordre'),
+          label: Text(context.tr('Vérifier l’ordre')),
         ),
         AnswerFeedback(
           status: _status,
-          wrongMessage: 'Ce n’est pas le bon ordre…',
+          wrongMessage: context.tr('Ce n’est pas le bon ordre…'),
         ),
       ],
     );
@@ -141,7 +144,7 @@ class _OrderTile extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         constraints: const BoxConstraints(minHeight: 64),
-        padding: const EdgeInsets.only(left: 14),
+        padding: const EdgeInsetsDirectional.only(start: 14),
         decoration: BoxDecoration(
           color: colors.background,
           borderRadius: BorderRadius.circular(16),
@@ -167,7 +170,7 @@ class _OrderTile extends StatelessWidget {
             ReorderableDragStartListener(
               index: index,
               child: Semantics(
-                label: 'Déplacer « $label »',
+                label: context.tr('Déplacer « {label} »', {'label': label}),
                 child: SizedBox(
                   key: OrderChallengeView.handleKey(label),
                   width: 48,

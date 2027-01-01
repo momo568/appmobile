@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../adventures/domain/entities/challenge.dart';
 import 'widgets/answer_input_view.dart';
 
@@ -19,8 +20,8 @@ class CodeChallengeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnswerInputView(
-      label: 'Code secret',
-      hint: 'Code de ${challenge.length} lettres',
+      label: context.tr('Code secret'),
+      hint: context.tr('Code de {n} lettres', {'n': challenge.length}),
       capitalization: TextCapitalization.characters,
       accepts: challenge.accepts,
       onSolved: onSolved,

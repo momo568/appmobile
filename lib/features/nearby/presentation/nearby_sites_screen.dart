@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/l10n/translations.dart';
 import '../../../core/services/game_sensors.dart';
 import '../../../core/services/location_service.dart';
 import '../../adventures/presentation/widgets/message_view.dart';
@@ -37,25 +38,27 @@ class _NearbyView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Sites à proximité')),
+      appBar: AppBar(title: Text(context.tr('Sites à proximité'))),
       body: BlocBuilder<NearbyCubit, NearbyState>(
         builder: (context, state) {
           // switch exhaustif sur l'état sealed.
           return switch (state) {
             NearbySearching() => const _Searching(),
             NearbyLoaded(:final sites) => _SitesList(sites: sites),
-            NearbyEmpty() => const MessageView(
+            NearbyEmpty() => MessageView(
               icon: Icons.travel_explore,
-              title: 'Aucun site à moins de 10 km',
-              message: 'Wikipédia ne connaît aucun lieu autour de toi.',
+              title: context.tr('Aucun site à moins de 10 km'),
+              message: context.tr(
+                'Wikipédia ne connaît aucun lieu autour de toi.',
+              ),
             ),
             NearbyError(:final message) => MessageView(
               icon: Icons.location_off,
-              title: 'Recherche impossible',
-              message: message,
+              title: context.tr('Recherche impossible'),
+              message: context.tr(message),
               action: FilledButton(
                 onPressed: () => context.read<NearbyCubit>().search(),
-                child: const Text('Réessayer'),
+                child: Text(context.tr('Réessayer')),
               ),
             ),
           };
@@ -79,7 +82,7 @@ class _Searching extends StatelessWidget {
           // liveRegion : TalkBack annonce la recherche.
           Semantics(
             liveRegion: true,
-            child: const Text('Recherche des sites autour de toi…'),
+            child: Text(context.tr('Recherche des sites autour de toi…')),
           ),
         ],
       ),
@@ -117,8 +120,8 @@ class _SitesList extends StatelessWidget {
       children: [
         Text(
           sites.length == 1
-              ? '1 lieu à moins de 10 km'
-              : '${sites.length} lieux à moins de 10 km',
+              ? context.tr('1 lieu à moins de 10 km')
+              : context.tr('{n} lieux à moins de 10 km', {'n': sites.length}),
           style: textTheme.titleMedium,
         ),
         const SizedBox(height: 8),
@@ -127,14 +130,18 @@ class _SitesList extends StatelessWidget {
             child: ListTile(
               leading: const Icon(Icons.account_balance),
               title: Text(site.title),
-              subtitle: Text('à ${distanceLabel(site.distanceMeters)}'),
+              subtitle: Text(
+                context.tr('à {distance}', {
+                  'distance': context.words(distanceLabel(site.distanceMeters)),
+                }),
+              ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => _open(context, site),
             ),
           ),
         const SizedBox(height: 8),
         Text(
-          'Source : Wikipédia (CC BY-SA)',
+          context.tr('Source : Wikipédia (CC BY-SA)'),
           style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
         ),
       ],

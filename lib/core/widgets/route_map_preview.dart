@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../core/l10n/translations.dart';
 import '../theme/kenz_colors.dart';
 import '../utils/geo_utils.dart';
 import 'card_header.dart';
@@ -26,7 +27,7 @@ class RouteMapPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final count = points.length;
-    final stepsLabel = '$count ${count == 1 ? 'étape' : 'étapes'}';
+    final stepsLabel = context.count(count, 'étape', 'étapes');
 
     return Card(
       child: Padding(
@@ -34,14 +35,19 @@ class RouteMapPreview extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CardHeader(icon: Icons.route, title: 'Parcours · $stepsLabel'),
+            CardHeader(
+              icon: Icons.route,
+              title: context.tr('Parcours · {steps}', {'steps': stepsLabel}),
+            ),
             const SizedBox(height: 12),
             if (points.isEmpty)
-              const Text('Aucune étape à afficher.')
+              Text(context.tr('Aucune étape à afficher.'))
             else
               Semantics(
                 container: true,
-                label: 'Carte du parcours : $stepsLabel',
+                label: context.tr('Carte du parcours : {steps}', {
+                  'steps': stepsLabel,
+                }),
                 child: ExcludeSemantics(
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(16),

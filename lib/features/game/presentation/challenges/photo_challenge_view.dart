@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/error/failures.dart';
+import '../../../../core/l10n/translations.dart';
 import '../../../adventures/domain/entities/challenge.dart';
 import '../../../memories/domain/memory.dart';
 import '../../../memories/presentation/memories_cubit.dart';
@@ -67,14 +68,16 @@ class _PhotoChallengeViewState extends State<PhotoChallengeView> {
       setState(() => _savedPhoto = path);
       widget.onSolved();
     } on Failure catch (failure) {
-      if (mounted) setState(() => _error = failure.message);
+      if (mounted) setState(() => _error = context.tr(failure.message));
     } on Exception {
       // Appareil photo refusé ou indisponible (image_picker).
       if (mounted) {
         setState(
           () => _error =
-              "L'appareil photo n'a pas pu s'ouvrir. Autorise-le dans les "
-              'réglages du téléphone, ou choisis une photo de la galerie.',
+              context.tr(
+                "L'appareil photo n'a pas pu s'ouvrir. Autorise-le dans les "
+                'réglages du téléphone, ou choisis une photo de la galerie.',
+              ),
         );
       }
     } finally {
@@ -106,7 +109,7 @@ class _PhotoChallengeViewState extends State<PhotoChallengeView> {
               aspectRatio: 4 / 3,
               child: MemoryPhoto(
                 path: saved,
-                semanticLabel: 'Ta photo de l’étape',
+                semanticLabel: context.tr('Ta photo de l’étape'),
               ),
             ),
           ),
@@ -114,7 +117,7 @@ class _PhotoChallengeViewState extends State<PhotoChallengeView> {
           Semantics(
             liveRegion: true,
             child: Text(
-              'Photo enregistrée dans tes souvenirs !',
+              context.tr('Photo enregistrée dans tes souvenirs !'),
               textAlign: TextAlign.center,
               style: textTheme.titleMedium?.copyWith(
                 color: colors.primary,
@@ -131,14 +134,14 @@ class _PhotoChallengeViewState extends State<PhotoChallengeView> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.photo_camera),
-            label: const Text('Prendre la photo'),
+            label: Text(context.tr('Prendre la photo')),
           ),
           const SizedBox(height: 8),
           // Utile en mode démo, quand l'émulateur n'a pas d'appareil photo.
           TextButton.icon(
             onPressed: _busy ? null : () => _takePhoto(ImageSource.gallery),
             icon: const Icon(Icons.photo_library_outlined),
-            label: const Text('Choisir dans la galerie'),
+            label: Text(context.tr('Choisir dans la galerie')),
           ),
         ],
         if (_error case final message?) ...[

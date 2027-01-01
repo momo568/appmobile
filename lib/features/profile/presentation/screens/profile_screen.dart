@@ -3,9 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
+import '../../../../core/l10n/translations.dart';
 import '../../../../core/utils/french_format.dart';
 import '../../../../core/widgets/card_header.dart';
 import '../../../adventures/presentation/widgets/message_view.dart';
+import '../../../game/domain/certificate.dart';
 import '../../../game/domain/game_result.dart';
 import '../../domain/game_badge.dart';
 import '../../domain/profile_stats.dart';
@@ -22,10 +24,10 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mon profil'),
+        title: Text(context.tr('Mon profil')),
         actions: [
           IconButton(
-            tooltip: 'Réglages',
+            tooltip: context.tr('Réglages'),
             icon: const Icon(Icons.settings),
             onPressed: () => context.push(AppRoutes.settings),
           ),
@@ -40,22 +42,23 @@ class ProfileScreen extends StatelessWidget {
             ),
             ProfileEmpty() => MessageView(
               icon: Icons.emoji_events_outlined,
-              title: 'Ton profil est encore vide',
-              message:
-                  'Termine ta première aventure pour gagner des lettres, '
-                  'des badges et un score.',
+              title: context.tr('Ton profil est encore vide'),
+              message: context.tr(
+                'Termine ta première aventure pour gagner des lettres, '
+                'des badges et un score.',
+              ),
               action: FilledButton(
                 onPressed: () => context.go(AppRoutes.adventures),
-                child: const Text('Voir les aventures'),
+                child: Text(context.tr('Voir les aventures')),
               ),
             ),
             ProfileError(:final message) => MessageView(
               icon: Icons.error_outline,
-              title: 'Profil indisponible',
-              message: message,
+              title: context.tr('Profil indisponible'),
+              message: context.tr(message),
               action: FilledButton(
                 onPressed: () => context.read<ProfileCubit>().load(),
-                child: const Text('Réessayer'),
+                child: Text(context.tr('Réessayer')),
               ),
             ),
             ProfileLoaded(:final stats) => _ProfileContent(stats: stats),
@@ -83,24 +86,24 @@ class _ProfileContent extends StatelessWidget {
             _Summary(stats: stats),
             const SizedBox(height: 24),
             if (stats.letters.isNotEmpty) ...[
-              const CardHeader(icon: Icons.key, title: 'Lettres gagnées'),
+              CardHeader(icon: Icons.key, title: context.tr('Lettres gagnées')),
               const SizedBox(height: 8),
               for (final result in stats.letters) _LettersCard(result: result),
               const SizedBox(height: 16),
             ],
-            const CardHeader(icon: Icons.military_tech, title: 'Badges'),
+            CardHeader(icon: Icons.military_tech, title: context.tr('Badges')),
             const SizedBox(height: 8),
             _Badges(earned: stats.earnedBadges),
             const SizedBox(height: 24),
-            const CardHeader(
+            CardHeader(
               icon: Icons.leaderboard,
-              title: 'Meilleurs scores',
+              title: context.tr('Meilleurs scores'),
             ),
             const SizedBox(height: 8),
             for (final (index, result) in stats.bestScores.indexed)
               _BestScoreTile(rank: index + 1, result: result),
             const SizedBox(height: 24),
-            const CardHeader(icon: Icons.history, title: 'Historique'),
+            CardHeader(icon: Icons.history, title: context.tr('Historique')),
             const SizedBox(height: 8),
             for (final result in stats.history) _HistoryTile(result: result),
           ],
@@ -123,17 +126,17 @@ class _Summary extends StatelessWidget {
       children: [
         _StatCard(
           value: '$adventures',
-          label: adventures > 1 ? 'aventures' : 'aventure',
+          label: context.noun(adventures, 'aventure', 'aventures'),
         ),
         const SizedBox(width: 8),
         _StatCard(
           value: FrenchFormat.number(stats.bestScore),
-          label: 'meilleur score',
+          label: context.tr('meilleur score'),
         ),
         const SizedBox(width: 8),
         _StatCard(
-          value: FrenchFormat.duration(stats.totalTime),
-          label: 'de jeu',
+          value: context.duration(stats.totalTime),
+          label: context.tr('de jeu'),
         ),
       ],
     );
@@ -202,9 +205,15 @@ class _LettersCard extends StatelessWidget {
     return Card(
       child: Semantics(
         container: true,
-        label:
-            '${result.adventureTitle} : lettres ${result.letters.join(', ')}'
-            '${complete ? ', code complet' : ''}',
+        label: context.tr(
+          complete
+              ? '{title} : lettres {letters}, code complet'
+              : '{title} : lettres {letters}',
+          {
+            'title': result.adventureTitle,
+            'letters': result.letters.join(', '),
+          },
+        ),
         excludeSemantics: true,
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -214,6 +223,8 @@ class _LettersCard extends StatelessWidget {
               Text(result.adventureTitle, style: textTheme.titleMedium),
               const SizedBox(height: 12),
               Wrap(
+                // Le code se lit de gauche à droite, même en arabe.
+                textDirection: TextDirection.ltr,
                 spacing: 6,
                 runSpacing: 6,
                 children: [
@@ -285,9 +296,15 @@ class _BadgeTile extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Semantics(
       container: true,
-      label:
-          'Badge ${badge.label}, ${earned ? 'gagné' : 'à gagner'}. '
-          '${badge.description}',
+      label: context.tr(
+        earned
+            ? 'Badge {label}, gagné. {description}'
+            : 'Badge {label}, à gagner. {description}',
+        {
+          'label': context.tr(badge.label),
+          'description': context.tr(badge.description),
+        },
+      ),
       excludeSemantics: true,
       child: Column(
         children: [
@@ -307,7 +324,7 @@ class _BadgeTile extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            badge.label,
+            context.tr(badge.label),
             textAlign: TextAlign.center,
             style: textTheme.labelLarge?.copyWith(
               fontWeight: FontWeight.w700,
@@ -316,7 +333,7 @@ class _BadgeTile extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            badge.description,
+            context.tr(badge.description),
             textAlign: TextAlign.center,
             style: textTheme.bodySmall?.copyWith(
               color: colors.onSurfaceVariant,
@@ -348,11 +365,11 @@ class _BestScoreTile extends StatelessWidget {
         ),
         title: Text(result.adventureTitle),
         subtitle: Text(
-          '${FrenchFormat.duration(result.duration)} · '
-          '$hints ${hints > 1 ? 'indices' : 'indice'}',
+          '${context.duration(result.duration)} · '
+          '${context.count(hints, 'indice', 'indices')}',
         ),
         trailing: Text(
-          '${FrenchFormat.number(result.score)} pts',
+          context.tr('{n} pts', {'n': FrenchFormat.number(result.score)}),
           style: Theme.of(context).textTheme.titleMedium
               ?.copyWith(fontWeight: FontWeight.w800, color: colors.primary),
         ),
@@ -362,6 +379,8 @@ class _BestScoreTile extends StatelessWidget {
 }
 
 /// Une partie terminée : date, temps, score, certificat ou non.
+///
+/// Toucher une partie complète ouvre son certificat.
 class _HistoryTile extends StatelessWidget {
   const _HistoryTile({required this.result});
 
@@ -369,20 +388,38 @@ class _HistoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final complete = result.allStepsSolved;
+    final certificate = Certificate.fromResult(result);
+    final complete = certificate != null;
     return Card(
+      clipBehavior: Clip.antiAlias,
       child: ListTile(
+        onTap: complete
+            ? () => context.push(AppRoutes.certificate, extra: certificate)
+            : null,
         leading: Icon(
           complete ? Icons.workspace_premium : Icons.flag_outlined,
-          semanticLabel: complete ? 'Certificat obtenu' : 'Sans certificat',
+          semanticLabel: complete
+              ? context.tr('Certificat obtenu')
+              : context.tr('Sans certificat'),
         ),
         title: Text(result.adventureTitle),
         subtitle: Text(
-          '${FrenchFormat.date(result.finishedAt)} · '
-          '${FrenchFormat.duration(result.duration)} · '
-          '${result.solvedSteps}/${result.totalSteps} étapes',
+          context.tr('{date} · {duration} · {solved}/{total} étapes', {
+            'date': context.date(result.finishedAt),
+            'duration': context.duration(result.duration),
+            'solved': result.solvedSteps,
+            'total': result.totalSteps,
+          }),
         ),
-        trailing: Text('${FrenchFormat.number(result.score)} pts'),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              context.tr('{n} pts', {'n': FrenchFormat.number(result.score)}),
+            ),
+            if (complete) const Icon(Icons.chevron_right),
+          ],
+        ),
       ),
     );
   }

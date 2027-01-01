@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../../core/theme/kenz_colors.dart';
 import '../../../adventures/domain/entities/challenge.dart';
 import 'widgets/answer_input_view.dart';
@@ -25,10 +26,13 @@ class AnagramChallengeView extends StatelessWidget {
       children: [
         // Les lettres mélangées, comme des tuiles de jeu de lettres.
         Semantics(
-          label: 'Lettres mélangées : ${letters.join(', ')}',
+          label: context.tr('Lettres mélangées : {letters}', {
+            'letters': letters.join(', '),
+          }),
           excludeSemantics: true,
           child: Wrap(
             alignment: WrapAlignment.center,
+            textDirection: TextDirection.ltr,
             // 8 lettres de 36 dp et 7 espaces de 4 dp = 316 dp : le mot
             // tient sur une ligne, même sur un téléphone de 360 dp.
             spacing: 4,
@@ -38,8 +42,8 @@ class AnagramChallengeView extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         AnswerInputView(
-          label: 'Le mot remis en ordre',
-          hint: '${letters.length} lettres',
+          label: context.tr('Le mot remis en ordre'),
+          hint: context.tr('{n} lettres', {'n': letters.length}),
           capitalization: TextCapitalization.characters,
           accepts: challenge.accepts,
           onSolved: onSolved,

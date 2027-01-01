@@ -15,6 +15,19 @@ void main() {
       expect(TextNormalizer.normalize('Dioclétien'), 'diocletien');
       expect(TextNormalizer.normalize('Cœur'), 'coeur');
     });
+
+    test('arabe : réunit les variantes d’une même lettre', () {
+      expect(
+        TextNormalizer.normalize('الإمبراطورية'),
+        TextNormalizer.normalize('الامبراطوريه'),
+      );
+      // Voyelles et trait d'allongement ignorés, chiffres arabes lus.
+      expect(
+        TextNormalizer.normalize('زَيْتُون'),
+        TextNormalizer.normalize('زيتـــون'),
+      );
+      expect(TextNormalizer.normalize('٦٤٧'), '647');
+    });
   });
 
   group('TextNormalizer.matchesAny', () {

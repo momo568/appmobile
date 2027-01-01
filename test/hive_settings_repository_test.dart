@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
+import 'package:kenz/core/l10n/app_language.dart';
 import 'package:kenz/features/settings/data/hive_settings_repository.dart';
 import 'package:kenz/features/settings/domain/setting_switch.dart';
 import 'package:kenz/features/settings/domain/theme_preference.dart';
@@ -61,6 +62,23 @@ void main() {
         HiveSettingsRepository(box).loadSwitch(SettingSwitch.demoMode),
         isTrue,
       );
+    });
+
+    test('premier lancement : en français, sans nom de joueur', () {
+      final repository = HiveSettingsRepository(box);
+
+      expect(repository.loadLanguage(), AppLanguage.french);
+      expect(repository.loadPlayerName(), isEmpty);
+    });
+
+    test('relit la langue et le nom sauvegardés', () async {
+      final repository = HiveSettingsRepository(box);
+      await repository.saveLanguage(AppLanguage.tunisian);
+      await repository.savePlayerName('Amira');
+
+      final reopened = HiveSettingsRepository(box);
+      expect(reopened.loadLanguage(), AppLanguage.tunisian);
+      expect(reopened.loadPlayerName(), 'Amira');
     });
   });
 }

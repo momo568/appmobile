@@ -5,9 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
+import '../../../../core/l10n/translations.dart';
 import '../../../../core/theme/kenz_colors.dart';
 import '../../domain/entities/adventure.dart';
-import '../adventure_formatters.dart';
 import '../cubit/adventures_cubit.dart';
 import '../cubit/adventures_state.dart';
 import '../step_type_ui.dart';
@@ -52,11 +52,11 @@ class _AdventuresScreenState extends State<AdventuresScreen> {
               // switch exhaustif sur l'état scellé : un cas oublié ne compile pas.
               builder: (context, state) => switch (state) {
                 AdventuresInitial() || AdventuresLoading() => _scroll(side, [
-                  const SliverFillRemaining(
+                  SliverFillRemaining(
                     hasScrollBody: false,
                     child: Center(
                       child: CircularProgressIndicator(
-                        semanticsLabel: 'Chargement des aventures',
+                        semanticsLabel: context.tr('Chargement des aventures'),
                       ),
                     ),
                   ),
@@ -66,12 +66,12 @@ class _AdventuresScreenState extends State<AdventuresScreen> {
                     hasScrollBody: false,
                     child: MessageView(
                       icon: Icons.cloud_off,
-                      title: 'Impossible de charger les aventures',
-                      message: message,
+                      title: context.tr('Impossible de charger les aventures'),
+                      message: context.tr(message),
                       action: FilledButton.icon(
                         onPressed: context.read<AdventuresCubit>().load,
                         icon: const Icon(Icons.refresh),
-                        label: const Text('Réessayer'),
+                        label: Text(context.tr('Réessayer')),
                       ),
                     ),
                   ),
@@ -82,13 +82,14 @@ class _AdventuresScreenState extends State<AdventuresScreen> {
                     hasScrollBody: false,
                     child: MessageView(
                       icon: Icons.explore_off,
-                      title: 'Aucune aventure pour le moment',
-                      message:
-                          'De nouvelles chasses au trésor arrivent bientôt.',
+                      title: context.tr('Aucune aventure pour le moment'),
+                      message: context.tr(
+                        'De nouvelles chasses au trésor arrivent bientôt.',
+                      ),
                       action: OutlinedButton.icon(
                         onPressed: context.read<AdventuresCubit>().refresh,
                         icon: const Icon(Icons.refresh),
-                        label: const Text('Actualiser'),
+                        label: Text(context.tr('Actualiser')),
                       ),
                     ),
                   ),
@@ -158,7 +159,7 @@ class _AdventuresScreenState extends State<AdventuresScreen> {
                 child: Semantics(
                   header: true,
                   child: Text(
-                    'Aventures',
+                    context.tr('Aventures'),
                     style: textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
@@ -166,7 +167,7 @@ class _AdventuresScreenState extends State<AdventuresScreen> {
                 ),
               ),
               Text(
-                pluralize(visible.length, 'aventure', 'aventures'),
+                context.count(visible.length, 'aventure', 'aventures'),
                 style: textTheme.labelLarge?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
                 ),
@@ -179,11 +180,13 @@ class _AdventuresScreenState extends State<AdventuresScreen> {
         SliverToBoxAdapter(
           child: MessageView(
             icon: Icons.search_off,
-            title: 'Aucun résultat',
-            message: 'Aucune aventure ne correspond à ta recherche.',
+            title: context.tr('Aucun résultat'),
+            message: context.tr(
+              'Aucune aventure ne correspond à ta recherche.',
+            ),
             action: TextButton(
               onPressed: _clearFilters,
-              child: const Text('Effacer les filtres'),
+              child: Text(context.tr('Effacer les filtres')),
             ),
           ),
         )
@@ -242,7 +245,7 @@ class _Header extends StatelessWidget {
               ),
             ),
             IconButton(
-              tooltip: 'Réglages',
+              tooltip: context.tr('Réglages'),
               icon: const Icon(Icons.settings_outlined),
               onPressed: () => context.push(AppRoutes.settings),
             ),
@@ -252,7 +255,7 @@ class _Header extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            "Quelle aventure aujourd'hui ?",
+            context.tr("Quelle aventure aujourd'hui ?"),
             style: textTheme.headlineMedium?.copyWith(
               fontWeight: FontWeight.w800,
             ),
@@ -260,7 +263,7 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Résous les énigmes, trouve le trésor.',
+          context.tr('Résous les énigmes, trouve le trésor.'),
           style: textTheme.bodyLarge?.copyWith(color: colors.onSurfaceVariant),
         ),
       ],
@@ -294,7 +297,7 @@ class _Filters extends StatelessWidget {
           onChanged: cubit.search,
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
-            hintText: 'Ville, site, aventure…',
+            hintText: context.tr('Ville, site, aventure…'),
             prefixIcon: const Icon(Icons.search),
             filled: true,
             fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
@@ -312,7 +315,7 @@ class _Filters extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             children: [
               FilterChip(
-                label: const Text('Toutes'),
+                label: Text(context.tr('Toutes')),
                 selected: !filter.isActive,
                 onSelected: (_) => onClear(),
               ),
@@ -320,7 +323,7 @@ class _Filters extends StatelessWidget {
                 const SizedBox(width: 8),
                 FilterChip(
                   avatar: Icon(difficulty.icon, size: 18),
-                  label: Text(difficulty.label),
+                  label: Text(context.tr(difficulty.label)),
                   selected: filter.difficulty == difficulty,
                   onSelected: (selected) =>
                       cubit.selectDifficulty(selected ? difficulty : null),

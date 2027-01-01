@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../domain/heat.dart';
 
 /// Jauge « chaud / froid » : du bleu (froid) au rouge (brûlant).
@@ -27,11 +28,13 @@ class HeatGauge extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Semantics(
       label: heat == null
-          ? 'Chaleur : en attente du GPS'
-          : 'Chaleur : ${heat.label}',
+          ? context.tr('Chaleur : en attente du GPS')
+          : context.tr('Chaleur : {heat}', {'heat': context.tr(heat.label)}),
       excludeSemantics: true,
       child: Column(
         children: [
+          // « Directional » : en arabe, « Froid » est à droite, et la barre
+          // est retournée avec lui.
           SizedBox(
             height: 28,
             child: Stack(
@@ -40,7 +43,11 @@ class HeatGauge extends StatelessWidget {
                 Container(
                   height: 12,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: _colors),
+                    gradient: const LinearGradient(
+                      begin: AlignmentDirectional.centerStart,
+                      end: AlignmentDirectional.centerEnd,
+                      colors: _colors,
+                    ),
                     borderRadius: BorderRadius.circular(6),
                   ),
                 ),
@@ -48,8 +55,8 @@ class HeatGauge extends StatelessWidget {
                   AnimatedAlign(
                     duration: const Duration(milliseconds: 500),
                     curve: Curves.easeOut,
-                    // -1 = tout à gauche (froid), 1 = tout à droite.
-                    alignment: Alignment(level * 2 - 1, 0),
+                    // -1 = au début (froid), 1 = à la fin (brûlant).
+                    alignment: AlignmentDirectional(level * 2 - 1, 0),
                     child: Container(
                       width: 26,
                       height: 26,
@@ -71,10 +78,12 @@ class HeatGauge extends StatelessWidget {
           const SizedBox(height: 6),
           Row(
             children: [
-              Text('Froid', style: textTheme.labelLarge),
+              Text(context.tr('Froid'), style: textTheme.labelLarge),
               Expanded(
                 child: Text(
-                  heat == null ? 'Recherche du GPS…' : heat.label,
+                  heat == null
+                      ? context.tr('Recherche du GPS…')
+                      : context.tr(heat.label),
                   textAlign: TextAlign.center,
                   // Couleur « erreur » du thème : rouge bien lisible,
                   // en thème clair comme en thème sombre.
@@ -86,7 +95,7 @@ class HeatGauge extends StatelessWidget {
                   ),
                 ),
               ),
-              Text('Brûlant', style: textTheme.labelLarge),
+              Text(context.tr('Brûlant'), style: textTheme.labelLarge),
             ],
           ),
         ],

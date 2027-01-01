@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
+
 /// Photo d'un souvenir, lue depuis le téléphone.
 ///
 /// Si le fichier a disparu, on affiche une icône à la place.
@@ -32,7 +34,7 @@ class MemoryPhoto extends StatelessWidget {
           child: Icon(
             Icons.broken_image_outlined,
             color: colors.onSurfaceVariant,
-            semanticLabel: 'Photo introuvable',
+            semanticLabel: context.tr('Photo introuvable'),
           ),
         ),
       ),

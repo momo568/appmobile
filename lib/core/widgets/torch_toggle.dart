@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/translations.dart';
+
 /// Bouton rond « lampe torche » : allumée (rempli) ou éteinte (contour).
 ///
 /// Il ne sait pas allumer la lampe lui-même : il affiche l'état [isOn]
@@ -17,7 +19,9 @@ class TorchToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     // IconButton fait déjà 48 dp ; le tooltip sert aussi de nom pour TalkBack.
     return IconButton(
-      tooltip: isOn ? 'Éteindre la lampe torche' : 'Allumer la lampe torche',
+      tooltip: isOn
+          ? context.tr('Éteindre la lampe torche')
+          : context.tr('Allumer la lampe torche'),
       isSelected: isOn,
       onPressed: onPressed,
       icon: const Icon(Icons.flashlight_off_outlined),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../../core/widgets/torch_toggle.dart';
 
 /// Ouvre la caméra en plein écran et renvoie le texte du premier QR code lu
@@ -49,7 +50,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Scanner le QR code'),
+        title: Text(context.tr('Scanner le QR code')),
         actions: [
           // Flash de l'appareil photo, pour lire un code dans le noir.
           // On écoute la caméra : le bouton suit l'état réel du flash.
@@ -92,12 +93,12 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
               ),
             ),
           ),
-          const Positioned(
+          Positioned(
             left: 24,
             right: 24,
             bottom: 32,
             child: Text(
-              'Place le code Kenz dans le cadre',
+              context.tr('Place le code Kenz dans le cadre'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Colors.white,
@@ -128,11 +129,15 @@ class _CameraError extends StatelessWidget {
           padding: const EdgeInsets.all(24),
           child: Text(
             denied
-                ? "Kenz a besoin de la caméra pour lire le QR code. "
-                      "Autorise-la dans les réglages du téléphone, "
-                      "ou reviens en arrière et tape le code à la main."
-                : "La caméra n'a pas pu démarrer. "
-                      "Reviens en arrière et tape le code à la main.",
+                ? context.tr(
+                    "Kenz a besoin de la caméra pour lire le QR code. "
+                    "Autorise-la dans les réglages du téléphone, "
+                    "ou reviens en arrière et tape le code à la main.",
+                  )
+                : context.tr(
+                    "La caméra n'a pas pu démarrer. "
+                    "Reviens en arrière et tape le code à la main.",
+                  ),
             textAlign: TextAlign.center,
           ),
         ),

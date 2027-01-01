@@ -1,5 +1,6 @@
 import '../../domain/entities/adventure.dart';
 import 'adventure_step_model.dart';
+import 'adventure_translation.dart';
 import 'json_reader.dart';
 
 /// Une aventure lue depuis le JSON (notre API ou la copie locale).
@@ -19,6 +20,7 @@ class AdventureModel extends Adventure {
     required super.coordsVerified,
     required super.steps,
     super.imageCredit,
+    this.translations = const {},
   });
 
   factory AdventureModel.fromJson(Map<String, dynamic> json) {
@@ -28,6 +30,9 @@ class AdventureModel extends Adventure {
     ];
     // On ne fait pas confiance à l'ordre du fichier : on trie par `order`.
     steps.sort((a, b) => a.order.compareTo(b.order));
+
+    final translations =
+        json.readOptional<Map<String, dynamic>>('translations') ?? const {};
 
     return AdventureModel(
       id: json.read<String>('id'),
@@ -44,10 +49,20 @@ class AdventureModel extends Adventure {
       secretCode: json.read<String>('secretCode'),
       coordsVerified: json.read<bool>('coordsVerified'),
       steps: steps,
+      translations: {
+        for (final code in translations.keys)
+          code: AdventureModel.fromJson(
+            AdventureTranslation.apply(json, translations.readObject(code)),
+          ),
+      },
     );
   }
 
-  /// Lit tout le fichier `adventures.json` : `{ "version": 2, "adventures": [...] }`.
+  /// La même aventure dans les autres langues. Clé : le code de la langue
+  /// dans le JSON (`en`, `ar` ou `tn`).
+  final Map<String, AdventureModel> translations;
+
+  /// Lit tout le fichier `adventures.json` : `{ "version": 3, "adventures": [...] }`.
   static List<AdventureModel> listFromJson(Map<String, dynamic> json) {
     return [
       for (final adventure in json.readObjectList('adventures'))

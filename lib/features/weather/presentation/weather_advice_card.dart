@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/l10n/translations.dart';
 import '../../../core/theme/kenz_colors.dart';
 import '../../../core/utils/geo_utils.dart';
 import '../domain/weather_advice.dart';
@@ -29,20 +30,20 @@ class WeatherAdviceCard extends StatelessWidget {
           child: BlocBuilder<WeatherCubit, WeatherState>(
             // switch exhaustif sur l'état scellé.
             builder: (context, state) => switch (state) {
-              WeatherLoading() => const Center(
+              WeatherLoading() => Center(
                 child: CircularProgressIndicator(
-                  semanticsLabel: 'Chargement de la météo',
+                  semanticsLabel: context.tr('Chargement de la météo'),
                 ),
               ),
               WeatherLoaded() => _WeatherView(state: state),
               WeatherError(:final message) => Row(
                 children: [
-                  Expanded(child: Text(message)),
+                  Expanded(child: Text(context.tr(message))),
                   TextButton.icon(
                     onPressed: () =>
                         context.read<WeatherCubit>().load(location),
                     icon: const Icon(Icons.refresh),
-                    label: const Text('Réessayer'),
+                    label: Text(context.tr('Réessayer')),
                   ),
                 ],
               ),
@@ -64,21 +65,25 @@ class _WeatherView extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final degrees = state.temperature?.round();
-    final rain = 'pluie ${state.rainProbability} %';
-    final headline = degrees == null ? rain : '$degrees °C · $rain';
+    final rain = context.tr('pluie {n} %', {'n': state.rainProbability});
+    final headline = degrees == null
+        ? rain
+        : '${context.translations.leftToRight('$degrees °C')} · $rain';
 
     // Phrase complète lue par le lecteur d'écran (TalkBack).
     final spoken = [
-      if (degrees != null) '$degrees degrés',
-      '${state.rainProbability} % de risque de pluie dans les 6 prochaines heures',
-      for (final advice in state.advices) advice.message,
+      if (degrees != null) context.tr('{n} degrés', {'n': degrees}),
+      context.tr('{n} % de risque de pluie dans les 6 prochaines heures', {
+        'n': state.rainProbability,
+      }),
+      for (final advice in state.advices) context.tr(advice.message),
     ].join('. ');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Semantics(
-          label: 'Météo : $spoken',
+          label: context.tr('Météo : {text}', {'text': spoken}),
           excludeSemantics: true,
           child: Row(
             children: [
@@ -95,7 +100,7 @@ class _WeatherView extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Dans les 6 prochaines heures',
+                      context.tr('Dans les 6 prochaines heures'),
                       style: textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -118,7 +123,7 @@ class _WeatherView extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Source : Open-Meteo.com',
+          context.tr('Source : Open-Meteo.com'),
           style: textTheme.bodySmall?.copyWith(
             color: colorScheme.onSurfaceVariant,
           ),
@@ -176,7 +181,7 @@ class _AdviceBadge extends StatelessWidget {
           Icon(advice.icon, size: 18, color: colors.onGoldContainer),
           const SizedBox(width: 6),
           Text(
-            advice.badgeLabel,
+            context.tr(advice.badgeLabel),
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
               color: colors.onGoldContainer,
               fontWeight: FontWeight.w700,
