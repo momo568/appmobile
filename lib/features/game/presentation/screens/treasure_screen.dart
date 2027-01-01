@@ -341,7 +341,7 @@ class _CertificateCard extends StatelessWidget {
               backgroundColor: gold.gold,
               child: Icon(
                 Icons.workspace_premium,
-                color: gold.onGoldContainer,
+                color: KenzColors.onGold,
                 size: 30,
               ),
             ),

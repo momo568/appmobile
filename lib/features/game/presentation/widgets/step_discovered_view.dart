@@ -107,7 +107,7 @@ class _WinCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w800,
-                    color: colors.onGoldContainer,
+                    color: KenzColors.onGold,
                   ),
                 ),
               ),

@@ -195,6 +195,9 @@ void main() {
 
       // Assert : vérifier
       expect(find.text("Défi de l'étape 1"), findsOneWidget);
+      // Le nom du lieu donnerait la réponse : il reste caché.
+      expect(find.text('Musée'), findsNothing);
+      expect(find.text('Lieu mystère'), findsOneWidget);
     });
 
     testWidgets('« Indice » révèle l’indice de l’étape', (tester) async {

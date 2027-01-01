@@ -29,7 +29,9 @@ class AnagramChallengeView extends StatelessWidget {
           excludeSemantics: true,
           child: Wrap(
             alignment: WrapAlignment.center,
-            spacing: 8,
+            // 8 lettres de 36 dp et 7 espaces de 4 dp = 316 dp : le mot
+            // tient sur une ligne, même sur un téléphone de 360 dp.
+            spacing: 4,
             runSpacing: 8,
             children: [for (final letter in letters) _LetterTile(letter)],
           ),
@@ -57,7 +59,7 @@ class _LetterTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final gold = context.kenzColors;
     return Container(
-      width: 40,
+      width: 36,
       height: 48,
       alignment: Alignment.center,
       decoration: BoxDecoration(

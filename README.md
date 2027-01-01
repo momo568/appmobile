@@ -117,7 +117,7 @@ Trois croquis (dossier `docs/maquettes/`) :
 
 # Captures d'écran
 
-À ajouter dans `docs/screenshots/` quand l'application sera prête.
+Captures prises sur un vrai téléphone Android, en mode démo et en thème sombre.
 
 | Aventures | Jeu | Trésor | Carte |
 | --- | --- | --- | --- |

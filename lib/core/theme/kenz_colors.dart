@@ -22,6 +22,10 @@ class KenzColors extends ThemeExtension<KenzColors> {
   /// Texte et icônes posés sur [goldContainer] (contraste suffisant).
   final Color onGoldContainer;
 
+  /// Texte et icônes posés sur [gold] : marron foncé dans les deux thèmes,
+  /// car [gold] est clair en thème clair comme en thème sombre.
+  static const Color onGold = Color(0xFF3B2800);
+
   static const KenzColors light = KenzColors(
     gold: Color(0xFFE0A72E),
     goldContainer: Color(0xFFFBEBC7),

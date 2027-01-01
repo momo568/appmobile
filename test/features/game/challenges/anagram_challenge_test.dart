@@ -33,6 +33,18 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('Lettres mélangées')), findsOneWidget);
   });
 
+  testWidgets('les 8 lettres tiennent sur une ligne à 360 dp', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    await pumpAnagram(tester);
+
+    final first = tester.getCenter(find.text('T'));
+    final last = tester.getCenter(find.text('F'));
+    expect(last.dy, first.dy);
+  });
+
   testWidgets('le mot remis en ordre valide l’étape', (tester) async {
     final calls = await pumpAnagram(tester);
 

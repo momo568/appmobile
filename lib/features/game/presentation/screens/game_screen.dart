@@ -106,7 +106,9 @@ class GameScreen extends StatelessWidget {
     return Scaffold(
       appBar: GameAppBar(
         title: "Défi de l'étape ${state.step.order}",
-        subtitle: state.step.name,
+        // Pas le nom du lieu : il donnerait la réponse (« Arc d'Antonin le
+        // Pieux »). On le découvre seulement après avoir réussi le défi.
+        subtitle: 'Lieu mystère',
         score: state.progress.score,
         onClose: () => _quit(context),
       ),
@@ -154,15 +156,12 @@ class GameScreen extends StatelessWidget {
                 onClose: () => _quit(context),
               ),
               body: NavigatingView(state: state),
-              bottomNavigationBar: NavigatingBottomBar(state: state),
-              floatingActionButton: demoLocation == null
-                  ? null
-                  : FloatingActionButton.extended(
-                      icon: const Icon(Icons.directions_walk),
-                      label: const Text('Avancer de 40 m'),
-                      onPressed: () =>
-                          demoLocation?.moveTowards(state.step.location, 40),
-                    ),
+              bottomNavigationBar: NavigatingBottomBar(
+                state: state,
+                onDemoWalk: demoLocation == null
+                    ? null
+                    : () => demoLocation?.moveTowards(state.step.location, 40),
+              ),
             ),
             GameChallenge() => _challengeScaffold(context, state),
             GameCooldown() => _challengeScaffold(context, state),
