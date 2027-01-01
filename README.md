@@ -193,6 +193,8 @@ Le GPS, la boussole et le scan QR fonctionnent mal sur émulateur : ils sont tes
 
 L'APK est joint à la [dernière release GitHub](https://github.com/momo568/appmobile/releases/latest).
 
+Il est publié automatiquement : quand on pousse un tag de version (par exemple `v1.0.0`), GitHub Actions lance les tests, construit l'APK, puis crée la release.
+
 ---
 
 # Annexes
