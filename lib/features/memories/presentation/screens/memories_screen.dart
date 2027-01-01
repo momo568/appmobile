@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
+import '../../../../core/l10n/translations.dart';
 import '../../../adventures/presentation/widgets/message_view.dart';
 import '../../domain/memory.dart';
 import '../../domain/solved_step.dart';
@@ -54,16 +55,16 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mes souvenirs'),
+        title: Text(context.tr('Mes souvenirs')),
         actions: [
           // Bonus : les lieux Wikipédia autour du joueur.
           IconButton(
-            tooltip: 'Sites historiques à proximité',
+            tooltip: context.tr('Sites historiques à proximité'),
             icon: const Icon(Icons.account_balance),
             onPressed: () => context.push(AppRoutes.nearby),
           ),
           IconButton(
-            tooltip: 'Réglages',
+            tooltip: context.tr('Réglages'),
             icon: const Icon(Icons.settings),
             onPressed: () => context.push(AppRoutes.settings),
           ),
@@ -72,7 +73,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push(AppRoutes.newMemory),
         icon: const Icon(Icons.add_a_photo),
-        label: const Text('Nouveau souvenir'),
+        label: Text(context.tr('Nouveau souvenir')),
       ),
       body: BlocBuilder<MemoriesCubit, MemoriesState>(
         builder: (context, state) {
@@ -88,20 +89,21 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
               onOpen: _open,
               onOpenStep: _openAdventure,
             ),
-            MemoriesEmpty() => const MessageView(
+            MemoriesEmpty() => MessageView(
               icon: Icons.photo_library_outlined,
-              title: 'Aucun souvenir pour l’instant',
-              message:
-                  'Ajoute une photo, une note ou un audio pour garder '
-                  'une trace de ta visite.',
+              title: context.tr('Aucun souvenir pour l’instant'),
+              message: context.tr(
+                'Ajoute une photo, une note ou un audio pour garder '
+                'une trace de ta visite.',
+              ),
             ),
             MemoriesError(:final message) => MessageView(
               icon: Icons.error_outline,
-              title: 'Souvenirs indisponibles',
-              message: message,
+              title: context.tr('Souvenirs indisponibles'),
+              message: context.tr(message),
               action: FilledButton(
                 onPressed: () => context.read<MemoriesCubit>().load(),
-                child: const Text('Réessayer'),
+                child: Text(context.tr('Réessayer')),
               ),
             ),
             final MemoriesLoaded loaded => Column(
@@ -148,16 +150,16 @@ class _ViewSwitch extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       child: SegmentedButton<MemoriesView>(
-        segments: const [
+        segments: [
           ButtonSegment(
             value: MemoriesView.map,
             icon: Icon(Icons.map),
-            label: Text('Carte'),
+            label: Text(context.tr('Carte')),
           ),
           ButtonSegment(
             value: MemoriesView.list,
             icon: Icon(Icons.view_list),
-            label: Text('Liste'),
+            label: Text(context.tr('Liste')),
           ),
         ],
         selected: {view},
@@ -207,9 +209,13 @@ class _MapView extends StatelessWidget {
                     Expanded(
                       child: Text(
                         hidden == 1
-                            ? '1 souvenir sans position : il est dans la liste.'
-                            : '$hidden souvenirs sans position : ils sont '
-                                  'dans la liste.',
+                            ? context.tr(
+                                '1 souvenir sans position : il est dans la liste.',
+                              )
+                            : context.tr(
+                                '{n} souvenirs sans position : ils sont dans la liste.',
+                                {'n': hidden},
+                              ),
                       ),
                     ),
                   ],

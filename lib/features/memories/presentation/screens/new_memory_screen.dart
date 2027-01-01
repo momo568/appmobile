@@ -6,10 +6,11 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/router.dart';
 import '../../../../core/services/audio_note_service.dart';
-import '../../../../core/services/game_sensors.dart';
 import '../../../../core/services/location_service.dart';
 import '../../../../core/utils/geo_utils.dart';
 import '../../../../core/error/failures.dart';
+import '../../../../core/l10n/translations.dart';
+import '../../../settings/presentation/player_location.dart';
 import '../../domain/memory.dart';
 import '../../domain/memory_locator.dart';
 import '../memories_cubit.dart';
@@ -59,7 +60,7 @@ class _NewMemoryScreenState extends State<NewMemoryScreen> {
       _locating = true;
       _positionError = null;
     });
-    final location = widget.location ?? context.read<GameSensors>().location;
+    final location = widget.location ?? playerLocation(context);
     final result = await MemoryLocator(location).locate();
     if (!mounted) return;
     setState(() {
@@ -82,8 +83,10 @@ class _NewMemoryScreenState extends State<NewMemoryScreen> {
       // Appareil photo refusé ou absent : message clair.
       if (!mounted) return;
       _showMessage(
-        "Impossible d'ouvrir l'appareil photo. Autorise-le dans les "
-        'réglages du téléphone, ou choisis une photo de la galerie.',
+        context.tr(
+          "Impossible d'ouvrir l'appareil photo. Autorise-le dans les "
+          'réglages du téléphone, ou choisis une photo de la galerie.',
+        ),
       );
     }
   }
@@ -95,7 +98,7 @@ class _NewMemoryScreenState extends State<NewMemoryScreen> {
     try {
       await context.read<MemoriesCubit>().add(_draft);
       if (!mounted) return;
-      _showMessage('Souvenir enregistré');
+      _showMessage(context.tr('Souvenir enregistré'));
       if (context.canPop()) {
         context.pop();
       } else {
@@ -104,7 +107,7 @@ class _NewMemoryScreenState extends State<NewMemoryScreen> {
     } on Failure catch (failure) {
       if (!mounted) return;
       setState(() => _saving = false);
-      _showMessage(failure.message);
+      _showMessage(context.tr(failure.message));
     }
   }
 
@@ -122,12 +125,15 @@ class _NewMemoryScreenState extends State<NewMemoryScreen> {
     final step = _draft.stepName;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Nouveau souvenir')),
+      appBar: AppBar(title: Text(context.tr('Nouveau souvenir'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           if (step != null) ...[
-            Text('Étape : $step', style: textTheme.titleMedium),
+            Text(
+              context.tr('Étape : {name}', {'name': step}),
+              style: textTheme.titleMedium,
+            ),
             const SizedBox(height: 12),
           ],
           // Photo choisie, ou zone vide.
@@ -142,7 +148,7 @@ class _NewMemoryScreenState extends State<NewMemoryScreen> {
                         Icons.add_a_photo_outlined,
                         size: 48,
                         color: colors.onSurfaceVariant,
-                        semanticLabel: 'Pas encore de photo',
+                        semanticLabel: context.tr('Pas encore de photo'),
                       ),
                     )
                   : MemoryPhoto(path: photo),
@@ -156,12 +162,16 @@ class _NewMemoryScreenState extends State<NewMemoryScreen> {
               FilledButton.tonalIcon(
                 onPressed: () => _pick(ImageSource.camera),
                 icon: const Icon(Icons.photo_camera),
-                label: Text(photo == null ? 'Prendre une photo' : 'Reprendre'),
+                label: Text(
+                  photo == null
+                      ? context.tr('Prendre une photo')
+                      : context.tr('Reprendre'),
+                ),
               ),
               OutlinedButton.icon(
                 onPressed: () => _pick(ImageSource.gallery),
                 icon: const Icon(Icons.photo_library),
-                label: const Text('Galerie'),
+                label: Text(context.tr('Galerie')),
               ),
               if (photo != null)
                 TextButton.icon(
@@ -169,14 +179,14 @@ class _NewMemoryScreenState extends State<NewMemoryScreen> {
                     () => _draft = _draft.copyWith(photoPath: () => null),
                   ),
                   icon: const Icon(Icons.delete_outline),
-                  label: const Text('Retirer'),
+                  label: Text(context.tr('Retirer')),
                 ),
             ],
           ),
           const SizedBox(height: 24),
           TextField(
-            decoration: const InputDecoration(
-              labelText: 'Titre (facultatif)',
+            decoration: InputDecoration(
+              labelText: context.tr('Titre (facultatif)'),
               border: OutlineInputBorder(),
             ),
             textCapitalization: TextCapitalization.sentences,
@@ -186,9 +196,9 @@ class _NewMemoryScreenState extends State<NewMemoryScreen> {
           ),
           const SizedBox(height: 8),
           TextField(
-            decoration: const InputDecoration(
-              labelText: 'Note',
-              hintText: 'Ce que tu as vu, ressenti…',
+            decoration: InputDecoration(
+              labelText: context.tr('Note'),
+              hintText: context.tr('Ce que tu as vu, ressenti…'),
               border: OutlineInputBorder(),
               alignLabelWithHint: true,
             ),
@@ -220,7 +230,7 @@ class _NewMemoryScreenState extends State<NewMemoryScreen> {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                'Ajoute au moins une photo, une note ou un audio.',
+                context.tr('Ajoute au moins une photo, une note ou un audio.'),
                 style: textTheme.bodyMedium?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
@@ -233,7 +243,7 @@ class _NewMemoryScreenState extends State<NewMemoryScreen> {
               minimumSize: const Size.fromHeight(52),
             ),
             icon: const Icon(Icons.check),
-            label: const Text('Enregistrer le souvenir'),
+            label: Text(context.tr('Enregistrer le souvenir')),
           ),
         ],
       ),
@@ -264,11 +274,14 @@ class _PositionLine extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final current = position;
     final text = switch ((current, locating)) {
-      (_, true) => 'Recherche de ta position…',
+      (_, true) => context.tr('Recherche de ta position…'),
       (null, false) =>
-        'Pas de position : le souvenir ne sera pas sur la carte.',
+        context.tr('Pas de position : le souvenir ne sera pas sur la carte.'),
       (final LatLon p, false) =>
-        'Position : ${p.lat.toStringAsFixed(4)}, ${p.lon.toStringAsFixed(4)}',
+        context.tr('Position : {lat}, {lon}', {
+          'lat': p.lat.toStringAsFixed(4),
+          'lon': p.lon.toStringAsFixed(4),
+        }),
     };
 
     return Column(
@@ -296,7 +309,7 @@ class _PositionLine extends StatelessWidget {
           Semantics(
             liveRegion: true,
             child: Text(
-              message,
+              context.tr(message),
               style: textTheme.bodyMedium?.copyWith(color: colors.error),
             ),
           ),
@@ -306,13 +319,13 @@ class _PositionLine extends StatelessWidget {
           TextButton.icon(
             onPressed: locating ? null : onLocate,
             icon: const Icon(Icons.my_location),
-            label: const Text('Ajouter ma position'),
+            label: Text(context.tr('Ajouter ma position')),
           )
         else
           TextButton.icon(
             onPressed: onRemove,
             icon: const Icon(Icons.location_disabled),
-            label: const Text('Retirer la position'),
+            label: Text(context.tr('Retirer la position')),
           ),
       ],
     );

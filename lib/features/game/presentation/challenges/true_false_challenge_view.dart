@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../adventures/domain/entities/challenge.dart';
 import 'widgets/answer_feedback.dart';
 import 'widgets/answer_status.dart';
@@ -70,7 +71,7 @@ class _TrueFalseChallengeViewState extends State<TrueFalseChallengeView> {
           if (!choice) const SizedBox(height: 12),
           ChoiceTile(
             badge: Icon(choice ? Icons.thumb_up_alt : Icons.thumb_down_alt),
-            label: choice ? 'Vrai' : 'Faux',
+            label: choice ? context.tr('Vrai') : context.tr('Faux'),
             status: _statusOf(choice),
             onTap: picked == null ? () => _pick(choice) : null,
           ),

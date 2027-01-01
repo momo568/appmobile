@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/translations.dart';
 import '../services/torch_service.dart';
 import 'torch_toggle.dart';
 
@@ -49,8 +50,12 @@ class _TorchButtonState extends State<TorchButton> {
       // switch exhaustif sur l'enum : un message clair pour chaque échec.
       final message = switch (result) {
         TorchResult.on => null,
-        TorchResult.unavailable => 'Pas de lampe torche sur ce téléphone.',
-        TorchResult.busy => 'Lampe indisponible : la caméra est déjà utilisée.',
+        TorchResult.unavailable => context.tr(
+          'Pas de lampe torche sur ce téléphone.',
+        ),
+        TorchResult.busy => context.tr(
+          'Lampe indisponible : la caméra est déjà utilisée.',
+        ),
       };
       if (message == null) {
         setState(() => _isOn = true);

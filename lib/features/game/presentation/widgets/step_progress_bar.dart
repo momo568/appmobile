@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../../core/theme/kenz_colors.dart';
 
 /// Barre de progression des étapes : un segment par étape.
@@ -24,7 +25,10 @@ class StepProgressBar extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final gold = context.kenzColors.gold;
     return Semantics(
-      label: 'Étape ${currentIndex + 1} sur $stepCount',
+      label: context.tr('Étape {n} sur {total}', {
+        'n': currentIndex + 1,
+        'total': stepCount,
+      }),
       excludeSemantics: true,
       child: Row(
         children: [

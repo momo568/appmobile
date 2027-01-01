@@ -37,6 +37,8 @@ dependencies:
   vibration: ^3.3.0
   # Partage du certificat (écran du trésor)
   share_plus: ^13.3.1
+  # Certificat d'explorateur en PDF (A4, à imprimer).
+  pdf: ^3.13.1
   # Reconnaissance vocale (défi voix)
   speech_to_text: ^7.5.0
   # Niveau sonore du micro (défi son)
@@ -71,4 +73,5 @@ flutter:
   assets:
     - assets/data/
     - assets/images/sbeitla/
+    - assets/images/sfax/
     - assets/sounds/

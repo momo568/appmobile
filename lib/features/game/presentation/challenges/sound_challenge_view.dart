@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../../core/services/sound_recorder_service.dart';
 import '../../../adventures/domain/entities/challenge.dart';
 import 'widgets/answer_feedback.dart';
@@ -82,8 +83,10 @@ class _SoundChallengeViewState extends State<SoundChallengeView> {
     if (!granted) {
       setState(
         () => _micMessage =
-            'Micro refusé : autorise le micro dans les réglages du '
-            'téléphone pour relever ce défi.',
+            context.tr(
+              'Micro refusé : autorise le micro dans les réglages du '
+              'téléphone pour relever ce défi.',
+            ),
       );
       return;
     }
@@ -125,9 +128,10 @@ class _SoundChallengeViewState extends State<SoundChallengeView> {
       _recorded = Duration.zero;
       _level = 0;
       _peak = 0;
-      _micMessage =
-          'Micro indisponible : il est peut-être utilisé par une autre '
-          'application. Ferme-la, puis réessaie.';
+      _micMessage = context.tr(
+        'Micro indisponible : il est peut-être utilisé par une autre '
+        'application. Ferme-la, puis réessaie.',
+      );
     });
   }
 
@@ -142,10 +146,12 @@ class _SoundChallengeViewState extends State<SoundChallengeView> {
       _recording = false;
       _status = correct ? AnswerStatus.correct : AnswerStatus.wrong;
       _wrongMessage = _recorded < challenge.requiredDuration
-          ? 'Trop court : il faut au moins '
-                '${challenge.requiredDuration.inSeconds} secondes.'
-          : 'Pas assez fort : vise au moins '
-                '${challenge.minDecibels.round()} dB.';
+          ? context.tr('Trop court : il faut au moins {n} secondes.', {
+              'n': challenge.requiredDuration.inSeconds,
+            })
+          : context.tr('Pas assez fort : vise au moins {n} dB.', {
+              'n': challenge.minDecibels.round(),
+            });
     });
     if (correct) {
       widget.onSolved();
@@ -168,22 +174,28 @@ class _SoundChallengeViewState extends State<SoundChallengeView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Fais du bruit pendant au moins $seconds secondes, avec un pic '
-          'à $target dB : chante, récite ou applaudis !',
+          context.tr(
+            'Fais du bruit pendant au moins {seconds} secondes, avec un pic '
+            'à {target} dB : chante, récite ou applaudis !',
+            {'seconds': seconds, 'target': target},
+          ),
           style: textTheme.bodyLarge,
         ),
         const SizedBox(height: 16),
         _Gauge(
-          label: 'Temps',
-          valueText: '${_recorded.inSeconds} s / $seconds s',
+          label: context.tr('Temps'),
+          valueText: context.words('${_recorded.inSeconds} s / $seconds s'),
           progress: challenge.progress(_recorded),
           color: colorScheme.primary,
         ),
         const SizedBox(height: 12),
         _Gauge(
-          label: 'Volume',
-          valueText:
-              '${_level.round()} dB · pic ${_peak.round()} dB / $target dB',
+          label: context.tr('Volume'),
+          valueText: context.tr('{level} dB · pic {peak} dB / {target} dB', {
+            'level': _level.round(),
+            'peak': _peak.round(),
+            'target': target,
+          }),
           // Barre de 0 à 100 dB.
           progress: (_level / 100).clamp(0, 1),
           color: reachedPeak ? colorScheme.primary : colorScheme.tertiary,
@@ -203,13 +215,13 @@ class _SoundChallengeViewState extends State<SoundChallengeView> {
           OutlinedButton.icon(
             onPressed: _finish,
             icon: const Icon(Icons.stop),
-            label: const Text('Arrêter'),
+            label: Text(context.tr('Arrêter')),
           )
         else
           FilledButton.icon(
             onPressed: answered ? null : _start,
             icon: const Icon(Icons.mic),
-            label: const Text('Commencer l’enregistrement'),
+            label: Text(context.tr('Commencer l’enregistrement')),
           ),
         AnswerFeedback(status: _status, wrongMessage: _wrongMessage),
       ],

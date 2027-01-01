@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../../core/services/game_sensors.dart';
 import '../../../adventures/domain/entities/challenge.dart';
 import '../../../adventures/presentation/step_type_ui.dart';
@@ -47,8 +48,11 @@ class ChallengeStepView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Align(
-              alignment: Alignment.centerLeft,
-              child: Chip(avatar: Icon(type.icon), label: Text(type.label)),
+              alignment: AlignmentDirectional.centerStart,
+              child: Chip(
+                avatar: Icon(type.icon),
+                label: Text(context.tr(type.label)),
+              ),
             ),
             const SizedBox(height: 12),
             RiddleCard(riddle: state.step.riddle),
@@ -72,7 +76,7 @@ class ChallengeStepView extends StatelessWidget {
                   minimumSize: const Size.fromHeight(48),
                 ),
                 icon: const Icon(Icons.lightbulb_outline),
-                label: Text('Indice · ${state.hintsLeft}'),
+                label: Text(context.tr('Indice · {n}', {'n': state.hintsLeft})),
                 onPressed: cubit.useHint,
               ),
               const SizedBox(height: 16),

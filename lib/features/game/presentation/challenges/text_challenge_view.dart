@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../adventures/domain/entities/challenge.dart';
 import 'widgets/answer_input_view.dart';
 
@@ -20,8 +21,8 @@ class TextChallengeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnswerInputView(
-      label: 'Ta réponse',
-      hint: 'Un mot suffit',
+      label: context.tr('Ta réponse'),
+      hint: context.tr('Un mot suffit'),
       accepts: challenge.accepts,
       onSolved: onSolved,
       onFailed: onFailed,

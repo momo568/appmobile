@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/l10n/app_language.dart';
 import '../domain/setting_switch.dart';
 import '../domain/settings_repository.dart';
 import '../domain/theme_preference.dart';
@@ -17,6 +18,8 @@ class SettingsCubit extends Cubit<SettingsState> {
           soundsEnabled: _repository.loadSwitch(SettingSwitch.sounds),
           vibrationsEnabled: _repository.loadSwitch(SettingSwitch.vibrations),
           demoMode: _repository.loadSwitch(SettingSwitch.demoMode),
+          language: _repository.loadLanguage(),
+          playerName: _repository.loadPlayerName(),
         ),
       );
 
@@ -40,5 +43,24 @@ class SettingsCubit extends Cubit<SettingsState> {
       SettingSwitch.demoMode => state.copyWith(demoMode: value),
     });
     await _repository.saveSwitch(setting, value);
+  }
+
+  /// Change la langue de l'interface et des énigmes.
+  ///
+  /// On sauvegarde **avant** d'émettre : la liste des aventures se recharge
+  /// dès le nouvel état, et elle doit lire la nouvelle langue.
+  Future<void> changeLanguage(AppLanguage language) async {
+    if (language == state.language) return;
+    await _repository.saveLanguage(language);
+    if (isClosed) return;
+    emit(state.copyWith(language: language));
+  }
+
+  /// Garde le nom écrit sur le certificat.
+  Future<void> changePlayerName(String name) async {
+    final trimmed = name.trim();
+    if (trimmed == state.playerName) return;
+    emit(state.copyWith(playerName: trimmed));
+    await _repository.savePlayerName(trimmed);
   }
 }

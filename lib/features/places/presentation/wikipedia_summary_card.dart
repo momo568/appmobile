@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/l10n/translations.dart';
 import '../../../core/widgets/card_header.dart';
 import '../domain/place.dart';
 import '../domain/place_repository.dart';
@@ -32,7 +33,7 @@ class WikipediaSummaryCard extends StatelessWidget {
               PlaceLoading() => const _LoadingView(),
               PlaceLoaded(:final place) => _PlaceView(place: place),
               PlaceError(:final message) => _ErrorView(
-                message: message,
+                message: context.tr(message),
                 onRetry: () => context.read<PlaceCubit>().load(wikiTitle),
               ),
             },
@@ -48,11 +49,11 @@ class _LoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
+    return Padding(
       padding: EdgeInsets.all(8),
       child: Center(
         child: CircularProgressIndicator(
-          semanticsLabel: 'Chargement du résumé Wikipédia',
+          semanticsLabel: context.tr('Chargement du résumé Wikipédia'),
         ),
       ),
     );
@@ -84,7 +85,7 @@ class _PlaceViewState extends State<_PlaceView> {
       children: [
         CardHeader(
           icon: Icons.menu_book_outlined,
-          title: 'À propos de ${place.title}',
+          title: context.tr('À propos de {title}', {'title': place.title}),
         ),
         const SizedBox(height: 12),
         Row(
@@ -111,13 +112,15 @@ class _PlaceViewState extends State<_PlaceView> {
           children: [
             Expanded(
               child: Text(
-                'Source : Wikipédia (CC BY-SA)',
+                context.tr('Source : Wikipédia (CC BY-SA)'),
                 style: textTheme.bodySmall?.copyWith(color: mutedColor),
               ),
             ),
             TextButton(
               onPressed: () => setState(() => _expanded = !_expanded),
-              child: Text(_expanded ? 'Réduire' : 'Lire la suite'),
+              child: Text(
+                _expanded ? context.tr('Réduire') : context.tr('Lire la suite'),
+              ),
             ),
           ],
         ),
@@ -151,7 +154,7 @@ class _Thumbnail extends StatelessWidget {
             : Image.network(
                 imageUrl,
                 fit: BoxFit.cover,
-                semanticLabel: 'Photo : $title',
+                semanticLabel: context.tr('Photo : {name}', {'name': title}),
                 // Pas d'image (hors connexion) : l'icône la remplace.
                 errorBuilder: (_, _, _) => placeholder,
               ),
@@ -171,13 +174,16 @@ class _ErrorView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const CardHeader(icon: Icons.menu_book_outlined, title: 'À propos'),
+        CardHeader(
+          icon: Icons.menu_book_outlined,
+          title: context.tr('À propos'),
+        ),
         const SizedBox(height: 8),
         Text(message),
         TextButton.icon(
           onPressed: onRetry,
           icon: const Icon(Icons.refresh),
-          label: const Text('Réessayer'),
+          label: Text(context.tr('Réessayer')),
         ),
       ],
     );

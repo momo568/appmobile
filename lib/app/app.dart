@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/l10n/app_language.dart';
+import '../core/l10n/translations.dart';
 import '../core/services/game_sensors.dart';
 import '../features/adventures/domain/repositories/adventure_repository.dart';
 import '../features/game/domain/progress_repository.dart';
@@ -122,9 +124,11 @@ class _KenzAppState extends State<KenzApp> {
           ),
         ],
         child: BlocBuilder<SettingsCubit, SettingsState>(
-          // On reconstruit MaterialApp seulement si le thème change.
+          // On reconstruit MaterialApp seulement si le thème ou la langue
+          // change.
           buildWhen: (previous, current) =>
-              previous.themePreference != current.themePreference,
+              previous.themePreference != current.themePreference ||
+              previous.language != current.language,
           builder: (context, settings) {
             return MaterialApp.router(
               title: 'Kenz',
@@ -132,10 +136,16 @@ class _KenzAppState extends State<KenzApp> {
               theme: AppTheme.light,
               darkTheme: AppTheme.dark,
               themeMode: settings.themePreference.themeMode,
-              // Interface en français, y compris les textes de Material.
-              locale: const Locale('fr'),
-              supportedLocales: const [Locale('fr')],
-              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              // Langue choisie dans les réglages (et pas celle du
+              // téléphone), y compris pour les textes de Material.
+              locale: settings.language.locale,
+              supportedLocales: [
+                for (final language in AppLanguage.values) language.locale,
+              ],
+              localizationsDelegates: [
+                TranslationsDelegate(settings.language),
+                ...GlobalMaterialLocalizations.delegates,
+              ],
               routerConfig: _router,
             );
           },

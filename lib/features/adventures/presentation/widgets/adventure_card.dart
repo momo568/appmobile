@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../domain/entities/adventure.dart';
 import '../adventure_formatters.dart';
 import 'adventure_cover.dart';
@@ -17,18 +18,25 @@ class AdventureCard extends StatelessWidget {
   final VoidCallback onTap;
 
   /// Phrase lue par le lecteur d'écran (TalkBack) à la place du contenu.
-  String get semanticLabel =>
-      '${adventure.title}. ${adventure.city}, ${adventure.governorate}. '
-      'Difficulté : ${adventure.difficulty.label}. '
-      'Durée : ${formatDuration(adventure.durationMinutes)}. '
-      '${pluralize(adventure.stepCount, 'étape', 'étapes')}.';
+  String _semanticLabel(BuildContext context) => context.tr(
+    '{title}. {place}. Difficulté : {difficulty}. '
+    'Durée : {duration}. {steps}.',
+    {
+      'title': adventure.title,
+      // Virgule : une petite pause pour le lecteur d'écran.
+      'place': adventure.place.replaceAll(' ·', ','),
+      'difficulty': context.tr(adventure.difficulty.label),
+      'duration': context.minutes(adventure.durationMinutes),
+      'steps': context.count(adventure.stepCount, 'étape', 'étapes'),
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return Semantics(
       button: true,
-      label: semanticLabel,
+      label: _semanticLabel(context),
       excludeSemantics: true,
       onTap: onTap,
       child: Card(
@@ -44,9 +52,9 @@ class AdventureCard extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     AdventureCover(adventure: adventure),
-                    Positioned(
+                    PositionedDirectional(
                       top: 14,
-                      left: 14,
+                      start: 14,
                       child: DifficultyBadge(difficulty: adventure.difficulty),
                     ),
                   ],

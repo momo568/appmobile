@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/l10n/translations.dart';
 import 'answer_status.dart';
 
 /// Une réponse à toucher (quiz, vrai / faux).
@@ -34,8 +35,12 @@ class ChoiceTile extends StatelessWidget {
       selected: status != AnswerStatus.pending,
       label: switch (status) {
         AnswerStatus.pending => label,
-        AnswerStatus.correct => '$label, bonne réponse',
-        AnswerStatus.wrong => '$label, mauvaise réponse',
+        AnswerStatus.correct => context.tr('{label}, bonne réponse', {
+          'label': label,
+        }),
+        AnswerStatus.wrong => context.tr('{label}, mauvaise réponse', {
+          'label': label,
+        }),
       },
       excludeSemantics: true,
       onTap: onTap,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../adventures/domain/entities/challenge.dart';
 import '../../domain/image_tap_rules.dart';
 import 'widgets/answer_feedback.dart';
@@ -65,7 +66,7 @@ class _ImageTapChallengeViewState extends State<ImageTapChallengeView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Touche la photo au bon endroit.',
+          context.tr('Touche la photo au bon endroit.'),
           style: Theme.of(context).textTheme.titleMedium,
           textAlign: TextAlign.center,
         ),
@@ -78,9 +79,10 @@ class _ImageTapChallengeViewState extends State<ImageTapChallengeView> {
               builder: (context, constraints) {
                 final size = constraints.biggest;
                 return Semantics(
-                  label:
-                      'Photo à toucher : touche la zone qui répond '
-                      'à l’énigme',
+                  label: context.tr(
+                    'Photo à toucher : touche la zone qui répond '
+                    'à l’énigme',
+                  ),
                   image: true,
                   child: GestureDetector(
                     key: ImageTapChallengeView.imageKey,
@@ -159,7 +161,9 @@ class _TapMarker extends StatelessWidget {
         child: Icon(
           correct ? Icons.check : Icons.close,
           color: correct ? scheme.onPrimary : scheme.onError,
-          semanticLabel: correct ? 'Bonne zone' : 'Mauvaise zone',
+          semanticLabel: correct
+              ? context.tr('Bonne zone')
+              : context.tr('Mauvaise zone'),
         ),
       ),
     );

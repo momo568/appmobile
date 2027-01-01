@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/l10n/app_language.dart';
+import '../../../core/l10n/translations.dart';
 import '../domain/setting_switch.dart';
 import '../domain/theme_preference.dart';
 import 'settings_cubit.dart';
@@ -15,14 +17,16 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Réglages')),
+      appBar: AppBar(title: Text(context.tr('Réglages'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          const _LanguageChoice(),
+          const SizedBox(height: 24),
           Semantics(
             header: true,
             child: Text(
-              'Thème',
+              context.tr('Thème'),
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
@@ -37,7 +41,7 @@ class SettingsScreen extends StatelessWidget {
                   for (final preference in ThemePreference.values)
                     ButtonSegment(
                       value: preference,
-                      label: Text(preference.label),
+                      label: Text(context.tr(preference.label)),
                       icon: Icon(preference.icon),
                     ),
                 ],
@@ -48,10 +52,13 @@ class SettingsScreen extends StatelessWidget {
               );
             },
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 24),
           Semantics(
             header: true,
-            child: Text('Jeu', style: Theme.of(context).textTheme.titleMedium),
+            child: Text(
+              context.tr('Jeu'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
           ),
           const SizedBox(height: 4),
           // Un interrupteur par valeur de l'enum (sons, vibrations, démo).
@@ -63,8 +70,8 @@ class SettingsScreen extends StatelessWidget {
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       secondary: Icon(setting.icon),
-                      title: Text(setting.label),
-                      subtitle: Text(setting.description),
+                      title: Text(context.tr(setting.label)),
+                      subtitle: Text(context.tr(setting.description)),
                       value: state.isOn(setting),
                       onChanged: (value) =>
                           context.read<SettingsCubit>().toggle(setting, value),
@@ -75,6 +82,43 @@ class SettingsScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Choix de la langue : une puce par langue, écrite dans sa propre langue.
+class _LanguageChoice extends StatelessWidget {
+  const _LanguageChoice();
+
+  @override
+  Widget build(BuildContext context) {
+    final current = context.select(
+      (SettingsCubit cubit) => cubit.state.language,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            context.tr('Langue'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final language in AppLanguage.values)
+              ChoiceChip(
+                label: Text(language.label),
+                selected: language == current,
+                onSelected: (_) =>
+                    context.read<SettingsCubit>().changeLanguage(language),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

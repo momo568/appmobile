@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../cubit/game_cubit.dart';
 
 /// Bandeau d'attente après une mauvaise réponse (règle 5).
@@ -14,7 +15,9 @@ class CooldownBanner extends StatelessWidget {
     final total = GameCubit.cooldown.inSeconds;
     return Semantics(
       liveRegion: true,
-      label: 'Mauvaise réponse. Réessaie dans $secondsLeft secondes.',
+      label: context.tr('Mauvaise réponse. Réessaie dans {n} secondes.', {
+        'n': secondsLeft,
+      }),
       excludeSemantics: true,
       child: Card(
         color: colorScheme.errorContainer,
@@ -32,7 +35,9 @@ class CooldownBanner extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Mauvaise réponse. Réessaie dans $secondsLeft s.',
+                      context.tr('Mauvaise réponse. Réessaie dans {n} s.', {
+                        'n': secondsLeft,
+                      }),
                       style: TextStyle(
                         color: colorScheme.onErrorContainer,
                         fontWeight: FontWeight.w600,

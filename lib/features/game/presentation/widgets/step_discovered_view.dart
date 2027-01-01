@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../../core/theme/kenz_colors.dart';
 import '../cubit/game_cubit.dart';
 import '../cubit/game_state.dart';
@@ -29,7 +30,9 @@ class StepDiscoveredView extends StatelessWidget {
               child: Image.asset(
                 'assets/$photo',
                 fit: BoxFit.cover,
-                semanticLabel: 'Photo : ${step.name}',
+                semanticLabel: context.tr('Photo : {name}', {
+                  'name': step.name,
+                }),
                 errorBuilder: (context, error, stackTrace) => ColoredBox(
                   color: Theme.of(context).colorScheme.primaryContainer,
                   child: const Icon(Icons.account_balance, size: 64),
@@ -40,7 +43,10 @@ class StepDiscoveredView extends StatelessWidget {
           if (credit != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text('Photo : $credit', style: textTheme.bodySmall),
+              child: Text(
+                context.tr('Photo : {name}', {'name': credit}),
+                style: textTheme.bodySmall,
+              ),
             ),
           const SizedBox(height: 16),
         ],
@@ -55,7 +61,11 @@ class StepDiscoveredView extends StatelessWidget {
           // Icône après le texte, comme sur la maquette.
           iconAlignment: IconAlignment.end,
           icon: Icon(state.isLastStep ? Icons.lock_open : Icons.arrow_forward),
-          label: Text(state.isLastStep ? 'Ouvrir le trésor' : 'Continuer'),
+          label: Text(
+            state.isLastStep
+                ? context.tr('Ouvrir le trésor')
+                : context.tr('Continuer'),
+          ),
           onPressed: () => context.read<GameCubit>().continueAfterDiscovery(),
         ),
       ],
@@ -69,10 +79,10 @@ class _WinCard extends StatelessWidget {
 
   final GameStepDiscovered state;
 
-  String get _hintsText => switch (state.hintsUsed) {
-    0 => 'aucun indice utilisé',
-    1 => '1 indice utilisé',
-    final count => '$count indices utilisés',
+  String _hintsText(BuildContext context) => switch (state.hintsUsed) {
+    0 => context.tr('aucun indice utilisé'),
+    1 => context.tr('1 indice utilisé'),
+    final count => context.tr('{n} indices utilisés', {'n': count}),
   };
 
   @override
@@ -80,8 +90,10 @@ class _WinCard extends StatelessWidget {
     final colors = context.kenzColors;
     final letter = state.step.letter;
     final title = letter == null
-        ? 'Bravo ! Étape réussie'
-        : 'Bravo ! Tu gagnes la lettre $letter';
+        ? context.tr('Bravo ! Étape réussie')
+        : context.tr('Bravo ! Tu gagnes la lettre {letter}', {
+            'letter': letter,
+          });
     return Semantics(
       liveRegion: true,
       child: Container(
@@ -127,7 +139,10 @@ class _WinCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '+${state.pointsEarned} points · $_hintsText',
+                    context.tr('+{points} points · {hints}', {
+                      'points': state.pointsEarned,
+                      'hints': _hintsText(context),
+                    }),
                     style: TextStyle(color: colors.onGoldContainer),
                   ),
                 ],

@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+import '../../../../core/l10n/translations.dart';
 
 /// Boussole du jeu : la flèche orange montre la direction du lieu.
 ///
@@ -33,6 +36,8 @@ class _CompassViewState extends State<CompassView>
   // flèche (vers le lieu), animés de leur ancienne à leur nouvelle valeur.
   late Tween<double> _dial = Tween(begin: _dialTarget, end: _dialTarget);
   late Tween<double> _arrow = Tween(begin: _arrowTarget, end: _arrowTarget);
+
+  static const _cardinals = ['N', 'E', 'S', 'O'];
 
   double get _dialTarget => -(widget.heading ?? 0);
   double get _arrowTarget => (widget.bearing ?? 0) - (widget.heading ?? 0);
@@ -68,6 +73,7 @@ class _CompassViewState extends State<CompassView>
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final hasArrow = widget.bearing != null;
+    final cardinals = [for (final letter in _cardinals) context.tr(letter)];
     return AspectRatio(
       aspectRatio: 1,
       // AnimatedBuilder : seul le dessin est refait à chaque image.
@@ -82,6 +88,7 @@ class _CompassViewState extends State<CompassView>
             north: colorScheme.primary,
             letters: colorScheme.onSurfaceVariant,
             centre: colorScheme.primary,
+            cardinals: cardinals,
           ),
         ),
       ),
@@ -99,6 +106,7 @@ class _CompassPainter extends CustomPainter {
     required this.north,
     required this.letters,
     required this.centre,
+    required this.cardinals,
   });
 
   final double dialDegrees;
@@ -108,6 +116,9 @@ class _CompassPainter extends CustomPainter {
   final Color north;
   final Color letters;
   final Color centre;
+
+  /// Nord, est, sud, ouest : « N E S O » en français.
+  final List<String> cardinals;
 
   static const _arrowStart = Color(0xFFF08A3C);
   static const _arrowEnd = Color(0xFFE4572E);
@@ -132,7 +143,6 @@ class _CompassPainter extends CustomPainter {
     );
 
     // Lettres : le cadran tourne pour que « N » montre le vrai nord.
-    const cardinals = ['N', 'E', 'S', 'O'];
     for (var index = 0; index < 4; index++) {
       final angle = _radians(dialDegrees + index * 90);
       final position =
@@ -202,5 +212,6 @@ class _CompassPainter extends CustomPainter {
   bool shouldRepaint(_CompassPainter oldDelegate) =>
       oldDelegate.dialDegrees != dialDegrees ||
       oldDelegate.arrowDegrees != arrowDegrees ||
-      oldDelegate.face != face;
+      oldDelegate.face != face ||
+      !listEquals(oldDelegate.cardinals, cardinals);
 }

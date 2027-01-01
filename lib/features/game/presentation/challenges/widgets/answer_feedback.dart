@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/l10n/translations.dart';
 import 'answer_status.dart';
 
 /// Message sous un défi : « Bonne réponse ! » ou « Ce n'est pas ça ».
@@ -19,8 +20,14 @@ class AnswerFeedback extends StatelessWidget {
   Widget build(BuildContext context) {
     final message = switch (status) {
       AnswerStatus.pending => null,
-      AnswerStatus.correct => (Icons.celebration, 'Bonne réponse !'),
-      AnswerStatus.wrong => (Icons.close, wrongMessage ?? "Ce n'est pas ça…"),
+      AnswerStatus.correct => (
+        Icons.celebration,
+        context.tr('Bonne réponse !'),
+      ),
+      AnswerStatus.wrong => (
+        Icons.close,
+        wrongMessage ?? context.tr("Ce n'est pas ça…"),
+      ),
     };
     final colors = status.colors(Theme.of(context).colorScheme);
 

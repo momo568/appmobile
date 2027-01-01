@@ -24,3 +24,17 @@ le crédit sous chaque photo.
 | `fortin-byzantin.jpg` | Étape 11 | Dennis G. Jarvis | CC BY-SA 2.0 | [Sbeitla Byzantine Fort](https://commons.wikimedia.org/wiki/File:Sbeitla_Byzantine_Fort.jpg) |
 | `theatre.jpg` | Étape 12 | Dennis G. Jarvis | CC BY-SA 2.0 | [Sbeitla Theatre](https://commons.wikimedia.org/wiki/File:Sbeitla_Theatre.jpg) |
 | `pont-aqueduc.jpg` | Étape 13 | Royonx | CC BY-SA 3.0 | [SBEITLA aqueduc 08](https://commons.wikimedia.org/wiki/File:SBEITLA_aqueduc_08.JPG) |
+
+## Sfax (`sfax/`)
+
+| Fichier | Sert à | Auteur | Licence | Page d'origine |
+|---|---|---|---|---|
+| `cover.jpg` | Couverture, étape 8 | Hamed Gamaoun | CC BY-SA 4.0 | [City walls of Sfax](https://commons.wikimedia.org/wiki/File:City_walls_of_Sfax.jpg) |
+| `bab-diwan.jpg` | Étape 1 | Noomen9 | CC BY-SA 4.0 | [Bab diwan (74539)](https://commons.wikimedia.org/wiki/File:Bab_diwan_(74539).jpg) |
+| `borj-ennar.jpg` | Étape 2 | Houssem Abida | CC BY-SA 4.0 | [Borj Ennar](https://commons.wikimedia.org/wiki/File:Borj_Ennar.jpg) |
+| `kasbah.jpg` | Étape 3 | Csisc | CC BY-SA 4.0 | [Entrée casbah medina sfax](https://commons.wikimedia.org/wiki/File:Entr%C3%A9e_casbah_medina_sfax.jpg) |
+| `grande-mosquee.jpg` | Étape 4 | Noomen9 | CC BY-SA 4.0 | [Grande mosquée de sfax](https://commons.wikimedia.org/wiki/File:Grande_mosqu%C3%A9e_de_sfax.jpg) |
+| `dar-jellouli.jpg` | Étape 5 et défi puzzle | daly3d abd | CC BY 2.0 | [Dar Jallouli Patio](https://commons.wikimedia.org/wiki/File:Dar_Jallouli_Patio.jpg) |
+| `fondouk.jpg` | Étape 6 | Mohamed Mseddi | CC BY-SA 4.0 | [Fondouk Haddadine 7](https://commons.wikimedia.org/wiki/File:Fondouk_Haddadine_7.jpg) |
+| `bab-jebli.jpg` | Étape 7 | Archimouda | CC BY-SA 4.0 | [Bab Jebli - Sfax -4- باب الجبلي](https://commons.wikimedia.org/wiki/File:Bab_Jebli_-_Sfax_-4-_%D8%A8%D8%A7%D8%A8_%D8%A7%D9%84%D8%AC%D8%A8%D9%84%D9%8A.jpg) |
+| `bab-diwan-soir.jpg` | Étape 9 | Noomen9 | CC BY-SA 4.0 | [Bab diwan (50180)](https://commons.wikimedia.org/wiki/File:Bab_diwan_(50180).jpg) |

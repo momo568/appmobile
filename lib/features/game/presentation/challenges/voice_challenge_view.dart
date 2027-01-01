@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../../core/services/speech_service.dart';
 import '../../../adventures/domain/entities/challenge.dart';
 import 'widgets/answer_feedback.dart';
@@ -110,7 +111,9 @@ class _VoiceChallengeViewState extends State<VoiceChallengeView> {
     } else {
       setState(() {
         _listening = false;
-        _info = "Je n'ai rien entendu. Appuie sur le micro et réessaie.";
+        _info = context.tr(
+          "Je n'ai rien entendu. Appuie sur le micro et réessaie.",
+        );
       });
     }
   }
@@ -137,7 +140,7 @@ class _VoiceChallengeViewState extends State<VoiceChallengeView> {
         children: [
           if (_micUnavailable) const _MicUnavailableNote(),
           AnswerInputView(
-            label: 'Ta réponse',
+            label: context.tr('Ta réponse'),
             accepts: widget.challenge.accepts,
             onSolved: widget.onSolved,
             onFailed: widget.onFailed,
@@ -149,8 +152,8 @@ class _VoiceChallengeViewState extends State<VoiceChallengeView> {
     final textTheme = Theme.of(context).textTheme;
     final answered = _status != AnswerStatus.pending;
     final message = _listening
-        ? 'Je t’écoute…'
-        : (_info ?? 'Appuie sur le micro et dis ta réponse.');
+        ? context.tr('Je t’écoute…')
+        : (_info ?? context.tr('Appuie sur le micro et dis ta réponse.'));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -188,7 +191,7 @@ class _VoiceChallengeViewState extends State<VoiceChallengeView> {
               ? null
               : () => setState(() => _typing = true),
           icon: const Icon(Icons.keyboard),
-          label: const Text('Taper la réponse'),
+          label: Text(context.tr('Taper la réponse')),
         ),
       ],
     );
@@ -212,7 +215,7 @@ class _MicButton extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: onPressed != null,
-      label: listening ? 'Arrêter l’écoute' : 'Parler',
+      label: listening ? context.tr('Arrêter l’écoute') : context.tr('Parler'),
       excludeSemantics: true,
       onTap: onPressed,
       child: AnimatedContainer(
@@ -271,8 +274,10 @@ class _MicUnavailableNote extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Micro indisponible ou refusé. Tu peux autoriser le micro '
-              'dans les réglages du téléphone, ou taper ta réponse.',
+              context.tr(
+                'Micro indisponible ou refusé. Tu peux autoriser le micro '
+                'dans les réglages du téléphone, ou taper ta réponse.',
+              ),
               style: TextStyle(color: colorScheme.onSecondaryContainer),
             ),
           ),

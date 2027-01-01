@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../adventures/domain/entities/challenge.dart';
 import '../../domain/puzzle_board.dart';
 import 'widgets/answer_feedback.dart';
@@ -81,8 +82,10 @@ class _PuzzleChallengeViewState extends State<PuzzleChallengeView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Glisse une pièce sur une autre pour les échanger, '
-          'ou touche deux pièces l’une après l’autre.',
+          context.tr(
+            'Glisse une pièce sur une autre pour les échanger, '
+            'ou touche deux pièces l’une après l’autre.',
+          ),
           style: textTheme.titleMedium,
           textAlign: TextAlign.center,
         ),
@@ -102,6 +105,8 @@ class _PuzzleChallengeViewState extends State<PuzzleChallengeView> {
                       children: [
                         for (var row = 0; row < grid; row++)
                           Row(
+                            // Une image ne se retourne pas en arabe.
+                            textDirection: TextDirection.ltr,
                             children: [
                               for (var col = 0; col < grid; col++)
                                 _slot(row * grid + col, size),
@@ -119,7 +124,10 @@ class _PuzzleChallengeViewState extends State<PuzzleChallengeView> {
         Semantics(
           liveRegion: true,
           child: Text(
-            '${_board.piecesInPlace} pièces sur $total à leur place',
+            context.tr('{n} pièces sur {total} à leur place', {
+              'n': _board.piecesInPlace,
+              'total': total,
+            }),
             style: textTheme.titleSmall,
             textAlign: TextAlign.center,
           ),
@@ -153,9 +161,12 @@ class _PuzzleChallengeViewState extends State<PuzzleChallengeView> {
           container: true,
           button: true,
           selected: _selected == slot,
-          label:
-              'Pièce ${piece + 1}, case ${slot + 1}'
-              '${inPlace ? ', bien placée' : ''}',
+          label: context.tr(
+            inPlace
+                ? 'Pièce {piece}, case {slot}, bien placée'
+                : 'Pièce {piece}, case {slot}',
+            {'piece': piece + 1, 'slot': slot + 1},
+          ),
           onTap: () => _tapSlot(slot),
           excludeSemantics: true,
           child: GestureDetector(

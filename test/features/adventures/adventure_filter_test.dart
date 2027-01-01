@@ -55,10 +55,5 @@ void main() {
       expect(formatDuration(60), '1 h');
       expect(formatDuration(45), '45 min');
     });
-
-    test('pluralize accorde le nom', () {
-      expect(pluralize(1, 'étape', 'étapes'), '1 étape');
-      expect(pluralize(14, 'étape', 'étapes'), '14 étapes');
-    });
   });
 }

@@ -43,7 +43,7 @@ Un touriste ou un étudiant qui visite un lieu, sans compte serveur : progressio
 ## Source de données
 
 - **API Wikipédia**, gratuite et sans clé : présentation d'un lieu (résumé, photo, coordonnées) avec `https://fr.wikipedia.org/api/rest_v1/page/summary/<titre>`, par exemple `.../page/summary/Dar_Lasram`. Les requêtes envoient un en-tête User-Agent qui identifie l'application.
-- **JSON des aventures**, hébergé par le binôme sur GitHub Pages : `https://momo568.github.io/kenz-data/adventures.json` (aventures, étapes avec latitude, longitude et type de validation, énigmes, sons des quiz).
+- **JSON des aventures**, hébergé par le binôme sur GitHub Pages : `https://momo568.github.io/kenz-data/adventures.json` (aventures, étapes avec latitude, longitude et type de validation, énigmes et leurs traductions, sons des quiz).
 - **Cartes OpenStreetMap**, sans clé, affichées avec `flutter_map`.
 
 Les textes Wikipédia sont sous licence CC BY-SA : l'application cite la source sous chaque présentation.
@@ -55,11 +55,11 @@ L'application a trois onglets : Aventures, Carte et Profil.
 1. **Aventures :** liste des aventures avec image, ville, durée et difficulté.
 2. **Détail d'une aventure :** description, étapes, carte du parcours, bouton Commencer.
 3. **Jeu :** énigme en cours, distance, boussole, indices, validation (GPS, QR, quiz, photo ou son).
-4. **Trésor et certificat :** coffre qui s'ouvre, score, temps, partage.
+4. **Trésor et certificat :** coffre qui s'ouvre, score, temps, partage, certificat en PDF au nom du joueur.
 5. **Carte :** souvenirs et étapes réussies sur la carte de Tunisie.
 6. **Ajouter un souvenir :** photo, note, audio, position.
 7. **Profil :** badges, meilleurs scores, historique.
-8. **Réglages :** thème clair ou sombre, sons, vibrations.
+8. **Réglages :** langue, thème clair ou sombre, sons, vibrations.
 
 ## Besoins fonctionnels
 
@@ -101,6 +101,8 @@ L'application a trois onglets : Aventures, Carte et Profil.
 
 Publication sur Google Play en test interne · aventures en arabe et en anglais · notification quand une étape est à moins de 50 m · mode nuit avec lampe torche.
 
+Réalisés : l'application et les énigmes en français, arabe, tunisien et anglais ([annexe 7](#annexe-7--langues-et-certificat-pdf)), la notification à 50 m et la lampe torche. La publication sur Google Play reste à faire.
+
 ## Maquette
 
 Trois croquis (dossier `docs/maquettes/`) :
@@ -137,6 +139,7 @@ kenz/
 │   │   ├── router.dart            # GoRouter + StatefulShellRoute
 │   │   └── theme.dart             # Material 3, thèmes clair et sombre
 │   ├── core/
+│   │   ├── l10n/                  # textes en français, arabe, tunisien et anglais
 │   │   ├── services/              # LocationService, CompassService, AudioService…
 │   │   ├── network/               # client dio
 │   │   └── utils/                 # calcul de distance, score
@@ -194,7 +197,9 @@ L'APK est joint à la [dernière release GitHub](https://github.com/momo568/appm
 
 # Annexes
 
-## Annexe 1 · L'aventure : Le secret de Sufetula (Sbeitla)
+## Annexe 1 · Les aventures
+
+### Le secret de Sufetula (Sbeitla)
 
 L'aventure compte 14 étapes sur le site archéologique de Sbeitla. Huit étapes donnent une lettre : ensemble, elles forment le code du trésor.
 
@@ -217,9 +222,27 @@ L'aventure compte 14 étapes sur le site archéologique de Sbeitla. Huit étapes
 
 Si un lieu est fermé, une question remplace l'arrivée GPS (et le scan du QR code). Les QR codes ne seront installés sur place qu'avec l'autorisation des responsables du site.
 
+### Le secret de Taparura (médina de Sfax)
+
+Neuf étapes faciles dans la médina de Sfax, sur environ 2,3 km. Les huit premières donnent une lettre du code : Taparura, la ville antique qui existait avant la médina.
+
+| Étape | Lieu | Défi | Lettre |
+| --- | --- | --- | --- |
+| 1 | Bab Diwan | Boussole | T |
+| 2 | Borj Ennar | Quiz | A |
+| 3 | La Kasbah | Réponse écrite | P |
+| 4 | La Grande Mosquée | Vrai ou faux | A |
+| 5 | Dar Jellouli | Puzzle | R |
+| 6 | Fondouk El Haddadine | Voix | U |
+| 7 | Bab Jebli | Remettre dans l'ordre | R |
+| 8 | Les remparts | Anagramme | A |
+| 9 | Le trésor de Taparura | Code secret |  |
+
+Cette aventure a été ajoutée dans le fichier JSON, avec ses photos, sans nouvel écran : elle utilise les mêmes défis que Sbeitla. Les positions GPS viennent de Wikidata et restent à vérifier sur place. Les faits historiques viennent de Wikipédia et de la [liste indicative de l'UNESCO](https://whc.unesco.org/fr/listesindicatives/5689).
+
 ## Annexe 2 · Évolutions possibles
 
-D'autres aventures (médina de Tunis, Carthage, Djerba) pourront être ajoutées dans le fichier JSON, sans changer le code si elles utilisent les mêmes types de défis.
+D'autres aventures (médina de Tunis, Carthage, Djerba) pourront être ajoutées de la même façon si elles utilisent les mêmes types de défis.
 
 ## Annexe 3 · Carte des souvenirs et défis sonores
 
@@ -260,6 +283,7 @@ La reconnaissance automatique d'un chant d'oiseau par intelligence artificielle 
 | Notifications locales | « Étape à 50 m » | `flutter_local_notifications` |
 | Lampe torche | Aventures de nuit | `torch_light` |
 | Partage | Partager le certificat et les souvenirs | `share_plus` |
+| Fichier PDF | Certificat A4 à imprimer | `pdf` |
 | Stockage local | Progression, souvenirs, scores, hors connexion | `hive` |
 
 ## Annexe 5 · Technologies
@@ -281,4 +305,25 @@ Pas de serveur pour cette version : les aventures sont en lecture seule et tout 
 2. Activer le mode démo dans les réglages : le bouton « Avancer de 40 m » simule la marche.
 3. Arriver au musée et scanner le QR code `KENZ-SBEITLA-01`.
 4. Reprendre une partie déjà avancée, entrer le code et ouvrir le trésor.
-5. Partager le certificat, puis ajouter un souvenir et l'afficher sur la carte.
+5. Écrire son nom sur le certificat et l'enregistrer en PDF, puis ajouter un souvenir et l'afficher sur la carte.
+6. Passer l'application en arabe dans les réglages : les énigmes changent aussi, et l'écran se lit de droite à gauche.
+
+## Annexe 7 · Langues et certificat PDF
+
+### Langues
+
+| Langue | Code | Sens de lecture |
+| --- | --- | --- |
+| Français | `fr` | gauche → droite |
+| Arabe | `ar` | droite → gauche |
+| Tunisien (en lettres arabes) | `tn` | droite → gauche |
+| Anglais | `en` | gauche → droite |
+
+- **Interface :** `context.tr('Réglages')` cherche le texte français dans `lib/core/l10n/strings_*.dart`. Un texte sans traduction reste en français.
+- **Énigmes :** chaque aventure du JSON a un champ `translations`, qui contient seulement des textes. Les positions GPS, les lettres et les types de défis sont écrits une seule fois.
+- **Réponses :** les réponses de la langue choisie s'ajoutent aux réponses françaises.
+- **Wikipédia :** la présentation de la ville et les sites à proximité viennent de Wikipédia dans la langue choisie (en arabe pour le tunisien). Si elle ne connaît aucun site autour du joueur, l'application essaie les autres langues.
+
+### Certificat PDF
+
+Une aventure terminée donne un diplôme A4 en paysage : nom du joueur, aventure, code du trésor, score, temps, date et numéro. Flutter dessine le certificat, l'image est placée dans un PDF (`pdf`), puis le menu du téléphone permet de l'enregistrer, de l'imprimer ou de l'envoyer. C'est un certificat de jeu, sans valeur officielle.

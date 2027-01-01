@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kenz/core/error/failures.dart';
+import 'package:kenz/core/l10n/app_language.dart';
 import 'package:kenz/features/nearby/data/nearby_site_model.dart';
 import 'package:kenz/features/nearby/data/nearby_sites_remote_data_source.dart';
 import 'package:kenz/features/nearby/data/nearby_sites_repository_impl.dart';
@@ -34,7 +35,14 @@ const Map<String, dynamic> geosearchJson = {
 
 /// Dio qui ne va jamais sur Internet : il répond [data] (ou une erreur
 /// réseau) et garde la dernière requête dans [requests].
-Dio fakeDio(List<RequestOptions> requests, {Object? data, bool fail = false}) {
+///
+/// Avec [onlyHost], les autres Wikipédia ne connaissent aucun site.
+Dio fakeDio(
+  List<RequestOptions> requests, {
+  Object? data,
+  String? onlyHost,
+  bool fail = false,
+}) {
   final dio = Dio();
   dio.interceptors.add(
     InterceptorsWrapper(
@@ -48,7 +56,13 @@ Dio fakeDio(List<RequestOptions> requests, {Object? data, bool fail = false}) {
             ),
           );
         } else {
-          handler.resolve(Response(requestOptions: options, data: data));
+          final known = onlyHost == null || options.uri.host == onlyHost;
+          handler.resolve(
+            Response(
+              requestOptions: options,
+              data: known ? data : <String, dynamic>{},
+            ),
+          );
         }
       },
     ),
@@ -122,6 +136,41 @@ void main() {
         'Forum de Sufetula',
         'Musée de Sbeïtla',
       ]);
+    });
+
+    test('cherche d’abord dans la langue choisie', () async {
+      final requests = <RequestOptions>[];
+      final repository = NearbySitesRepositoryImpl(
+        NearbySitesRemoteDataSource(fakeDio(requests, data: geosearchJson)),
+        language: () => AppLanguage.tunisian,
+      );
+
+      final sites = await repository.around((lat: 35.2403, lon: 9.1197));
+
+      // Le tunisien lit la Wikipédia en arabe.
+      expect(requests.single.uri.host, 'ar.wikipedia.org');
+      expect(sites.first.wikiTitle, 'ar:Forum de Sufetula');
+    });
+
+    test('aucun site dans cette langue : on essaie les autres', () async {
+      final requests = <RequestOptions>[];
+      final repository = NearbySitesRepositoryImpl(
+        NearbySitesRemoteDataSource(
+          fakeDio(
+            requests,
+            data: geosearchJson,
+            onlyHost: 'en.wikipedia.org',
+          ),
+        ),
+      );
+
+      final sites = await repository.around((lat: 35.2403, lon: 9.1197));
+
+      expect(requests.map((request) => request.uri.host), [
+        'fr.wikipedia.org',
+        'en.wikipedia.org',
+      ]);
+      expect(sites.first.wikiTitle, 'en:Forum de Sufetula');
     });
 
     test('pas de réseau → NetworkFailure avec un message clair', () {

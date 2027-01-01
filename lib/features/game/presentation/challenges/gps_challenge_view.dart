@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../adventures/domain/entities/challenge.dart';
 
 /// Défi `gps` : arriver à moins de 30 m du lieu suffit.
@@ -32,24 +33,26 @@ class GpsChallengeView extends StatelessWidget {
           Icons.where_to_vote,
           size: 72,
           color: colorScheme.primary,
-          semanticLabel: 'Lieu atteint',
+          semanticLabel: context.tr('Lieu atteint'),
         ),
         const SizedBox(height: 16),
         Text(
-          'Bravo, tu es arrivé !',
+          context.tr('Bravo, tu es arrivé !'),
           style: Theme.of(context).textTheme.headlineSmall,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 8),
-        const Text(
-          'Tu es à moins de 30 m du lieu : cette étape est réussie.',
+        Text(
+          context.tr(
+            'Tu es à moins de 30 m du lieu : cette étape est réussie.',
+          ),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 24),
         FilledButton.icon(
           onPressed: onSolved,
           icon: const Icon(Icons.check),
-          label: const Text("Valider l'étape"),
+          label: Text(context.tr("Valider l'étape")),
         ),
       ],
     );

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
+
 /// Bandeau « Données hors connexion » : le réseau a échoué
 /// et l'application montre la copie du JSON livrée avec elle.
 class OfflineBanner extends StatelessWidget {
@@ -29,14 +31,16 @@ class OfflineBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Données hors connexion',
+                      context.tr('Données hors connexion'),
                       style: textTheme.titleSmall?.copyWith(
                         color: colors.onSecondaryContainer,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     Text(
-                      "Tu vois la copie enregistrée dans l'application.",
+                      context.tr(
+                        "Tu vois la copie enregistrée dans l'application.",
+                      ),
                       style: textTheme.bodySmall?.copyWith(
                         color: colors.onSecondaryContainer,
                       ),
@@ -44,7 +48,10 @@ class OfflineBanner extends StatelessWidget {
                   ],
                 ),
               ),
-              TextButton(onPressed: onRetry, child: const Text('Réessayer')),
+              TextButton(
+                onPressed: onRetry,
+                child: Text(context.tr('Réessayer')),
+              ),
             ],
           ),
         ),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../../core/services/compass_service.dart';
 import '../../../../core/utils/geo_utils.dart';
 import '../../../adventures/domain/entities/challenge.dart';
@@ -138,9 +139,14 @@ class _CompassChallengeViewState extends State<CompassChallengeView> {
             // La flèche montre le cap visé, par rapport au haut du téléphone.
             child: Semantics(
               label: heading == null
-                  ? 'Boussole : en attente de mesure'
-                  : 'Boussole : tu vises ${heading.round()} degrés, '
-                        'il faut viser ${_the(target)}',
+                  ? context.tr('Boussole : en attente de mesure')
+                  : context.tr(
+                      'Boussole : tu vises {heading} degrés, il faut viser {target}',
+                      {
+                        'heading': heading.round(),
+                        'target': context.tr(_the(target)),
+                      },
+                    ),
               child: ExcludeSemantics(
                 child: CompassView(
                   heading: heading,
@@ -165,15 +171,17 @@ class _CompassChallengeViewState extends State<CompassChallengeView> {
           child: LinearProgressIndicator(
             value: _progress,
             minHeight: 10,
-            semanticsLabel: 'Temps tenu sur le bon cap',
+            semanticsLabel: context.tr('Temps tenu sur le bon cap'),
             semanticsValue: '${(_progress * 100).round()} %',
           ),
         ),
         if (_manual && !_solved) ...[
           const SizedBox(height: 16),
           Text(
-            'Aucune boussole détectée sur ce téléphone : '
-            'tourne le cadran à la main.',
+            context.tr(
+              'Aucune boussole détectée sur ce téléphone : '
+              'tourne le cadran à la main.',
+            ),
             style: textTheme.bodyMedium,
             textAlign: TextAlign.center,
           ),
@@ -182,7 +190,8 @@ class _CompassChallengeViewState extends State<CompassChallengeView> {
             max: 360,
             divisions: 360,
             label: '${(heading ?? 180).round()}°',
-            semanticFormatterCallback: (value) => '${value.round()} degrés',
+            semanticFormatterCallback: (value) =>
+                context.tr('{n} degrés', {'n': value.round()}),
             onChanged: _onHeading,
           ),
         ],
@@ -194,15 +203,19 @@ class _CompassChallengeViewState extends State<CompassChallengeView> {
   }
 
   String _statusText(double? heading, String target) {
-    if (_solved) return 'Cap tenu !';
-    if (heading == null) return 'Tourne doucement ton téléphone…';
+    if (_solved) return context.tr('Cap tenu !');
+    if (heading == null) return context.tr('Tourne doucement ton téléphone…');
     if (_hold.isOnTarget) {
-      return 'C’est le bon cap, ne bouge plus '
-          '(${widget.challenge.holdSeconds} s)…';
+      return context.tr('C’est le bon cap, ne bouge plus ({n} s)…', {
+        'n': widget.challenge.holdSeconds,
+      });
     }
     final now = CompassPoint.fromBearing(heading).label;
-    return 'Tu vises ${_the(now)} (${heading.round()}°). '
-        'Vise ${_the(target)}.';
+    return context.tr('Tu vises {now} ({heading}°). Vise {target}.', {
+      'now': context.tr(_the(now)),
+      'heading': heading.round(),
+      'target': context.tr(_the(target)),
+    });
   }
 
   /// « le nord », mais « l’est » et « l’ouest ».

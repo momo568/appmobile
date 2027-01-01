@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../../core/utils/score_calculator.dart';
 
 /// Les indices déjà révélés pour l'étape (−20 points chacun).
@@ -32,7 +33,10 @@ class HintsCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Indice ${index + 1} : $hint',
+                        context.tr('Indice {n} : {hint}', {
+                          'n': index + 1,
+                          'hint': hint,
+                        }),
                         style: TextStyle(
                           color: colorScheme.onSecondaryContainer,
                         ),
@@ -43,7 +47,9 @@ class HintsCard extends StatelessWidget {
               ),
             const SizedBox(height: 8),
             Text(
-              'Chaque indice coûte ${ScoreCalculator.hintCost} points.',
+              context.tr('Chaque indice coûte {n} points.', {
+                'n': ScoreCalculator.hintCost,
+              }),
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: colorScheme.onSecondaryContainer),
             ),

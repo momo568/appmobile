@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../domain/entities/adventure.dart';
 
 /// Tag commun aux deux `Hero` (liste et détail) d'une même aventure.
@@ -23,7 +24,7 @@ class AdventureCover extends StatelessWidget {
       tag: adventureCoverHeroTag(adventure.id),
       child: Semantics(
         image: true,
-        label: 'Photo : ruines antiques de ${adventure.city}',
+        label: context.tr('Photo de {city}', {'city': adventure.city}),
         child: Image.asset(
           'assets/${adventure.image}',
           fit: BoxFit.cover,

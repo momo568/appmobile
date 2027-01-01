@@ -20,6 +20,12 @@ abstract final class AppTheme {
     );
     return ThemeData(
       colorScheme: colorScheme,
+      // `tall` : les styles que Flutter utilise pour l'arabe. Aucun espace
+      // entre les lettres, car elles sont attachées dans un mot.
+      typography: Typography.material2021(
+        colorScheme: colorScheme,
+        tall: Typography.tall2021.apply(letterSpacingFactor: 0),
+      ),
       // Cartes des maquettes : sans ombre, très arrondies, sur le fond teinté.
       cardTheme: CardThemeData(
         elevation: 0,

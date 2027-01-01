@@ -34,6 +34,7 @@ class GameCubit extends Cubit<GameState> {
     this.shake = const NoShakeService(),
     this.notifications = const NoNotificationService(),
     this.vibrationsEnabled = true,
+    this.translate = _french,
     DateTime Function()? clock,
   }) : _progressRepository = progress,
        _clock = clock ?? DateTime.now,
@@ -44,6 +45,12 @@ class GameCubit extends Cubit<GameState> {
 
   /// Réglage « Vibrations » : sans lui, pas de jeu chaud / froid.
   final bool vibrationsEnabled;
+
+  /// Traduit les textes de la notification, affichée hors de l'application
+  /// (les écrans traduisent eux-mêmes leurs textes).
+  final String Function(String french) translate;
+
+  static String _french(String text) => text;
 
   /// Le repository des aventures et les capteurs (interfaces de service).
   final AdventureRepository adventures;
@@ -350,7 +357,10 @@ class GameCubit extends Cubit<GameState> {
     );
     if (notify) {
       unawaited(
-        notifications.show(title: NearbyAlert.title, body: NearbyAlert.body),
+        notifications.show(
+          title: translate(NearbyAlert.title),
+          body: translate(NearbyAlert.body),
+        ),
       );
     }
   }

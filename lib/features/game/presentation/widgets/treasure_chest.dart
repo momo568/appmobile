@@ -2,6 +2,7 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
 import '../../../../core/theme/kenz_colors.dart';
 
 /// Coffre au trésor qui s'ouvre tout seul à l'arrivée sur l'écran.
@@ -71,7 +72,7 @@ class _TreasureChestState extends State<TreasureChest>
     final gold = context.kenzColors.gold;
     return Semantics(
       image: true,
-      label: 'Coffre au trésor ouvert, rempli de pièces d’or',
+      label: context.tr('Coffre au trésor ouvert, rempli de pièces d’or'),
       child: SizedBox(
         width: widget.size,
         height: widget.size * 0.9,

@@ -83,6 +83,10 @@ class Adventure extends Equatable {
   List<StepType> get challengeTypes =>
       {for (final step in steps) step.type}.toList();
 
+  /// « Sbeitla · Kasserine », ou « Sfax » si la ville et le gouvernorat ont
+  /// le même nom.
+  String get place => city == governorate ? city : '$city · $governorate';
+
   @override
   List<Object?> get props => [
     id,

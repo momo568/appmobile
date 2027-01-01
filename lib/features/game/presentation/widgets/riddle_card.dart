@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/translations.dart';
+
 /// Carte « ÉNIGME » : le texte qui fait deviner le prochain lieu.
 class RiddleCard extends StatelessWidget {
   const RiddleCard({super.key, required this.riddle});
@@ -13,10 +15,11 @@ class RiddleCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: DecoratedBox(
-        // Le trait vert à gauche, comme sur la maquette.
+        // Le trait vert au début de la ligne, comme sur la maquette
+        // (à gauche en français, à droite en arabe).
         decoration: BoxDecoration(
-          border: Border(
-            left: BorderSide(color: colorScheme.primary, width: 6),
+          border: BorderDirectional(
+            start: BorderSide(color: colorScheme.primary, width: 6),
           ),
         ),
         child: Padding(
@@ -31,11 +34,11 @@ class RiddleCard extends StatelessWidget {
                     Icon(Icons.auto_stories, color: colorScheme.primary),
                     const SizedBox(width: 8),
                     Text(
-                      'ÉNIGME',
+                      context.tr('ÉNIGME'),
                       style: textTheme.titleSmall?.copyWith(
                         color: colorScheme.primary,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: 1,
+                        letterSpacing: context.capsSpacing(1),
                       ),
                     ),
                   ],

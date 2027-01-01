@@ -3,12 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
+import '../../../../core/l10n/translations.dart';
 import '../../../../core/services/audio_note_service.dart';
-import '../../../../core/utils/french_format.dart';
 import '../../../adventures/presentation/widgets/message_view.dart';
 import '../../domain/memory.dart';
 import '../memories_cubit.dart';
 import '../memories_state.dart';
+import '../memory_title.dart';
 import '../widgets/audio_note_recorder.dart';
 import '../widgets/memory_photo.dart';
 
@@ -33,12 +34,12 @@ class MemoryDetailScreen extends StatelessWidget {
           MemoriesEmpty() => const _NotFound(),
           MemoriesError(:final message) => MessageView(
             icon: Icons.error_outline,
-            title: 'Souvenir indisponible',
-            message: message,
+            title: context.tr('Souvenir indisponible'),
+            message: context.tr(message),
           ),
         };
         return Scaffold(
-          appBar: AppBar(title: const Text('Souvenir')),
+          appBar: AppBar(title: Text(context.tr('Souvenir'))),
           body: body,
         );
       },
@@ -62,11 +63,11 @@ class _NotFound extends StatelessWidget {
   Widget build(BuildContext context) {
     return MessageView(
       icon: Icons.search_off,
-      title: 'Souvenir introuvable',
-      message: 'Il a peut-être été supprimé.',
+      title: context.tr('Souvenir introuvable'),
+      message: context.tr('Il a peut-être été supprimé.'),
       action: FilledButton(
         onPressed: () => context.go(AppRoutes.map),
-        child: const Text('Voir mes souvenirs'),
+        child: Text(context.tr('Voir mes souvenirs')),
       ),
     );
   }
@@ -82,18 +83,20 @@ class _MemoryDetails extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Supprimer ce souvenir ?'),
-        content: const Text(
-          'La photo, la note et l’audio seront effacés du téléphone.',
+        title: Text(context.tr('Supprimer ce souvenir ?')),
+        content: Text(
+          context.tr(
+            'La photo, la note et l’audio seront effacés du téléphone.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Annuler'),
+            child: Text(context.tr('Annuler')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Supprimer'),
+            child: Text(context.tr('Supprimer')),
           ),
         ],
       ),
@@ -132,7 +135,9 @@ class _MemoryDetails extends StatelessWidget {
                 tag: memoryHeroTag(memory.id),
                 child: MemoryPhoto(
                   path: photo,
-                  semanticLabel: 'Photo : ${memory.displayTitle}',
+                  semanticLabel: context.tr('Photo : {name}', {
+                    'name': memory.titleIn(context),
+                  }),
                 ),
               ),
             ),
@@ -140,12 +145,12 @@ class _MemoryDetails extends StatelessWidget {
           const SizedBox(height: 16),
         ],
         Text(
-          memory.displayTitle,
+          memory.titleIn(context),
           style: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 4),
         Text(
-          FrenchFormat.date(memory.createdAt),
+          context.date(memory.createdAt),
           style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
         ),
         if (note != null) ...[
@@ -161,14 +166,14 @@ class _MemoryDetails extends StatelessWidget {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.flag),
-            title: Text('Étape : $step'),
+            title: Text(context.tr('Étape : {name}', {'name': step})),
           ),
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: Icon(position == null ? Icons.location_off : Icons.place),
           title: Text(
             position == null
-                ? 'Position inconnue'
+                ? context.tr('Position inconnue')
                 : '${position.lat.toStringAsFixed(4)}, '
                       '${position.lon.toStringAsFixed(4)}',
           ),
@@ -181,7 +186,7 @@ class _MemoryDetails extends StatelessWidget {
             minimumSize: const Size.fromHeight(48),
           ),
           icon: const Icon(Icons.delete_outline),
-          label: const Text('Supprimer ce souvenir'),
+          label: Text(context.tr('Supprimer ce souvenir')),
         ),
       ],
     );

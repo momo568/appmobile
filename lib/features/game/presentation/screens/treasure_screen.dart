@@ -3,21 +3,26 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../app/router.dart';
+import '../../../../core/l10n/translations.dart';
 import '../../../../core/theme/kenz_colors.dart';
 import '../../../../core/utils/french_format.dart';
 import '../../domain/certificate.dart';
 import '../../domain/game_result.dart';
+import '../certificate_texts.dart';
 import '../widgets/treasure_chest.dart';
 
 /// Ouvre le menu de partage du téléphone. Remplaçable dans les tests.
 typedef ShareCertificate = Future<void> Function(Certificate certificate);
 
 /// Partage réel : le menu Android (WhatsApp, Messenger, e-mail...).
-Future<void> shareWithSystem(Certificate certificate) async {
+Future<void> shareWithSystem(
+  Certificate certificate,
+  Translations translations,
+) async {
   await SharePlus.instance.share(
     ShareParams(
-      text: certificate.shareText,
-      subject: 'Mon certificat d’explorateur Kenz',
+      text: certificate.shareText(translations),
+      subject: translations.tr('Mon certificat d’explorateur Kenz'),
     ),
   );
 }
@@ -26,17 +31,14 @@ Future<void> shareWithSystem(Certificate certificate) async {
 /// `tresor.png`) : coffre qui s'ouvre, code secret, score, temps et
 /// certificat d'explorateur.
 class TreasureScreen extends StatelessWidget {
-  const TreasureScreen({
-    super.key,
-    required this.result,
-    this.share = shareWithSystem,
-  });
+  const TreasureScreen({super.key, required this.result, this.share});
 
   /// `null` si on arrive ici sans résultat (par exemple par un lien direct).
   final GameResult? result;
 
-  /// Partage du certificat (un faux dans les tests).
-  final ShareCertificate share;
+  /// Partage du certificat : un faux dans les tests, sinon `null` pour le
+  /// vrai menu du téléphone ([shareWithSystem]).
+  final ShareCertificate? share;
 
   // Fond vert profond de la maquette : texte blanc toujours lisible,
   // en thème clair comme en thème sombre.
@@ -92,18 +94,26 @@ class _TreasureContent extends StatelessWidget {
   const _TreasureContent({required this.result, required this.share});
 
   final GameResult result;
-  final ShareCertificate share;
+  final ShareCertificate? share;
 
   /// Ouvre le menu de partage. S'il échoue (aucune application de partage,
   /// erreur du système), le joueur voit un message au lieu d'un plantage.
   Future<void> _share(BuildContext context, Certificate certificate) async {
     final messenger = ScaffoldMessenger.of(context);
+    final translations = context.translations;
+    final share = this.share;
     try {
-      await share(certificate);
+      if (share != null) {
+        await share(certificate);
+      } else {
+        await shareWithSystem(certificate, translations);
+      }
     } catch (_) {
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Partage impossible, réessaie plus tard.'),
+        SnackBar(
+          content: Text(
+            translations.tr('Partage impossible, réessaie plus tard.'),
+          ),
         ),
       );
     }
@@ -118,11 +128,11 @@ class _TreasureContent extends StatelessWidget {
     return Column(
       children: [
         Align(
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: IconButton(
             onPressed: () => context.go(AppRoutes.adventures),
             icon: const Icon(Icons.close),
-            tooltip: 'Fermer',
+            tooltip: context.tr('Fermer'),
           ),
         ),
         Expanded(
@@ -140,8 +150,8 @@ class _TreasureContent extends StatelessWidget {
                       header: true,
                       child: Text(
                         certificate != null
-                            ? 'Trésor trouvé !'
-                            : 'Aventure terminée',
+                            ? context.tr('Trésor trouvé !')
+                            : context.tr('Aventure terminée'),
                         style: textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
@@ -151,7 +161,9 @@ class _TreasureContent extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       certificate != null
-                          ? 'Tu as terminé « ${result.adventureTitle} »'
+                          ? context.tr('Tu as terminé « {title} »', {
+                              'title': result.adventureTitle,
+                            })
                           : result.adventureTitle,
                       style: textTheme.bodyLarge?.copyWith(
                         color: Colors.white.withValues(alpha: 0.85),
@@ -170,10 +182,27 @@ class _TreasureContent extends StatelessWidget {
                     else
                       const _MissingStepsNote(),
                     const SizedBox(height: 24),
-                    if (certificate != null)
+                    if (certificate != null) ...[
                       _ShareButton(
                         onPressed: () => _share(context, certificate),
                       ),
+                      const SizedBox(height: 12),
+                      // Le diplôme A4 au nom du joueur, à imprimer.
+                      OutlinedButton.icon(
+                        onPressed: () => context.push(
+                          AppRoutes.certificate,
+                          extra: certificate,
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          side: const BorderSide(color: Colors.white),
+                          shape: const StadiumBorder(),
+                          minimumSize: const Size.fromHeight(56),
+                        ),
+                        icon: const Icon(Icons.picture_as_pdf),
+                        label: Text(context.tr('Voir mon certificat')),
+                      ),
+                    ],
                     const SizedBox(height: 8),
                     TextButton(
                       onPressed: () => context.go(AppRoutes.adventures),
@@ -181,7 +210,7 @@ class _TreasureContent extends StatelessWidget {
                         foregroundColor: Colors.white,
                         minimumSize: const Size(48, 48),
                       ),
-                      child: const Text('Retour aux aventures'),
+                      child: Text(context.tr('Retour aux aventures')),
                     ),
                   ],
                 ),
@@ -204,9 +233,11 @@ class _CodeTiles extends StatelessWidget {
   Widget build(BuildContext context) {
     final gold = context.kenzColors;
     return Semantics(
-      label: 'Code du trésor : ${letters.join()}',
+      label: context.tr('Code du trésor : {code}', {'code': letters.join()}),
       excludeSemantics: true,
       child: Wrap(
+        // Le code se lit de gauche à droite, même en arabe.
+        textDirection: TextDirection.ltr,
         alignment: WrapAlignment.center,
         spacing: 6,
         runSpacing: 6,
@@ -248,21 +279,21 @@ class _Stats extends StatelessWidget {
         Expanded(
           child: _StatBox(
             value: FrenchFormat.number(result.score),
-            label: 'points',
+            label: context.tr('points'),
           ),
         ),
         const SizedBox(width: 10),
         Expanded(
           child: _StatBox(
-            value: FrenchFormat.duration(result.duration),
-            label: 'temps',
+            value: context.duration(result.duration),
+            label: context.tr('temps'),
           ),
         ),
         const SizedBox(width: 10),
         Expanded(
           child: _StatBox(
             value: '${result.solvedSteps}/${result.totalSteps}',
-            label: 'étapes',
+            label: context.tr('étapes'),
           ),
         ),
       ],
@@ -324,8 +355,11 @@ class _CertificateCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final gold = context.kenzColors;
     final textTheme = Theme.of(context).textTheme;
+    final subtitle = certificate.subtitle(context.translations);
     return Semantics(
-      label: 'Certificat d’explorateur, ${certificate.subtitle}',
+      label: context.tr('Certificat d’explorateur, {subtitle}', {
+        'subtitle': subtitle,
+      }),
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -351,14 +385,14 @@ class _CertificateCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Certificat d’explorateur',
+                    context.tr('Certificat d’explorateur'),
                     style: textTheme.titleMedium?.copyWith(
                       color: _ink,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   Text(
-                    certificate.subtitle,
+                    subtitle,
                     style: textTheme.bodyMedium?.copyWith(color: _inkSoft),
                   ),
                 ],
@@ -392,7 +426,7 @@ class _ShareButton extends StatelessWidget {
               ?.copyWith(fontWeight: FontWeight.w800),
         ),
         icon: const Icon(Icons.share),
-        label: const Text('Partager le certificat'),
+        label: Text(context.tr('Partager le certificat')),
       ),
     );
   }
@@ -404,12 +438,14 @@ class _MissingStepsNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    return Row(
       children: [
-        Icon(Icons.info_outline),
-        SizedBox(width: 12),
+        const Icon(Icons.info_outline),
+        const SizedBox(width: 12),
         Expanded(
-          child: Text('Termine toutes les étapes pour obtenir le certificat.'),
+          child: Text(
+            context.tr('Termine toutes les étapes pour obtenir le certificat.'),
+          ),
         ),
       ],
     );
@@ -427,11 +463,11 @@ class _NoResult extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Aucun résultat à afficher.'),
+            Text(context.tr('Aucun résultat à afficher.')),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: () => context.go(AppRoutes.adventures),
-              child: const Text('Retour aux aventures'),
+              child: Text(context.tr('Retour aux aventures')),
             ),
           ],
         ),

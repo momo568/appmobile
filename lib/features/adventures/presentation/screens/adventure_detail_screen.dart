@@ -5,13 +5,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
+import '../../../../core/l10n/translations.dart';
 import '../../../../core/theme/kenz_colors.dart';
 import '../../../../core/widgets/card_header.dart';
 import '../../../../core/widgets/route_map_preview.dart';
 import '../../../places/presentation/wikipedia_summary_card.dart';
 import '../../../weather/presentation/weather_advice_card.dart';
 import '../../domain/entities/adventure.dart';
-import '../adventure_formatters.dart';
 import '../cubit/adventure_detail_cubit.dart';
 import '../cubit/adventure_detail_state.dart';
 import '../step_type_ui.dart';
@@ -31,34 +31,36 @@ class AdventureDetailScreen extends StatelessWidget {
     return BlocBuilder<AdventureDetailCubit, AdventureDetailState>(
       // switch exhaustif sur l'état scellé.
       builder: (context, state) => switch (state) {
-        AdventureDetailLoading() => const _SimplePage(
+        AdventureDetailLoading() => _SimplePage(
           child: Center(
             child: CircularProgressIndicator(
-              semanticsLabel: "Chargement de l'aventure",
+              semanticsLabel: context.tr("Chargement de l'aventure"),
             ),
           ),
         ),
         AdventureDetailNotFound() => _SimplePage(
           child: MessageView(
             icon: Icons.travel_explore,
-            title: 'Aventure introuvable',
-            message: "Cette aventure n'existe pas ou n'est plus disponible.",
+            title: context.tr('Aventure introuvable'),
+            message: context.tr(
+              "Cette aventure n'existe pas ou n'est plus disponible.",
+            ),
             action: FilledButton(
               onPressed: () => context.go(AppRoutes.adventures),
-              child: const Text('Voir les aventures'),
+              child: Text(context.tr('Voir les aventures')),
             ),
           ),
         ),
         AdventureDetailError(:final message) => _SimplePage(
           child: MessageView(
             icon: Icons.cloud_off,
-            title: 'Impossible de charger cette aventure',
-            message: message,
+            title: context.tr('Impossible de charger cette aventure'),
+            message: context.tr(message),
             action: FilledButton.icon(
               onPressed: () =>
                   context.read<AdventureDetailCubit>().load(adventureId),
               icon: const Icon(Icons.refresh),
-              label: const Text('Réessayer'),
+              label: Text(context.tr('Réessayer')),
             ),
           ),
         ),
@@ -125,7 +127,9 @@ class _DetailView extends StatelessWidget {
                   const SizedBox(height: 4),
                   // Licence CC BY-SA : on doit citer l'auteur de la photo.
                   Text(
-                    'Photo : $credit (Wikimedia Commons)',
+                    context.tr('Photo : {credit} (Wikimedia Commons)', {
+                      'credit': credit,
+                    }),
                     style: textTheme.labelSmall?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -156,7 +160,7 @@ class _DetailView extends StatelessWidget {
         child: FilledButton.icon(
           onPressed: () => context.push(AppRoutes.play(adventure.id)),
           icon: const Icon(Icons.play_arrow_rounded),
-          label: const Text("Commencer l'aventure"),
+          label: Text(context.tr("Commencer l'aventure")),
         ),
       ),
     );
@@ -179,14 +183,16 @@ class _ChallengesCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const CardHeader(
+            CardHeader(
               icon: Icons.emoji_events_outlined,
-              title: "Ce qui t'attend",
+              title: context.tr("Ce qui t'attend"),
             ),
             const SizedBox(height: 8),
             Text(
-              '${pluralize(types.length, 'type de défi', 'types de défis')} '
-              'sur ${pluralize(adventure.stepCount, 'étape', 'étapes')}.',
+              context.tr('{types} sur {steps}.', {
+                'types': context.count(types.length, 'type de défi', 'types de défis'),
+                'steps': context.count(adventure.stepCount, 'étape', 'étapes'),
+              }),
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -197,7 +203,7 @@ class _ChallengesCard extends StatelessWidget {
               runSpacing: 8,
               children: [
                 for (final type in types)
-                  InfoChip(icon: type.icon, label: type.label),
+                  InfoChip(icon: type.icon, label: context.tr(type.label)),
               ],
             ),
             if (adventure.photoCount > 0) ...[
@@ -211,9 +217,13 @@ class _ChallengesCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      '${pluralize(adventure.photoCount, 'photo', 'photos')} '
-                      'de lieux à débloquer : chaque étape réussie '
-                      'te révèle le lieu.',
+                      context.tr(
+                        '{photos} de lieux à débloquer : chaque étape réussie '
+                        'te révèle le lieu.',
+                        {
+                          'photos': context.count(adventure.photoCount, 'photo', 'photos'),
+                        },
+                      ),
                     ),
                   ),
                 ],
@@ -237,7 +247,7 @@ class _BackButton extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(4),
       child: IconButton(
-        tooltip: 'Retour',
+        tooltip: context.tr('Retour'),
         style: IconButton.styleFrom(
           backgroundColor: colors.surface.withValues(alpha: 0.9),
           foregroundColor: colors.onSurface,
