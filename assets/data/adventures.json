@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "adventures": [
     {
       "id": "sbeitla",
@@ -576,6 +576,414 @@
               "riddle": "ارجع للكابيتول. اكتب الكود اللي يتكوّن من الحروف اللي ربحتهم باش تحلّ الكنز.",
               "hints": ["اقرا الحروف الذهبية في «كود الكنز».", "هو الاسم الروماني متاع المدينة."],
               "fallbackQuestion": { "question": "أنهي إله روماني عندو المعبد متاعو في وسط الكابيتول؟", "answers": ["جوبيتر", "جوبتر", "المشتري"] }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sfax",
+      "title": "Le secret de Taparura",
+      "city": "Sfax",
+      "governorate": "Sfax",
+      "difficulty": "easy",
+      "durationMinutes": 75,
+      "wikiTitle": "Médina de Sfax",
+      "lat": 34.736,
+      "lon": 10.7608,
+      "image": "images/sfax/cover.jpg",
+      "imageCredit": "Hamed Gamaoun · CC BY-SA 4.0",
+      "description": "Fais le tour de la médina de Sfax, fondée en 849 : ses portes, ses forts et ses souks. Gagne une lettre à chaque étape pour retrouver le nom de la ville antique qui se trouvait là avant elle.",
+      "secretCode": "TAPARURA",
+      "coordsVerified": false,
+      "steps": [
+        {
+          "order": 1,
+          "name": "Bab Diwan",
+          "lat": 34.734734,
+          "lon": 10.762201,
+          "type": "compass",
+          "riddle": "Je suis la grande porte du sud. On m'appelait aussi la porte de la mer. Passe sous mon arc, puis tourne-toi vers la Grande Mosquée.",
+          "instruction": "Oriente ton téléphone vers le nord-ouest, en direction de la Grande Mosquée, et garde-le 3 secondes.",
+          "targetHeading": 315,
+          "tolerance": 20,
+          "holdSeconds": 3,
+          "letter": "T",
+          "fallbackQuestion": { "question": "Dans quelle direction de la médina se trouve Bab Diwan : nord ou sud ?", "answers": ["sud", "le sud", "au sud"] },
+          "photo": "images/sfax/bab-diwan.jpg",
+          "photoCredit": "Noomen9 · CC BY-SA 4.0",
+          "hints": ["Mon nom vient du « diwan », la douane.", "La Grande Mosquée est au nord-ouest."]
+        },
+        {
+          "order": 2,
+          "name": "Borj Ennar",
+          "lat": 34.735462,
+          "lon": 10.764337,
+          "type": "quiz",
+          "riddle": "Je garde le coin sud-est des remparts et mon nom veut dire « fort du feu ». À quoi servait mon feu ?",
+          "choices": ["Faire cuire le pain", "Éclairer les souks", "Prévenir les autres forts", "Chauffer le hammam"],
+          "answer": 2,
+          "letter": "A",
+          "fallbackQuestion": { "question": "Quel mot français traduit « Ennar » dans Borj Ennar ?", "answers": ["feu", "le feu"] },
+          "photo": "images/sfax/borj-ennar.jpg",
+          "photoCredit": "Houssem Abida · CC BY-SA 4.0",
+          "hints": ["Je surveillais la mer.", "Les autres forts regardaient mon signal."]
+        },
+        {
+          "order": 3,
+          "name": "La Kasbah",
+          "lat": 34.7335,
+          "lon": 10.7588,
+          "type": "text",
+          "riddle": "Au coin sud-ouest, j'étais d'abord un ribat, puis une forteresse. Aujourd'hui, je suis un musée sur l'art de construire les maisons. Comment s'appelle cet art ?",
+          "answers": ["architecture", "l'architecture"],
+          "letter": "P",
+          "fallbackQuestion": { "question": "Dans quel coin de la médina se trouve la Kasbah : sud-ouest ou nord-est ?", "answers": ["sud-ouest", "sud ouest", "au sud-ouest"] },
+          "photo": "images/sfax/kasbah.jpg",
+          "photoCredit": "Csisc · CC BY-SA 4.0",
+          "hints": ["C'est le métier de celui qui dessine les bâtiments.", "Le mot commence par A."]
+        },
+        {
+          "order": 4,
+          "name": "La Grande Mosquée",
+          "lat": 34.736,
+          "lon": 10.7608,
+          "type": "trueFalse",
+          "riddle": "Je suis au cœur de la médina, et les souks sont nés autour de moi. Trouve-moi, puis réponds.",
+          "statement": "La Grande Mosquée de Sfax a été construite au XIXᵉ siècle.",
+          "answer": false,
+          "letter": "A",
+          "fallbackQuestion": { "question": "En quelle année la médina de Sfax a-t-elle été fondée ?", "answers": ["849"] },
+          "photo": "images/sfax/grande-mosquee.jpg",
+          "photoCredit": "Noomen9 · CC BY-SA 4.0",
+          "hints": ["La médina a été fondée en 849.", "849, c'est au IXᵉ siècle."]
+        },
+        {
+          "order": 5,
+          "name": "Dar Jellouli",
+          "lat": 34.737001,
+          "lon": 10.762185,
+          "type": "puzzle",
+          "riddle": "Une riche famille vivait dans cette maison du XVIIᵉ siècle. Son patio est devenu un musée des arts et traditions. Reconstitue-le.",
+          "image": "images/sfax/dar-jellouli.jpg",
+          "grid": 3,
+          "letter": "R",
+          "fallbackQuestion": { "question": "Que peut-on visiter aujourd'hui à Dar Jellouli : un musée ou un hammam ?", "answers": ["musée", "un musée", "le musée"] },
+          "photo": "images/sfax/dar-jellouli.jpg",
+          "photoCredit": "daly3d abd · CC BY 2.0",
+          "hints": ["Commence par les coins.", "Le balcon vert est en haut."]
+        },
+        {
+          "order": 6,
+          "name": "Fondouk El Haddadine",
+          "lat": 34.737249,
+          "lon": 10.760111,
+          "type": "voice",
+          "riddle": "Les marchands des caravanes dormaient ici, avec leurs animaux dans la cour. Je porte le nom des artisans du fer. Dis leur métier à voix haute.",
+          "answers": ["forgeron", "forgerons"],
+          "locale": "fr_FR",
+          "letter": "U",
+          "fallbackQuestion": { "question": "Quel métal travaille un forgeron ?", "answers": ["fer", "le fer"] },
+          "photo": "images/sfax/fondouk.jpg",
+          "photoCredit": "Mohamed Mseddi · CC BY-SA 4.0",
+          "hints": ["Ils frappent le métal chaud avec un marteau.", "Le mot commence par « forge »."]
+        },
+        {
+          "order": 7,
+          "name": "Bab Jebli",
+          "lat": 34.737418,
+          "lon": 10.759698,
+          "type": "order",
+          "riddle": "Je suis la porte du nord. Pendant des siècles, la médina n'a eu que deux portes : Bab Diwan et moi. Remets l'histoire de Sfax dans l'ordre.",
+          "items": [
+            "La ville antique de Taparura",
+            "Fondation de la médina (849)",
+            "Restauration de Bab Jebli (1419)",
+            "Construction de Dar Jellouli (XVIIᵉ siècle)",
+            "Sfax, capitale de la culture arabe (2016)"
+          ],
+          "letter": "R",
+          "fallbackQuestion": { "question": "Combien de portes la médina avait-elle au début ?", "answers": ["2", "deux"] },
+          "photo": "images/sfax/bab-jebli.jpg",
+          "photoCredit": "Archimouda · CC BY-SA 4.0",
+          "hints": ["La ville antique est la plus ancienne.", "2016 est la date la plus récente."]
+        },
+        {
+          "order": 8,
+          "name": "Les remparts",
+          "lat": 34.736559,
+          "lon": 10.756675,
+          "type": "anagram",
+          "riddle": "Suis les murs jusqu'au coin nord-ouest, près de Borj El Ksar. Ces remparts font 2 750 mètres. Remets les lettres dans l'ordre pour écrire le nom de la ville qu'ils protègent.",
+          "scrambled": "XAFS",
+          "answers": ["sfax"],
+          "letter": "A",
+          "fallbackQuestion": { "question": "Comment s'appelle le mur qui entoure une médina ?", "answers": ["rempart", "remparts", "les remparts", "le rempart", "muraille", "murailles", "la muraille"] },
+          "photo": "images/sfax/cover.jpg",
+          "photoCredit": "Hamed Gamaoun · CC BY-SA 4.0",
+          "hints": ["Le mot commence par S."]
+        },
+        {
+          "order": 9,
+          "name": "Le trésor de Taparura",
+          "lat": 34.734734,
+          "lon": 10.762201,
+          "type": "code",
+          "riddle": "Reviens à la porte de la mer. Entre le code formé par les lettres que tu as gagnées pour ouvrir le trésor.",
+          "answers": ["taparura"],
+          "fallbackQuestion": { "question": "Quel est l'autre nom de Bab Diwan, « la porte de la mer » en arabe ?", "answers": ["bab bhar", "bab el bhar", "bab bahr", "bab el bahr"] },
+          "photo": "images/sfax/bab-diwan-soir.jpg",
+          "photoCredit": "Noomen9 · CC BY-SA 4.0",
+          "hints": ["Lis les lettres dorées du « Code du trésor ».", "C'est le nom de la ville antique."]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "The Secret of Taparura",
+          "city": "Sfax",
+          "governorate": "Sfax",
+          "description": "Walk around the medina of Sfax, founded in 849: its gates, its forts and its souks. Win a letter at each step to find the name of the ancient city that stood here before it.",
+          "wikiTitle": "en:Medina of Sfax",
+          "steps": [
+            {
+              "order": 1,
+              "name": "Bab Diwan",
+              "riddle": "I am the great southern gate. I was also called the gate of the sea. Walk under my arch, then turn towards the Great Mosque.",
+              "instruction": "Point your phone north-west, towards the Great Mosque, and hold it for 3 seconds.",
+              "hints": ["My name comes from the “diwan”, the customs office.", "The Great Mosque is to the north-west."],
+              "fallbackQuestion": { "question": "On which side of the medina is Bab Diwan: north or south?", "answers": ["south", "the south"] }
+            },
+            {
+              "order": 2,
+              "name": "Borj Ennar",
+              "riddle": "I guard the south-east corner of the walls and my name means “fort of fire”. What was my fire for?",
+              "choices": ["Baking bread", "Lighting the souks", "Warning the other forts", "Heating the hammam"],
+              "hints": ["I watched over the sea.", "The other forts looked out for my signal."],
+              "fallbackQuestion": { "question": "Which English word translates “Ennar” in Borj Ennar?", "answers": ["fire"] }
+            },
+            {
+              "order": 3,
+              "name": "The Kasbah",
+              "riddle": "In the south-west corner, I was first a ribat, then a fortress. Today I am a museum about the art of building houses. What is this art called?",
+              "answers": ["architecture"],
+              "hints": ["It is the work of the person who designs buildings.", "The word starts with A."],
+              "fallbackQuestion": { "question": "In which corner of the medina is the Kasbah: south-west or north-east?", "answers": ["south-west", "south west", "southwest"] }
+            },
+            {
+              "order": 4,
+              "name": "The Great Mosque",
+              "riddle": "I am in the heart of the medina, and the souks grew around me. Find me, then answer.",
+              "statement": "The Great Mosque of Sfax was built in the 19th century.",
+              "hints": ["The medina was founded in 849.", "849 is in the 9th century."],
+              "fallbackQuestion": { "question": "In which year was the medina of Sfax founded?", "answers": ["849"] }
+            },
+            {
+              "order": 5,
+              "name": "Dar Jellouli",
+              "riddle": "A rich family lived in this 17th-century house. Its courtyard is now a museum of arts and traditions. Put it back together.",
+              "hints": ["Start with the corners.", "The green balcony is at the top."],
+              "fallbackQuestion": { "question": "What can you visit today at Dar Jellouli: a museum or a hammam?", "answers": ["museum", "a museum"] }
+            },
+            {
+              "order": 6,
+              "name": "Fondouk El Haddadine",
+              "riddle": "Caravan merchants slept here, with their animals in the courtyard. I am named after the craftsmen of iron. Say their trade out loud.",
+              "answers": ["blacksmith", "blacksmiths", "smith"],
+              "locale": "en_US",
+              "hints": ["They strike hot metal with a hammer.", "The word ends with “smith”."],
+              "fallbackQuestion": { "question": "Which metal does a blacksmith work with?", "answers": ["iron"] }
+            },
+            {
+              "order": 7,
+              "name": "Bab Jebli",
+              "riddle": "I am the northern gate. For centuries, the medina had only two gates: Bab Diwan and me. Put the history of Sfax in order.",
+              "items": [
+                "The ancient city of Taparura",
+                "Foundation of the medina (849)",
+                "Restoration of Bab Jebli (1419)",
+                "Construction of Dar Jellouli (17th century)",
+                "Sfax, Capital of Arab Culture (2016)"
+              ],
+              "hints": ["The ancient city is the oldest.", "2016 is the most recent date."],
+              "fallbackQuestion": { "question": "How many gates did the medina have at first?", "answers": ["two"] }
+            },
+            {
+              "order": 8,
+              "name": "The city walls",
+              "riddle": "Follow the walls to the north-west corner, near Borj El Ksar. They are 2,750 metres long. Put the letters in order to write the name of the city they protect.",
+              "hints": ["The word starts with S."],
+              "fallbackQuestion": { "question": "What do we call the wall around a medina?", "answers": ["rampart", "ramparts", "city wall", "city walls", "wall", "walls"] }
+            },
+            {
+              "order": 9,
+              "name": "The treasure of Taparura",
+              "riddle": "Go back to the gate of the sea. Enter the code formed by the letters you have won to open the treasure.",
+              "hints": ["Read the golden letters of the “Treasure code”.", "It is the name of the ancient city."],
+              "fallbackQuestion": { "question": "What is the other name of Bab Diwan, “the gate of the sea” in Arabic?", "answers": ["bab bhar"] }
+            }
+          ]
+        },
+        "ar": {
+          "title": "سرّ تبرورة",
+          "city": "صفاقس",
+          "governorate": "صفاقس",
+          "description": "تجوّل في المدينة العتيقة بصفاقس التي تأسّست سنة 849: أبوابها وأبراجها وأسواقها. اربح حرفا في كلّ مرحلة لتجد اسم المدينة الرومانية التي كانت هنا قبلها.",
+          "wikiTitle": "ar:صفاقس",
+          "steps": [
+            {
+              "order": 1,
+              "name": "باب الديوان",
+              "riddle": "أنا الباب الكبير في الجنوب، وكانوا يسمّونني أيضا باب البحر. مُرّ تحت قوسي ثم استدر نحو الجامع الكبير.",
+              "instruction": "وجّه هاتفك نحو الشمال الغربي، في اتجاه الجامع الكبير، وثبّته 3 ثوانٍ.",
+              "hints": ["اسمي من «الديوان»، أي القمارق.", "الجامع الكبير في الشمال الغربي."],
+              "fallbackQuestion": { "question": "في أيّ جهة من المدينة العتيقة يقع باب الديوان: الشمال أم الجنوب؟", "answers": ["الجنوب", "جنوب"] }
+            },
+            {
+              "order": 2,
+              "name": "برج النار",
+              "riddle": "أحرس الزاوية الجنوبية الشرقية للسور. فيمَ كانت تُستعمل ناري؟",
+              "choices": ["لطهي الخبز", "لإنارة الأسواق", "لتنبيه الأبراج الأخرى", "لتسخين الحمّام"],
+              "hints": ["كنت أراقب البحر.", "كانت الأبراج الأخرى تنتظر إشارتي."],
+              "fallbackQuestion": { "question": "ماذا كان الحرّاس يشعلون فوق برج النار؟", "answers": ["النار", "نار"] }
+            },
+            {
+              "order": 3,
+              "name": "القصبة",
+              "riddle": "في الزاوية الجنوبية الغربية، كنت رباطا ثم حصنا. واليوم أنا متحف لفنّ بناء المنازل. ماذا نسمّي هذا الفنّ؟",
+              "answers": ["العمارة", "عمارة", "الهندسة المعمارية", "هندسة معمارية", "المعمار", "معمار"],
+              "hints": ["إنه عمل من يصمّم البنايات.", "الكلمة على وزن «تجارة»."],
+              "fallbackQuestion": { "question": "في أيّ زاوية تقع القصبة: الجنوب الغربي أم الشمال الشرقي؟", "answers": ["الجنوب الغربي", "جنوب غربي"] }
+            },
+            {
+              "order": 4,
+              "name": "الجامع الكبير",
+              "riddle": "أنا في قلب المدينة العتيقة، ومن حولي نشأت الأسواق. اعثر عليّ ثم أجب.",
+              "statement": "بُني الجامع الكبير بصفاقس في القرن التاسع عشر.",
+              "hints": ["تأسّست المدينة العتيقة سنة 849.", "سنة 849 في القرن التاسع."],
+              "fallbackQuestion": { "question": "في أيّ سنة تأسّست المدينة العتيقة بصفاقس؟", "answers": ["849"] }
+            },
+            {
+              "order": 5,
+              "name": "دار الجلولي",
+              "riddle": "عاشت عائلة غنيّة في هذه الدار التي تعود إلى القرن السابع عشر. وأصبح صحنها متحفا للفنون والتقاليد. أعد تركيب الصورة.",
+              "hints": ["ابدأ بالزوايا.", "الشرفة الخضراء في الأعلى."],
+              "fallbackQuestion": { "question": "ماذا نزور اليوم في دار الجلولي: متحفا أم حمّاما؟", "answers": ["متحف", "متحفا", "المتحف"] }
+            },
+            {
+              "order": 6,
+              "name": "فندق الحدّادين",
+              "riddle": "كان تجّار القوافل ينامون هنا، وحيواناتهم في الصحن. أحمل اسم الحرفيين الذين يصنعون الحديد. انطق اسم مهنتهم بصوت عالٍ.",
+              "answers": ["حداد", "الحداد", "حدادين", "الحدادين", "حدادون", "الحدادون", "الحدادة", "حدادة"],
+              "locale": "ar_TN",
+              "hints": ["يضربون المعدن الساخن بالمطرقة.", "اسمهم من كلمة «حديد»."],
+              "fallbackQuestion": { "question": "ما المعدن الذي يعمل به الحدّاد؟", "answers": ["الحديد", "حديد"] }
+            },
+            {
+              "order": 7,
+              "name": "باب الجبلي",
+              "riddle": "أنا باب الشمال. طوال قرون، لم يكن للمدينة العتيقة إلا بابان: باب الديوان وأنا. رتّب تاريخ صفاقس.",
+              "items": [
+                "مدينة تبرورة الرومانية",
+                "تأسيس المدينة العتيقة (849)",
+                "ترميم باب الجبلي (1419)",
+                "بناء دار الجلولي (القرن السابع عشر)",
+                "صفاقس عاصمة الثقافة العربية (2016)"
+              ],
+              "hints": ["المدينة الرومانية هي الأقدم.", "سنة 2016 هي الأحدث."],
+              "fallbackQuestion": { "question": "كم بابا كان للمدينة العتيقة في البداية؟", "answers": ["بابان", "اثنان", "اثنين"] }
+            },
+            {
+              "order": 8,
+              "name": "السور",
+              "riddle": "اتبع الأسوار إلى الزاوية الشمالية الغربية، قرب برج القصر. يبلغ طولها 2750 مترا. رتّب الحروف لتكتب، بالحروف اللاتينية، اسم المدينة التي تحميها.",
+              "hints": ["تبدأ الكلمة بالحرف S."],
+              "fallbackQuestion": { "question": "ماذا نسمّي الجدار الذي يحيط بالمدينة العتيقة؟", "answers": ["السور", "سور", "الأسوار", "أسوار"] }
+            },
+            {
+              "order": 9,
+              "name": "كنز تبرورة",
+              "riddle": "عد إلى باب البحر. أدخل الرمز المكوّن من الحروف التي ربحتها لتفتح الكنز.",
+              "hints": ["اقرأ الحروف الذهبية في «رمز الكنز».", "إنه اسم المدينة الرومانية."],
+              "fallbackQuestion": { "question": "ما الاسم الآخر لباب الديوان؟", "answers": ["باب البحر", "باب بحر"] }
+            }
+          ]
+        },
+        "tn": {
+          "title": "سرّ تبرورة",
+          "city": "صفاقس",
+          "governorate": "صفاقس",
+          "description": "دور في المدينة العربي متاع صفاقس اللي تبنات عام 849: الأبواب والأبراج والأسواق متاعها. اربح حرف في كل مرحلة باش تلقى اسم المدينة الرومانية اللي كانت هنا قبلها.",
+          "wikiTitle": "ar:صفاقس",
+          "steps": [
+            {
+              "order": 1,
+              "name": "باب الديوان",
+              "riddle": "أنا الباب الكبير متاع الجنوب، وكانو يقولولي زادة باب البحر. تعدّى من تحت القوس متاعي وبعد دور للجامع الكبير.",
+              "instruction": "وجّه تليفونك للشمال الغربي، لجيهة الجامع الكبير، وشدّو 3 ثواني.",
+              "hints": ["اسمي جاي من «الديوان»، يعني الديوانة.", "الجامع الكبير في الشمال الغربي."],
+              "fallbackQuestion": { "question": "باب الديوان في أنهي جيهة من المدينة العربي: الشمال وإلا الجنوب؟", "answers": ["الجنوب", "جنوب"] }
+            },
+            {
+              "order": 2,
+              "name": "برج النار",
+              "riddle": "نعسّ على الركن الجنوبي الشرقي متاع السور. علاش كانو يشعّلو في النار متاعي؟",
+              "choices": ["باش يطيّبو الخبز", "باش يضوّيو الأسواق", "باش ينبّهو الأبراج الأخرى", "باش يسخّنو الحمّام"],
+              "hints": ["كنت نراقب في البحر.", "الأبراج الأخرى كانو يستنّاو في الإشارة متاعي."],
+              "fallbackQuestion": { "question": "شنوّة كانو يشعّلو الحرّاس فوق برج النار؟", "answers": ["النار", "نار"] }
+            },
+            {
+              "order": 3,
+              "name": "القصبة",
+              "riddle": "في الركن الجنوبي الغربي، كنت رباط وبعد ولّيت حصن. واليوم أنا متحف على فنّ بني الديار. شنوّة نسمّيو الفنّ هاذا؟",
+              "answers": ["العمارة", "عمارة", "الهندسة المعمارية", "هندسة معمارية", "المعمار", "معمار"],
+              "hints": ["هاذي خدمة اللي يصوّر البنايات قبل ما تتبنى.", "الكلمة على وزن «تجارة»."],
+              "fallbackQuestion": { "question": "القصبة في أنهي ركن: الجنوب الغربي وإلا الشمال الشرقي؟", "answers": ["الجنوب الغربي", "جنوب غربي"] }
+            },
+            {
+              "order": 4,
+              "name": "الجامع الكبير",
+              "riddle": "أنا في قلب المدينة العربي، والأسواق تعملو دايرين بيّا. القاني وبعد جاوب.",
+              "statement": "الجامع الكبير متاع صفاقس تبنى في القرن التاسع عشر.",
+              "hints": ["المدينة العربي تبنات عام 849.", "عام 849 في القرن التاسع."],
+              "fallbackQuestion": { "question": "في أنهي عام تبنات المدينة العربي متاع صفاقس؟", "answers": ["849"] }
+            },
+            {
+              "order": 5,
+              "name": "دار الجلولي",
+              "riddle": "عايلة غنيّة كانت تسكن في الدار هاذي متاع القرن السابع عشر. وسط الدار ولّى متحف للفنون والتقاليد. رجّع التصويرة كيما كانت.",
+              "hints": ["ابدا بالركاين.", "البلكون الأخضر الفوق."],
+              "fallbackQuestion": { "question": "شنوّة نزورو اليوم في دار الجلولي: متحف وإلا حمّام؟", "answers": ["متحف", "المتحف"] }
+            },
+            {
+              "order": 6,
+              "name": "فندق الحدّادين",
+              "riddle": "التجّار متاع القوافل كانو يرقدو هنا، والحيوانات متاعهم في وسط الدار. عندي اسم الصنايعية اللي يخدمو الحديد. قول الخدمة متاعهم بصوت عالي.",
+              "answers": ["حداد", "الحداد", "حدادين", "الحدادين", "حدادة", "الحدادة"],
+              "locale": "ar_TN",
+              "hints": ["يضربو الحديد السخون بالمطرقة.", "اسمهم جاي من كلمة «حديد»."],
+              "fallbackQuestion": { "question": "شنوّة المعدن اللي يخدم بيه الحدّاد؟", "answers": ["الحديد", "حديد"] }
+            },
+            {
+              "order": 7,
+              "name": "باب الجبلي",
+              "riddle": "أنا باب الشمال. قرون وقرون، المدينة العربي ما كان عندها كان زوز أبواب: باب الديوان وأنا. رتّب تاريخ صفاقس.",
+              "items": ["مدينة تبرورة الرومانية", "تأسيس المدينة العربي (849)", "ترميم باب الجبلي (1419)", "بناء دار الجلولي (القرن السابع عشر)", "صفاقس عاصمة الثقافة العربية (2016)"],
+              "hints": ["المدينة الرومانية هي الأقدم.", "عام 2016 هو الأجدد."],
+              "fallbackQuestion": { "question": "قدّاش من باب كان عند المدينة العربي في الأوّل؟", "answers": ["زوز", "اثنين", "بابين"] }
+            },
+            {
+              "order": 8,
+              "name": "السور",
+              "riddle": "اتبع السور حتى للركن الشمالي الغربي، بجنب برج القصر. طولو 2750 ميترو. رتّب الحروف باش تكتب، بالحروف اللاتينية، اسم المدينة اللي يحمي فيها.",
+              "hints": ["الكلمة تبدا بحرف S."],
+              "fallbackQuestion": { "question": "شنوّة نسمّيو الحيط اللي داير بالمدينة العربي؟", "answers": ["السور", "سور"] }
+            },
+            {
+              "order": 9,
+              "name": "كنز تبرورة",
+              "riddle": "ارجع لباب البحر. اكتب الكود اللي يتكوّن من الحروف اللي ربحتهم باش تحلّ الكنز.",
+              "hints": ["اقرا الحروف الذهبية في «كود الكنز».", "هو اسم المدينة الرومانية."],
+              "fallbackQuestion": { "question": "شنوّة الاسم الآخر متاع باب الديوان؟", "answers": ["باب البحر", "باب بحر"] }
             }
           ]
         }

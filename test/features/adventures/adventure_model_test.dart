@@ -39,43 +39,6 @@ void main() {
       expect(sbeitla.steps.last.type, StepType.code);
     });
 
-    test('les lettres gagnées forment le code secret', () {
-      final letters = [for (final step in sbeitla.steps) ?step.letter].join();
-      expect(letters, sbeitla.secretCode);
-      expect(sbeitla.letterCount, 8);
-    });
-
-    test('chaque photo du JSON existe dans assets/ et cite son auteur', () {
-      expect(sbeitla.imageCredit, isNotNull);
-      expect(File('assets/${sbeitla.image}').existsSync(), isTrue);
-      expect(sbeitla.photoCount, sbeitla.stepCount);
-      for (final step in sbeitla.steps) {
-        final photo = step.photo;
-        expect(photo, isNotNull, reason: 'étape ${step.order}');
-        expect(File('assets/$photo').existsSync(), isTrue, reason: photo);
-        expect(step.photoCredit, isNotNull, reason: photo);
-      }
-      // Images des défis puzzle et « toucher l'image ».
-      for (final challenge in sbeitla.steps.map((step) => step.challenge)) {
-        final image = switch (challenge) {
-          PuzzleChallenge(:final image) => image,
-          ImageTapChallenge(:final image) => image,
-          _ => null,
-        };
-        if (image != null) {
-          expect(File('assets/$image').existsSync(), isTrue, reason: image);
-        }
-      }
-    });
-
-    test('règle 7 : chaque étape a une question si le lieu est fermé', () {
-      for (final step in sbeitla.steps) {
-        final fallback = step.fallbackQuestion;
-        expect(fallback, isNotNull, reason: 'étape ${step.order}');
-        expect(fallback?.answers, isNotEmpty, reason: 'étape ${step.order}');
-      }
-    });
-
     test('lit les champs propres à chaque défi', () {
       final qr = sbeitla.steps[0];
       expect(qr.challenge, const QrChallenge(qrCode: 'KENZ-SBEITLA-01'));
@@ -101,6 +64,76 @@ void main() {
       );
     });
   });
+
+  test('le fichier contient Sbeitla puis Sfax', () {
+    final adventures = AdventureModel.listFromJson(readAssetJson());
+
+    expect([for (final a in adventures) a.id], ['sbeitla', 'sfax']);
+    final sfax = adventures.last;
+    expect(sfax.title, 'Le secret de Taparura');
+    expect(sfax.difficulty, Difficulty.easy);
+    expect(sfax.stepCount, 9);
+    expect(sfax.secretCode, 'TAPARURA');
+    // La ville et le gouvernorat ont le même nom : on l'écrit une fois.
+    expect(sfax.place, 'Sfax');
+    expect(adventures.first.place, 'Sbeitla · Kasserine');
+  });
+
+  // Ces règles valent pour toutes les aventures du fichier.
+  for (final adventure in AdventureModel.listFromJson(readAssetJson())) {
+    group('Règles de contenu : ${adventure.title}', () {
+      test('les lettres gagnées forment le code secret', () {
+        final letters = [
+          for (final step in adventure.steps) ?step.letter,
+        ].join();
+        expect(letters, adventure.secretCode);
+        expect(adventure.letterCount, 8);
+      });
+
+      test('les étapes se suivent et la dernière ouvre le trésor', () {
+        expect(
+          [for (final step in adventure.steps) step.order],
+          [for (var i = 1; i <= adventure.stepCount; i++) i],
+        );
+        final last = adventure.steps.last.challenge;
+        expect(last, isA<CodeChallenge>());
+        if (last is CodeChallenge) {
+          expect(last.accepts(adventure.secretCode), isTrue);
+        }
+      });
+
+      test('chaque photo existe dans assets/ et cite son auteur', () {
+        expect(adventure.imageCredit, isNotNull);
+        expect(File('assets/${adventure.image}').existsSync(), isTrue);
+        expect(adventure.photoCount, adventure.stepCount);
+        for (final step in adventure.steps) {
+          final photo = step.photo;
+          expect(photo, isNotNull, reason: 'étape ${step.order}');
+          expect(File('assets/$photo').existsSync(), isTrue, reason: photo);
+          expect(step.photoCredit, isNotNull, reason: photo);
+        }
+        // Images des défis puzzle et « toucher l'image ».
+        for (final step in adventure.steps) {
+          final image = switch (step.challenge) {
+            PuzzleChallenge(:final image) => image,
+            ImageTapChallenge(:final image) => image,
+            _ => null,
+          };
+          if (image != null) {
+            expect(File('assets/$image').existsSync(), isTrue, reason: image);
+          }
+        }
+      });
+
+      test('règle 7 : chaque étape a une question si le lieu est fermé', () {
+        for (final step in adventure.steps) {
+          final fallback = step.fallbackQuestion;
+          expect(fallback, isNotNull, reason: 'étape ${step.order}');
+          expect(fallback?.answers, isNotEmpty, reason: 'étape ${step.order}');
+        }
+      });
+    });
+  }
 
   group('AdventureModel.fromJson refuse un JSON invalide', () {
     test('un champ manquant lance une FormatException', () {

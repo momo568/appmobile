@@ -73,4 +73,5 @@ flutter:
   assets:
     - assets/data/
     - assets/images/sbeitla/
+    - assets/images/sfax/
     - assets/sounds/

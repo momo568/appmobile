@@ -91,7 +91,7 @@ const Map<String, String> stringsAr = {
   'Photo : {credit} (Wikimedia Commons)':
       'الصورة: {credit} (Wikimedia Commons)',
   'Photo : {name}': 'الصورة: {name}',
-  'Photo : ruines antiques de {city}': 'صورة: الآثار القديمة في {city}',
+  'Photo de {city}': 'صورة {city}',
   "Commencer l'aventure": 'ابدأ المغامرة',
   "Ce qui t'attend": 'ما ينتظرك',
   '{types} sur {steps}.': '{types} في {steps}.',
@@ -108,8 +108,8 @@ const Map<String, String> stringsAr = {
   'Résous les énigmes, trouve le trésor.': 'حلّ الألغاز واعثر على الكنز.',
   'Ville, site, aventure…': 'مدينة، موقع، مغامرة…',
   'Toutes': 'الكلّ',
-  '{title}. {city}, {governorate}. Difficulté : {difficulty}. Durée : {duration}. {steps}.':
-      '{title}. {city}، {governorate}. الصعوبة: {difficulty}. المدّة: {duration}. {steps}.',
+  '{title}. {place}. Difficulté : {difficulty}. Durée : {duration}. {steps}.':
+      '{title}. {place}. الصعوبة: {difficulty}. المدّة: {duration}. {steps}.',
   'Données hors connexion': 'بيانات دون اتصال',
   "Tu vois la copie enregistrée dans l'application.":
       'أنت ترى النسخة المحفوظة في التطبيق.',

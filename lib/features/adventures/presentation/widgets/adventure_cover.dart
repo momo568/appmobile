@@ -24,9 +24,7 @@ class AdventureCover extends StatelessWidget {
       tag: adventureCoverHeroTag(adventure.id),
       child: Semantics(
         image: true,
-        label: context.tr('Photo : ruines antiques de {city}', {
-          'city': adventure.city,
-        }),
+        label: context.tr('Photo de {city}', {'city': adventure.city}),
         child: Image.asset(
           'assets/${adventure.image}',
           fit: BoxFit.cover,

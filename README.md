@@ -197,7 +197,9 @@ L'APK est joint à la [dernière release GitHub](https://github.com/momo568/appm
 
 # Annexes
 
-## Annexe 1 · L'aventure : Le secret de Sufetula (Sbeitla)
+## Annexe 1 · Les aventures
+
+### Le secret de Sufetula (Sbeitla)
 
 L'aventure compte 14 étapes sur le site archéologique de Sbeitla. Huit étapes donnent une lettre : ensemble, elles forment le code du trésor.
 
@@ -220,9 +222,27 @@ L'aventure compte 14 étapes sur le site archéologique de Sbeitla. Huit étapes
 
 Si un lieu est fermé, une question remplace l'arrivée GPS (et le scan du QR code). Les QR codes ne seront installés sur place qu'avec l'autorisation des responsables du site.
 
+### Le secret de Taparura (médina de Sfax)
+
+Neuf étapes faciles dans la médina de Sfax, sur environ 2,3 km. Les huit premières donnent une lettre du code : Taparura, la ville antique qui existait avant la médina.
+
+| Étape | Lieu | Défi | Lettre |
+| --- | --- | --- | --- |
+| 1 | Bab Diwan | Boussole | T |
+| 2 | Borj Ennar | Quiz | A |
+| 3 | La Kasbah | Réponse écrite | P |
+| 4 | La Grande Mosquée | Vrai ou faux | A |
+| 5 | Dar Jellouli | Puzzle | R |
+| 6 | Fondouk El Haddadine | Voix | U |
+| 7 | Bab Jebli | Remettre dans l'ordre | R |
+| 8 | Les remparts | Anagramme | A |
+| 9 | Le trésor de Taparura | Code secret |  |
+
+Cette aventure a été ajoutée dans le fichier JSON, avec ses photos, sans nouvel écran : elle utilise les mêmes défis que Sbeitla. Les positions GPS viennent de Wikidata et restent à vérifier sur place. Les faits historiques viennent de Wikipédia et de la [liste indicative de l'UNESCO](https://whc.unesco.org/fr/listesindicatives/5689).
+
 ## Annexe 2 · Évolutions possibles
 
-D'autres aventures (médina de Tunis, Carthage, Djerba) pourront être ajoutées dans le fichier JSON, sans changer le code si elles utilisent les mêmes types de défis.
+D'autres aventures (médina de Tunis, Carthage, Djerba) pourront être ajoutées de la même façon si elles utilisent les mêmes types de défis.
 
 ## Annexe 3 · Carte des souvenirs et défis sonores
 
@@ -302,7 +322,7 @@ Pas de serveur pour cette version : les aventures sont en lecture seule et tout 
 - **Interface :** `context.tr('Réglages')` cherche le texte français dans `lib/core/l10n/strings_*.dart`. Un texte sans traduction reste en français.
 - **Énigmes :** chaque aventure du JSON a un champ `translations`, qui contient seulement des textes. Les positions GPS, les lettres et les types de défis sont écrits une seule fois.
 - **Réponses :** les réponses de la langue choisie s'ajoutent aux réponses françaises.
-- **Wikipédia :** la présentation de Sbeitla et les sites à proximité viennent de Wikipédia dans la langue choisie (en arabe pour le tunisien). Si elle ne connaît aucun site autour du joueur, l'application essaie les autres langues.
+- **Wikipédia :** la présentation de la ville et les sites à proximité viennent de Wikipédia dans la langue choisie (en arabe pour le tunisien). Si elle ne connaît aucun site autour du joueur, l'application essaie les autres langues.
 
 ### Certificat PDF
 

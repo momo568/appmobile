@@ -19,12 +19,12 @@ class AdventureCard extends StatelessWidget {
 
   /// Phrase lue par le lecteur d'écran (TalkBack) à la place du contenu.
   String _semanticLabel(BuildContext context) => context.tr(
-    '{title}. {city}, {governorate}. Difficulté : {difficulty}. '
+    '{title}. {place}. Difficulté : {difficulty}. '
     'Durée : {duration}. {steps}.',
     {
       'title': adventure.title,
-      'city': adventure.city,
-      'governorate': adventure.governorate,
+      // Virgule : une petite pause pour le lecteur d'écran.
+      'place': adventure.place.replaceAll(' ·', ','),
       'difficulty': context.tr(adventure.difficulty.label),
       'duration': context.minutes(adventure.durationMinutes),
       'steps': context.count(adventure.stepCount, 'étape', 'étapes'),

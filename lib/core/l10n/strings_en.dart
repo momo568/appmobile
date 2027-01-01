@@ -90,7 +90,7 @@ const Map<String, String> stringsEn = {
   'Voir les aventures': 'See the adventures',
   'Photo : {credit} (Wikimedia Commons)': 'Photo: {credit} (Wikimedia Commons)',
   'Photo : {name}': 'Photo: {name}',
-  'Photo : ruines antiques de {city}': 'Photo: ancient ruins of {city}',
+  'Photo de {city}': 'Photo of {city}',
   "Commencer l'aventure": 'Start the adventure',
   "Ce qui t'attend": 'What awaits you',
   '{types} sur {steps}.': '{types} over {steps}.',
@@ -109,8 +109,8 @@ const Map<String, String> stringsEn = {
       'Solve the riddles, find the treasure.',
   'Ville, site, aventure…': 'City, site, adventure…',
   'Toutes': 'All',
-  '{title}. {city}, {governorate}. Difficulté : {difficulty}. Durée : {duration}. {steps}.':
-      '{title}. {city}, {governorate}. Difficulty: {difficulty}. Duration: {duration}. {steps}.',
+  '{title}. {place}. Difficulté : {difficulty}. Durée : {duration}. {steps}.':
+      '{title}. {place}. Difficulty: {difficulty}. Duration: {duration}. {steps}.',
   'Données hors connexion': 'Offline data',
   "Tu vois la copie enregistrée dans l'application.":
       'You are seeing the copy saved in the app.',

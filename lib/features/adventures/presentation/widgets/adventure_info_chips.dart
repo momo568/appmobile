@@ -149,7 +149,7 @@ class AdventureLocation extends StatelessWidget {
         const SizedBox(width: 4),
         Expanded(
           child: Text(
-            '${adventure.city} · ${adventure.governorate}',
+            adventure.place,
             style: Theme.of(context).textTheme.bodyLarge
                 ?.copyWith(color: colors.onSurfaceVariant),
           ),

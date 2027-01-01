@@ -42,40 +42,42 @@ class _AssetSource
 }
 
 void main() {
-  final french = readAsset().single;
+  final adventures = readAsset();
 
   // Chaque langue du menu, sauf le français, doit être dans le fichier.
-  for (final language in AppLanguage.values) {
-    if (language == AppLanguage.french) continue;
+  for (final french in adventures) {
+    for (final language in AppLanguage.values) {
+      if (language == AppLanguage.french) continue;
 
-    test('${language.label} : mêmes étapes, autres textes', () {
-      final translated = french.translations[language.code];
-      if (translated == null) fail('traduction absente');
+      test('${french.title} · ${language.label} : autres textes', () {
+        final translated = french.translations[language.code];
+        if (translated == null) fail('traduction absente');
 
-      expect(translated.id, french.id);
-      expect(translated.title, isNot(french.title));
-      expect(translated.secretCode, french.secretCode);
-      expect(translated.steps, hasLength(french.steps.length));
-      for (var i = 0; i < french.steps.length; i++) {
-        final step = translated.steps[i];
-        final original = french.steps[i];
-        // Ce qui ne change pas : le lieu, la lettre et le type de défi.
-        expect(step.location, original.location);
-        expect(step.letter, original.letter);
-        expect(step.challenge.type, original.challenge.type);
-        expect(step.hints, hasLength(original.hints.length));
-        // Ce qui change : l'énigme et la question de secours.
-        expect(step.riddle, isNot(original.riddle));
-        expect(
-          step.fallbackQuestion?.question,
-          isNot(original.fallbackQuestion?.question),
-        );
-      }
-    });
+        expect(translated.id, french.id);
+        expect(translated.title, isNot(french.title));
+        expect(translated.secretCode, french.secretCode);
+        expect(translated.steps, hasLength(french.steps.length));
+        for (var i = 0; i < french.steps.length; i++) {
+          final step = translated.steps[i];
+          final original = french.steps[i];
+          // Ce qui ne change pas : le lieu, la lettre et le type de défi.
+          expect(step.location, original.location);
+          expect(step.letter, original.letter);
+          expect(step.challenge.type, original.challenge.type);
+          expect(step.hints, hasLength(original.hints.length));
+          // Ce qui change : l'énigme et la question de secours.
+          expect(step.riddle, isNot(original.riddle));
+          expect(
+            step.fallbackQuestion?.question,
+            isNot(original.fallbackQuestion?.question),
+          );
+        }
+      });
+    }
   }
 
   test('en arabe, la réponse arabe et la réponse française marchent', () {
-    final steps = french.translations['ar']?.steps ?? const [];
+    final steps = adventures.first.translations['ar']?.steps ?? const [];
     final forts = steps[10].challenge;
 
     expect(forts, isA<TextChallenge>());
@@ -83,6 +85,21 @@ void main() {
     expect(forts.accepts('البيزنطية'), isTrue);
     expect(forts.accepts('byzantin'), isTrue);
     expect(forts.accepts('روماني'), isFalse);
+  });
+
+  test('à Sfax, le métier se dit dans la langue choisie ou en français', () {
+    final sfax = adventures.last;
+    for (final (code, answer) in [
+      ('ar', 'حدّاد'),
+      ('tn', 'الحدّاد'),
+      ('en', 'blacksmith'),
+    ]) {
+      final challenge = sfax.translations[code]?.steps[5].challenge;
+      expect(challenge, isA<VoiceChallenge>(), reason: code);
+      if (challenge is! VoiceChallenge) continue;
+      expect(challenge.accepts(answer), isTrue, reason: code);
+      expect(challenge.accepts('forgeron'), isTrue, reason: code);
+    }
   });
 
   test('le repository répond dans la langue des réglages', () async {
@@ -115,6 +132,9 @@ void main() {
     final catalog = await repository.getAdventures();
 
     expect(catalog.isOffline, isFalse);
-    expect(catalog.adventures.single.title, 'سرّ سفيطلة');
+    expect(
+      [for (final adventure in catalog.adventures) adventure.title],
+      ['سرّ سفيطلة', 'سرّ تبرورة'],
+    );
   });
 }
