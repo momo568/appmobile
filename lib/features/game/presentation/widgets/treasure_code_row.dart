@@ -23,16 +23,13 @@ class TreasureCodeRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return Semantics(
-      label:
-          [
-            context,
-            .tr,
-            (
-              'Code du trésor : {n} lettres sur {total}',
-              {'n': letters.length, 'total': letterCount},
-            ),
-            if (letters.isNotEmpty) letters.join(' '),
-          ].join(', '),
+      label: [
+        context.tr('Code du trésor : {n} lettres sur {total}', {
+          'n': letters.length,
+          'total': letterCount,
+        }),
+        if (letters.isNotEmpty) letters.join(' '),
+      ].join(', '),
       excludeSemantics: true,
       child: Row(
         children: [
