@@ -10,7 +10,8 @@ void main() {
       ),
     );
 
-    expect(find.text('PARCOURS · 0 ÉTAPES'), findsOneWidget);
+    // En français, zéro est au singulier, comme partout dans l'application.
+    expect(find.text('PARCOURS · 0 ÉTAPE'), findsOneWidget);
     expect(find.text('Aucune étape à afficher.'), findsOneWidget);
   });
 }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../../core/l10n/translations.dart';
+import '../l10n/translations.dart';
 import '../theme/kenz_colors.dart';
 import '../utils/geo_utils.dart';
 import 'card_header.dart';

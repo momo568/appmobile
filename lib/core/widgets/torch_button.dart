@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/l10n/translations.dart';
+import '../l10n/translations.dart';
 import '../services/torch_service.dart';
 import 'torch_toggle.dart';
 
