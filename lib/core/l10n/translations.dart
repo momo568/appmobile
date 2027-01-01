@@ -58,7 +58,13 @@ class Translations {
   String duration(Duration duration) => words(FrenchFormat.duration(duration));
 
   /// Traduit un texte mot par mot : « 2 h 30 », « 1,3 km ».
-  String words(String text) => text.split(' ').map(tr).join(' ');
+  /// En anglais, la virgule des nombres devient un point : « 1.3 km ».
+  String words(String text) {
+    final translated = text.split(' ').map(tr).join(' ');
+    return language == AppLanguage.english
+        ? translated.replaceAll(',', '.')
+        : translated;
+  }
 
   /// Garde [text] de gauche à droite dans une phrase en arabe : sans ces
   /// deux caractères invisibles, « 18 °C » s'affiche « °C 18 ».

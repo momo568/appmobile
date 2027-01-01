@@ -203,6 +203,7 @@ class _LettersCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final complete = result.allStepsSolved;
     return Card(
+      margin: const EdgeInsets.only(bottom: 8),
       child: Semantics(
         container: true,
         label: context.tr(
@@ -357,6 +358,7 @@ class _BestScoreTile extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final hints = result.hintsUsed;
     return Card(
+      margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
         leading: CircleAvatar(
           backgroundColor: colors.tertiaryContainer,
@@ -391,6 +393,7 @@ class _HistoryTile extends StatelessWidget {
     final certificate = Certificate.fromResult(result);
     final complete = certificate != null;
     return Card(
+      margin: const EdgeInsets.only(bottom: 8),
       clipBehavior: Clip.antiAlias,
       child: ListTile(
         onTap: complete

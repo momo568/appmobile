@@ -63,6 +63,8 @@ void main() {
     expect(tunisian.date(date), '10 ديسمبر 2026');
     expect(french.duration(duration), '2 h 12');
     expect(arabic.duration(duration), '2 س 12');
+    expect(french.words('1,3 km'), '1,3 km');
+    expect(english.words('1,3 km'), '1.3 km');
   });
 
   group('les trois dictionnaires', () {

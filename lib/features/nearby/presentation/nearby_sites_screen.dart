@@ -158,6 +158,10 @@ class _SitesList extends StatelessWidget {
         const SizedBox(height: 8),
         for (final site in sites)
           Card(
+            // Les cartes du thème n'ont pas de marge : sans cet espace, elles
+            // se touchent.
+            margin: const EdgeInsets.only(bottom: 8),
+            clipBehavior: Clip.antiAlias,
             child: ListTile(
               leading: const Icon(Icons.account_balance),
               title: Text(site.title),
