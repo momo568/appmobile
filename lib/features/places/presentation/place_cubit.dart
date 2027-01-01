@@ -15,10 +15,14 @@ class PlaceCubit extends Cubit<PlaceState> {
     if (state is! PlaceLoading) emit(const PlaceLoading());
     try {
       final place = await _repository.getPlace(wikiTitle);
+      // L'écran a été fermé pendant le chargement : on n'émet plus rien.
+      if (isClosed) return;
       emit(PlaceLoaded(place));
     } on Failure catch (failure) {
+      if (isClosed) return;
       emit(PlaceError(failure.message));
     } catch (_) {
+      if (isClosed) return;
       // Par exemple un JSON inattendu.
       emit(const PlaceError('Le résumé Wikipédia est illisible.'));
     }

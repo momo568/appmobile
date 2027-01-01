@@ -18,12 +18,15 @@ class AdventureDetailCubit extends Cubit<AdventureDetailState> {
     emit(const AdventureDetailLoading());
     try {
       final adventure = await _repository.getAdventureById(id);
+      // L'écran a été fermé pendant le chargement : on n'émet plus rien.
+      if (isClosed) return;
       emit(
         adventure == null
             ? const AdventureDetailNotFound()
             : AdventureDetailLoaded(adventure),
       );
     } on Failure catch (failure) {
+      if (isClosed) return;
       emit(AdventureDetailError(failure.message));
     }
   }

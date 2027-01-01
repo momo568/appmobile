@@ -207,6 +207,27 @@ void main() {
       expect(find.text('Indice · 0'), findsOneWidget);
     });
 
+    testWidgets('« Indice » marche aussi pendant le défi', (tester) async {
+      // Arrange : préparer
+      await openGame(tester);
+      location.moveTo(GeoUtils.destination(museum, 0, 10));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Relever le défi'));
+      await tester.pumpAndSettle();
+      // Le joueur a commencé à répondre : il tape le code à la main.
+      await tester.tap(find.text('Taper le code à la main'));
+      await tester.pumpAndSettle();
+
+      // Act : agir, une seule action
+      await tester.tap(find.text('Indice · 1'));
+      await tester.pumpAndSettle();
+
+      // Assert : l'indice est affiché et le défi n'a pas recommencé.
+      expect(find.text('Indice 1 : Près de l’entrée.'), findsOneWidget);
+      expect(find.text('Indice · 1'), findsNothing);
+      expect(find.byType(TextField), findsOneWidget);
+    });
+
     testWidgets('règle 9 : le bouton retour demande une confirmation', (
       tester,
     ) async {
