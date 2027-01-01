@@ -1,7 +1,8 @@
 # Même workflow que dans le cours (« Tests et CI/CD avec GitHub Actions »).
 name: Flutter CI
 on:
-  push: { branches: [main] }
+  # Un tag « v1.0.0 » publie aussi la version (job « release »).
+  push: { branches: [main], tags: ['v*'] }
   pull_request: { branches: [main] }
 jobs:
   test:
@@ -35,3 +36,31 @@ jobs:
         with:
           name: app-release
           path: build/app/outputs/flutter-apk/app-release.apk
+
+  # Publication : seulement pour un tag « v… », après les tests et l'APK.
+  # La release GitHub reçoit l'APK construit juste avant.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build-apk
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: app-release }
+      - name: Publier la release avec l'APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: |
+            Application Android du projet Kenz, une chasse au trésor en Tunisie.
+
+            - 2 aventures : Le secret de Sufetula (Sbeitla) et Le secret de Taparura (Sfax)
+            - 4 langues : français, anglais, arabe, tunisien
+            - Carte des souvenirs qui suit l'aventure jouée
+            - Certificat PDF à la fin de l'aventure
+
+            Installation : télécharger app-release.apk sur un téléphone Android et l'ouvrir.
+        run: >
+          gh release create "$GITHUB_REF_NAME" app-release.apk
+          --repo "$GITHUB_REPOSITORY"
+          --title "Kenz ${GITHUB_REF_NAME#v}"
+          --notes "$NOTES"
