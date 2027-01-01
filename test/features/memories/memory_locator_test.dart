@@ -12,6 +12,9 @@ class SilentLocationService implements LocationService {
 
   @override
   Stream<LocationFix> positions() => const Stream.empty();
+
+  @override
+  Future<LocationFix?> lastKnown() async => null;
 }
 
 void main() {
@@ -42,6 +45,27 @@ void main() {
 
     // Assert
     expect((result as PositionFound).position, better);
+  });
+
+  test('GPS muet : la dernière position connue sert si c’est permis', () {
+    fakeAsync((async) {
+      // Arrange : aucune nouvelle position, mais une ancienne.
+      final gps = FakeLocationService(last: (position: forum, accuracy: 900));
+      LocateResult? nearby;
+      LocateResult? memory;
+
+      // Act
+      MemoryLocator(
+        gps,
+        acceptLastKnown: true,
+      ).locate().then((result) => nearby = result);
+      MemoryLocator(gps).locate().then((result) => memory = result);
+      async.elapse(const Duration(seconds: 11));
+
+      // Assert : acceptée pour une recherche, jamais pour un souvenir.
+      expect(nearby, isA<PositionFound>());
+      expect(memory, isA<PositionNotFound>());
+    });
   });
 
   test('permission refusée → message, sans attendre le GPS', () async {

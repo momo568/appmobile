@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/l10n/translations.dart';
-import '../../../core/services/game_sensors.dart';
 import '../../../core/services/location_service.dart';
 import '../../adventures/presentation/widgets/message_view.dart';
 import '../../memories/domain/memory_locator.dart';
 import '../../places/presentation/wikipedia_summary_card.dart';
+import '../../settings/presentation/player_location.dart';
 import '../domain/nearby_site.dart';
 import '../domain/nearby_sites_repository.dart';
 import 'nearby_cubit.dart';
@@ -25,7 +25,15 @@ class NearbySitesScreen extends StatelessWidget {
     return BlocProvider(
       create: (context) => NearbyCubit(
         context.read<NearbySitesRepository>(),
-        MemoryLocator(location ?? context.read<GameSensors>().location),
+        // On cherche à 10 km à la ronde : une position à 3 km près suffit.
+        // Dans un bâtiment, le GPS est peu précis, et avec la permission
+        // « position approximative », Android annonce environ 2 km.
+        MemoryLocator(
+          location ?? playerLocation(context),
+          timeout: const Duration(seconds: 15),
+          maxAccuracy: 3000,
+          acceptLastKnown: true,
+        ),
       )..search(),
       child: const _NearbyView(),
     );

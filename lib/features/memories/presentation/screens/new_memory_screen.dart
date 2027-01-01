@@ -6,11 +6,11 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/router.dart';
 import '../../../../core/services/audio_note_service.dart';
-import '../../../../core/services/game_sensors.dart';
 import '../../../../core/services/location_service.dart';
 import '../../../../core/utils/geo_utils.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/l10n/translations.dart';
+import '../../../settings/presentation/player_location.dart';
 import '../../domain/memory.dart';
 import '../../domain/memory_locator.dart';
 import '../memories_cubit.dart';
@@ -60,7 +60,7 @@ class _NewMemoryScreenState extends State<NewMemoryScreen> {
       _locating = true;
       _positionError = null;
     });
-    final location = widget.location ?? context.read<GameSensors>().location;
+    final location = widget.location ?? playerLocation(context);
     final result = await MemoryLocator(location).locate();
     if (!mounted) return;
     setState(() {

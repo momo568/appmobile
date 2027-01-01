@@ -33,6 +33,7 @@ class MemoryLocator {
     this._location, {
     this.timeout = const Duration(seconds: 10),
     this.maxAccuracy = 50,
+    this.acceptLastKnown = false,
   });
 
   final LocationService _location;
@@ -43,6 +44,10 @@ class MemoryLocator {
   /// Une position moins précise (en mètres) est ignorée : le souvenir
   /// serait mal placé sur la carte.
   final double maxAccuracy;
+
+  /// `true` : si le GPS ne répond pas, on prend la dernière position connue
+  /// du téléphone. `false` pour un souvenir : il serait mal placé.
+  final bool acceptLastKnown;
 
   Future<LocateResult> locate() async {
     try {
@@ -59,21 +64,33 @@ class MemoryLocator {
       };
       if (refused != null) return PositionNotFound(refused);
 
-      // Première position assez précise, en 10 secondes au plus.
+      // Première position assez précise, avant la fin de [timeout].
       final fix = await _location
           .positions()
           .firstWhere((fix) => fix.accuracy <= maxAccuracy)
           .timeout(timeout);
       return PositionFound(fix.position);
     } on TimeoutException {
-      return const PositionNotFound(_notFound);
+      return _fallback();
     } on StateError {
       // Le flux s'est fermé sans position assez précise.
-      return const PositionNotFound(_notFound);
+      return _fallback();
     } on Exception {
       // Erreur du GPS du téléphone (package geolocator).
-      return const PositionNotFound(_notFound);
+      return _fallback();
     }
+  }
+
+  /// Le GPS n'a rien donné : dernière position connue, si c'est permis.
+  Future<LocateResult> _fallback() async {
+    if (!acceptLastKnown) return const PositionNotFound(_notFound);
+    try {
+      final fix = await _location.lastKnown();
+      if (fix != null) return PositionFound(fix.position);
+    } on Exception {
+      // Le téléphone refuse : on affiche le message habituel.
+    }
+    return const PositionNotFound(_notFound);
   }
 
   static const _notFound =

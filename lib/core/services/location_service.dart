@@ -23,6 +23,11 @@ abstract interface class LocationService {
 
   /// Les positions successives du téléphone.
   Stream<LocationFix> positions();
+
+  /// Dernière position connue du téléphone, même ancienne (`null` s'il n'en
+  /// a aucune). Jamais pour le jeu : seulement quand « à peu près ici »
+  /// suffit, par exemple pour chercher des sites à 10 km.
+  Future<LocationFix?> lastKnown();
 }
 
 /// Vraie localisation, avec le GPS du téléphone (package `geolocator`).
@@ -56,13 +61,21 @@ class GeolocatorLocationService implements LocationService {
         accuracy: LocationAccuracy.best,
         distanceFilter: 2,
       ),
-    ).map(
-      (position) => (
-        position: (lat: position.latitude, lon: position.longitude),
-        accuracy: position.accuracy,
-      ),
-    );
+    ).map(_toFix);
   }
+
+  @override
+  Future<LocationFix?> lastKnown() async {
+    final position = await Geolocator.getLastKnownPosition();
+    return position == null ? null : _toFix(position);
+  }
+
+  /// `Position` du package → notre record, pour que le reste de
+  /// l'application ne dépende pas de `geolocator`.
+  static LocationFix _toFix(Position position) => (
+    position: (lat: position.latitude, lon: position.longitude),
+    accuracy: position.accuracy,
+  );
 }
 
 /// Faux GPS : pour les tests et le **mode démo** de la soutenance.
@@ -74,6 +87,7 @@ class FakeLocationService implements LocationService {
     LatLon? start,
     this.accuracy = 5,
     this.access = LocationAccess.granted,
+    this.last,
   }) : _position = start;
 
   /// Sans position de départ, le faux GPS part à cette distance (en mètres)
@@ -85,6 +99,9 @@ class FakeLocationService implements LocationService {
 
   /// Réponse donnée à [requestAccess] (pour tester un refus).
   final LocationAccess access;
+
+  /// Réponse donnée à [lastKnown].
+  final LocationFix? last;
 
   /// Un flux par abonné : chaque abonné reçoit toutes les positions,
   /// même celles envoyées juste après son abonnement.
@@ -113,6 +130,9 @@ class FakeLocationService implements LocationService {
     );
     return controller.stream;
   }
+
+  @override
+  Future<LocationFix?> lastKnown() async => last;
 
   /// Place le faux GPS sur [position] (précision donnée, ou celle par défaut).
   void moveTo(LatLon position, {double? accuracy}) {
