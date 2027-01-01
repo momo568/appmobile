@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/failures.dart';
+import '../../../core/utils/geo_utils.dart';
 import '../../memories/domain/memory_locator.dart';
 import '../domain/nearby_sites_repository.dart';
 import 'nearby_state.dart';
@@ -23,13 +24,24 @@ class NearbyCubit extends Cubit<NearbyState> {
       case PositionNotFound(:final message):
         if (!isClosed) emit(NearbyError(message));
       case PositionFound(:final position):
-        try {
-          final sites = await _repository.around(position);
-          if (isClosed) return;
-          emit(sites.isEmpty ? const NearbyEmpty() : NearbyLoaded(sites));
-        } on Failure catch (failure) {
-          if (!isClosed) emit(NearbyError(failure.message));
-        }
+        await _loadAround(position);
+    }
+  }
+
+  /// Cherche autour de [center], sans demander la position du joueur
+  /// (bouton « Voir les sites de Sbeitla »).
+  Future<void> searchAround(LatLon center) async {
+    emit(const NearbySearching());
+    await _loadAround(center);
+  }
+
+  Future<void> _loadAround(LatLon center) async {
+    try {
+      final sites = await _repository.around(center);
+      if (isClosed) return;
+      emit(sites.isEmpty ? const NearbyEmpty() : NearbyLoaded(sites));
+    } on Failure catch (failure) {
+      if (!isClosed) emit(NearbyError(failure.message));
     }
   }
 }

@@ -75,6 +75,7 @@ Future<void> main() async {
       resultRepository: HiveResultRepository(resultsBox),
       nearbySitesRepository: NearbySitesRepositoryImpl(
         NearbySitesRemoteDataSource(dio),
+        language: settingsRepository.loadLanguage,
       ),
     ),
   );

@@ -13,10 +13,14 @@ class NearbySitesRemoteDataSource {
   final Dio _dio;
 
   /// `GET …/w/api.php?action=query&list=geosearch&gscoord=<lat>|<lon>…`
-  /// Lève une `DioException` en cas de problème réseau.
-  Future<List<NearbySite>> fetchAround(LatLon center) async {
+  /// sur la Wikipédia de [language]. Lève une `DioException` en cas de
+  /// problème réseau.
+  Future<List<NearbySite>> fetchAround(
+    LatLon center, {
+    String language = 'fr',
+  }) async {
     final response = await _dio.get<Map<String, dynamic>>(
-      ApiConfig.wikipediaApiUrl,
+      ApiConfig.wikipediaApiUrl(language),
       queryParameters: {
         'action': 'query',
         'list': 'geosearch',
@@ -28,6 +32,6 @@ class NearbySitesRemoteDataSource {
     );
     final data = response.data;
     if (data == null) return const [];
-    return NearbySiteModel.listFromJson(data);
+    return NearbySiteModel.listFromJson(data, language: language);
   }
 }

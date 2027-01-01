@@ -398,6 +398,7 @@ const Map<String, String> stringsAr = {
   '1 lieu à moins de 10 km': 'مكان واحد على بعد أقلّ من 10 كم',
   '{n} lieux à moins de 10 km': '{n} أماكن على بعد أقلّ من 10 كم',
   'à {distance}': 'على بعد {distance}',
+  'Voir les sites de Sbeitla': 'عرض مواقع سبيطلة',
   'Source : Wikipédia (CC BY-SA)': 'المصدر: ويكيبيديا (CC BY-SA)',
   'Le résumé Wikipédia est illisible.': 'تعذّرت قراءة ملخّص ويكيبيديا.',
   'Chargement du résumé Wikipédia': 'جارٍ تحميل ملخّص ويكيبيديا',

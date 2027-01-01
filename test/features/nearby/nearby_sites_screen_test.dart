@@ -113,6 +113,25 @@ void main() {
     expect(find.text('Forum de Sufetula'), findsOneWidget);
   });
 
+  testWidgets('aucun site ici : un bouton montre ceux de Sbeitla', (
+    tester,
+  ) async {
+    // Arrange : Wikipédia ne connaît rien autour du joueur.
+    final repository = FakeNearbySitesRepository();
+    await pumpScreen(tester, repository);
+    repository
+      ..sites = [forumSite]
+      ..lastCenter = null;
+
+    // Act
+    await tester.tap(find.text('Voir les sites de Sbeitla'));
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(repository.lastCenter, demoPosition);
+    expect(find.text('Forum de Sufetula'), findsOneWidget);
+  });
+
   testWidgets('toucher un site ouvre son résumé Wikipédia', (tester) async {
     // Arrange
     await pumpScreen(tester, FakeNearbySitesRepository(sites: [forumSite]));

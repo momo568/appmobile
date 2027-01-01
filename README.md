@@ -302,7 +302,7 @@ Pas de serveur pour cette version : les aventures sont en lecture seule et tout 
 - **Interface :** `context.tr('Réglages')` cherche le texte français dans `lib/core/l10n/strings_*.dart`. Un texte sans traduction reste en français.
 - **Énigmes :** chaque aventure du JSON a un champ `translations`, qui contient seulement des textes. Les positions GPS, les lettres et les types de défis sont écrits une seule fois.
 - **Réponses :** les réponses de la langue choisie s'ajoutent aux réponses françaises.
-- **Wikipédia :** la présentation de Sbeitla vient de Wikipédia dans la langue choisie. Les sites à proximité viennent toujours de Wikipédia en français.
+- **Wikipédia :** la présentation de Sbeitla et les sites à proximité viennent de Wikipédia dans la langue choisie (en arabe pour le tunisien). Si elle ne connaît aucun site autour du joueur, l'application essaie les autres langues.
 
 ### Certificat PDF
 

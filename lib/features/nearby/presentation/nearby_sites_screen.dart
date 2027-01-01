@@ -59,19 +59,42 @@ class _NearbyView extends StatelessWidget {
               message: context.tr(
                 'Wikipédia ne connaît aucun lieu autour de toi.',
               ),
+              action: const _SbeitlaButton(),
             ),
             NearbyError(:final message) => MessageView(
               icon: Icons.location_off,
               title: context.tr('Recherche impossible'),
               message: context.tr(message),
-              action: FilledButton(
-                onPressed: () => context.read<NearbyCubit>().search(),
-                child: Text(context.tr('Réessayer')),
+              action: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FilledButton(
+                    onPressed: () => context.read<NearbyCubit>().search(),
+                    child: Text(context.tr('Réessayer')),
+                  ),
+                  const SizedBox(height: 8),
+                  const _SbeitlaButton(),
+                ],
               ),
             ),
           };
         },
       ),
+    );
+  }
+}
+
+/// Rien autour du joueur, ou pas de position : on lui montre au moins les
+/// sites de l'aventure.
+class _SbeitlaButton extends StatelessWidget {
+  const _SbeitlaButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: () => context.read<NearbyCubit>().searchAround(demoPosition),
+      icon: const Icon(Icons.account_balance),
+      label: Text(context.tr('Voir les sites de Sbeitla')),
     );
   }
 }
@@ -112,7 +135,7 @@ class _SitesList extends StatelessWidget {
       builder: (_) => SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: WikipediaSummaryCard(wikiTitle: site.title),
+          child: WikipediaSummaryCard(wikiTitle: site.wikiTitle),
         ),
       ),
     );

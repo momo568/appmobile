@@ -398,6 +398,7 @@ const Map<String, String> stringsTn = {
   '1 lieu à moins de 10 km': 'بلاصة وحدة على أقل من 10 كم',
   '{n} lieux à moins de 10 km': '{n} بلايص على أقل من 10 كم',
   'à {distance}': 'على {distance}',
+  'Voir les sites de Sbeitla': 'شوف البلايص متاع سبيطلة',
   'Source : Wikipédia (CC BY-SA)': 'المصدر: ويكيبيديا (CC BY-SA)',
   'Le résumé Wikipédia est illisible.':
       'ما نجّمناش نقراو الملخّص متاع ويكيبيديا.',

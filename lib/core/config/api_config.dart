@@ -15,8 +15,10 @@ abstract final class ApiConfig {
   static String wikipediaSummaryUrl(String language) =>
       'https://$language.wikipedia.org/api/rest_v1/page/summary';
 
-  /// API Wikipédia « action » : la géorecherche (pages autour d'un point).
-  static const String wikipediaApiUrl = 'https://fr.wikipedia.org/w/api.php';
+  /// API Wikipédia « action » dans la langue [language] : la géorecherche
+  /// (pages autour d'un point).
+  static String wikipediaApiUrl(String language) =>
+      'https://$language.wikipedia.org/w/api.php';
 
   /// Prévisions météo Open-Meteo (gratuit, sans clé).
   static const String openMeteoForecastUrl =

@@ -401,6 +401,7 @@ const Map<String, String> stringsEn = {
   '1 lieu à moins de 10 km': '1 place within 10 km',
   '{n} lieux à moins de 10 km': '{n} places within 10 km',
   'à {distance}': '{distance} away',
+  'Voir les sites de Sbeitla': 'See the sites around Sbeitla',
   'Source : Wikipédia (CC BY-SA)': 'Source: Wikipedia (CC BY-SA)',
   'Le résumé Wikipédia est illisible.': 'The Wikipedia summary cannot be read.',
   'Chargement du résumé Wikipédia': 'Loading the Wikipedia summary',
