@@ -10,19 +10,31 @@ import 'package:kenz/features/adventures/data/repositories/adventure_repository_
 import 'package:kenz/features/adventures/domain/entities/challenge.dart';
 
 /// Le vrai fichier livré avec l'application.
-List<AdventureModel> readAsset() {
+Map<String, dynamic> readAssetJson() {
   final text = File('assets/data/adventures.json').readAsStringSync();
-  return AdventureModel.listFromJson(jsonDecode(text) as Map<String, dynamic>);
+  return jsonDecode(text) as Map<String, dynamic>;
 }
+
+List<AdventureModel> readAsset() =>
+    AdventureModel.listFromJson(readAssetJson());
 
 class _AssetSource
     implements AdventureRemoteDataSource, AdventureLocalDataSource {
+  _AssetSource({this.translatedOnline = true});
+
+  /// `false` : l'API n'a pas encore les traductions (ancien fichier).
+  final bool translatedOnline;
   int calls = 0;
 
   @override
   Future<List<AdventureModel>> fetchAdventures() async {
     calls++;
-    return readAsset();
+    if (translatedOnline) return readAsset();
+    final json = readAssetJson();
+    for (final adventure in json['adventures'] as List<dynamic>) {
+      (adventure as Map<String, dynamic>).remove('translations');
+    }
+    return AdventureModel.listFromJson(json);
   }
 
   @override
@@ -90,5 +102,19 @@ void main() {
     expect(second?.title, 'The Secret of Sufetula');
     // Un seul téléchargement : la traduction est dans le même fichier.
     expect(source.calls, 1);
+  });
+
+  test('API pas encore traduite : on prend la traduction locale', () async {
+    final source = _AssetSource(translatedOnline: false);
+    final repository = AdventureRepositoryImpl(
+      source,
+      source,
+      language: () => AppLanguage.tunisian,
+    );
+
+    final catalog = await repository.getAdventures();
+
+    expect(catalog.isOffline, isFalse);
+    expect(catalog.adventures.single.title, 'سرّ سفيطلة');
   });
 }

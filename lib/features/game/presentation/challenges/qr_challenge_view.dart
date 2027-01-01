@@ -58,7 +58,7 @@ class _QrChallengeViewState extends State<QrChallengeView> {
     if (_manualEntry) {
       return AnswerInputView(
         label: context.tr('Code écrit sous le QR code'),
-        hint: 'KENZ-…',
+        hint: context.translations.leftToRight('KENZ-…'),
         capitalization: TextCapitalization.characters,
         accepts: widget.challenge.acceptsTyped,
         onSolved: widget.onSolved,
