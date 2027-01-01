@@ -96,14 +96,14 @@ const Map<String, String> stringsTn = {
   "Ce qui t'attend": 'شنوّة يستنّى فيك',
   '{types} sur {steps}.': '{types} في {steps}.',
   '{photos} de lieux à débloquer : chaque étape réussie te révèle le lieu.':
-      '{photos} متاع بلايص تكتشفهم: كل مرحلة تنجّحها توريك البلاصة.',
+      '{photos} متاع بلايص تكتشفهم: كل مرحلة تنجح فيها توريك البلاصة.',
   'Aucune aventure pour le moment': 'ما فمّا حتى مغامرة توّا',
   'De nouvelles chasses au trésor arrivent bientôt.':
       'مغامرات جديدة جايين قريب.',
   'Actualiser': 'جدّد',
   'Aucun résultat': 'ما لقينا شي',
   'Aucune aventure ne correspond à ta recherche.':
-      'ما فمّا حتى مغامرة كيما لوّجت.',
+      'ما فمّا حتى مغامرة كيما اللي تلوّج عليها.',
   'Effacer les filtres': 'نحّي الفلاتر',
   "Quelle aventure aujourd'hui ?": 'شنيّة مغامرة اليوم؟',
   'Résous les énigmes, trouve le trésor.': 'حلّ الألغاز والقى الكنز.',
@@ -166,7 +166,7 @@ const Map<String, String> stringsTn = {
   'Lieu atteint': 'وصلت للبلاصة',
   'Bravo, tu es arrivé !': 'برافو، وصلت!',
   'Tu es à moins de 30 m du lieu : cette étape est réussie.':
-      'إنت على أقل من 30 ميترو من البلاصة: نجّحت المرحلة.',
+      'إنت على أقل من 30 ميترو من البلاصة: نجحت في المرحلة.',
   "Valider l'étape": 'أكّد المرحلة',
   'Touche la photo au bon endroit.': 'انزل على التصويرة في البلاصة الصحيحة.',
   'Photo à toucher : touche la zone qui répond à l’énigme':
@@ -175,7 +175,7 @@ const Map<String, String> stringsTn = {
   'Mauvaise zone': 'بلاصة غالطة',
   'Glisse les lignes par leur poignée pour les remettre dans l’ordre, du plus ancien au plus récent.':
       'جرّ السطور من الشدّادة باش ترتّبهم، من الأقدم للأجدد.',
-  'Vérifier l’ordre': 'ثبّت الترتيب',
+  'Vérifier l’ordre': 'ثبّت في الترتيب',
   'Ce n’est pas le bon ordre…': 'الترتيب موش صحيح…',
   'Déplacer « {label} »': 'حرّك «{label}»',
   "L'appareil photo n'a pas pu s'ouvrir. Autorise-le dans les réglages du téléphone, ou choisis une photo de la galerie.":
@@ -261,7 +261,7 @@ const Map<String, String> stringsTn = {
   'Bloqué ? Secoue le téléphone (ou touche « Indice ») pour un indice.':
       'حصلت؟ هزّ التليفون (وإلا انزل على «إشارة») باش تاخو إشارة.',
   'Notifications refusées : Kenz ne pourra pas te prévenir à 50 m du lieu. Tu peux les autoriser dans les réglages du téléphone.':
-      'النوتيفيكاسيون مرفوضين: Kenz ما ينجّمش يعلمك كي تقرّب 50 ميترو. تنجّم تسمحلهم من إعدادات التليفون.',
+      'النوتيفيكاسيون مرفوضين: Kenz ما ينجّمش يعلمك كي تولّي على 50 ميترو من البلاصة. تنجّم تسمحلهم من إعدادات التليفون.',
   'Avancer de 40 m': 'قدّم 40 ميترو',
   'Relever le défi': 'ادخل للتحدّي',
   'Défi à 30 m': 'التحدّي على 30 م',
@@ -272,7 +272,7 @@ const Map<String, String> stringsTn = {
   'aucun indice utilisé': 'من غير حتى إشارة',
   '1 indice utilisé': 'إشارة وحدة مستعملة',
   '{n} indices utilisés': '{n} إشارات مستعملين',
-  'Bravo ! Étape réussie': 'برافو! نجّحت المرحلة',
+  'Bravo ! Étape réussie': 'برافو! نجحت في المرحلة',
   'Bravo ! Tu gagnes la lettre {letter}': 'برافو! ربحت الحرف {letter}',
   '+{points} points · {hints}': '\u200E+{points} نقطة · {hints}',
   'Coffre au trésor ouvert, rempli de pièces d’or':
@@ -374,7 +374,7 @@ const Map<String, String> stringsTn = {
   'Ajouter ma position': 'زيد موقعي',
   'Retirer la position': 'نحّي الموقع',
   'Enregistrement… {time}': 'قاعدين نسجّلو… {time}',
-  'Arrêter la lecture': 'وقّف التسجيل',
+  'Arrêter la lecture': 'وقّف السماع',
   'Écouter la note vocale': 'اسمع التسجيل',
   'Note vocale enregistrée': 'التسجيل تعمل',
   'Enregistrer une note vocale': 'سجّل صوتك',
@@ -396,7 +396,7 @@ const Map<String, String> stringsTn = {
   'Recherche impossible': 'ما نجّمناش نلوّجو',
   'Recherche des sites autour de toi…': 'قاعدين نلوّجو على البلايص اللي بجنبك…',
   '1 lieu à moins de 10 km': 'بلاصة وحدة على أقل من 10 كم',
-  '{n} lieux à moins de 10 km': '{n} بلايص على أقل من 10 كم',
+  '{n} lieux à moins de 10 km': 'البلايص على أقل من 10 كم: {n}',
   'à {distance}': 'على {distance}',
   'Voir les sites de Sbeitla': 'شوف البلايص متاع سبيطلة',
   'Source : Wikipédia (CC BY-SA)': 'المصدر: ويكيبيديا (CC BY-SA)',
@@ -439,12 +439,12 @@ const Map<String, String> stringsTn = {
   'Certificat obtenu': 'خذيت الشهادة',
   'Sans certificat': 'من غير شهادة',
   '{date} · {duration} · {solved}/{total} étapes':
-      '{date} · {duration} · {solved}/{total} مراحل',
+      '{date} · {duration} · المراحل {solved}/{total}',
   'Thème': 'الثيم',
   'Jeu': 'اللعبة',
   'Système': 'السيستام',
   'Clair': 'فاتح',
-  'Sombre': 'داكن',
+  'Sombre': 'غامق',
   'Sons': 'الأصوات',
   'Sons du jeu, par exemple à l’ouverture du coffre.':
       'أصوات اللعبة، مثلا وقت يتحلّ الصندوق.',

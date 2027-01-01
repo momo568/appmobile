@@ -41,7 +41,7 @@ const Map<String, String> stringsAr = {
   'photos': 'صور',
   'indice': 'تلميح',
   'indices': 'تلميحات',
-  'type de défi': 'نوع من التحدّيات',
+  'type de défi': 'نوعا من التحدّيات',
   'types de défis': 'أنواع من التحدّيات',
   'Problème de connexion au réseau.': 'مشكلة في الاتصال بالشبكة.',
   'Données locales indisponibles.': 'البيانات المحلية غير متوفّرة.',
@@ -57,9 +57,9 @@ const Map<String, String> stringsAr = {
   'Le GPS du téléphone est éteint. Allume la localisation, puis réessaie.':
       'نظام تحديد المواقع في هاتفك مغلق. شغّل الموقع ثم أعد المحاولة.',
   'La localisation est bloquée pour Kenz. Autorise-la dans les réglages du téléphone, ou active le mode démo.':
-      'الموقع محظور بالنسبة إلى Kenz. اسمح به في إعدادات الهاتف، أو فعّل وضع العرض.',
+      'الموقع محظور بالنسبة إلى Kenz. اسمح به في إعدادات الهاتف، أو فعّل الوضع التجريبي.',
   'Kenz a besoin de ta position pour te guider jusqu’aux lieux. Autorise la localisation, ou active le mode démo dans les réglages.':
-      'يحتاج Kenz إلى موقعك ليرشدك إلى الأماكن. اسمح بالموقع، أو فعّل وضع العرض في الإعدادات.',
+      'يحتاج Kenz إلى موقعك ليرشدك إلى الأماكن. اسمح بالموقع، أو فعّل الوضع التجريبي في الإعدادات.',
   'Parcours · {steps}': 'المسار · {steps}',
   'Carte du parcours : {steps}': 'خريطة المسار: {steps}',
   'Aucune étape à afficher.': 'لا توجد مراحل للعرض.',
@@ -78,11 +78,11 @@ const Map<String, String> stringsAr = {
   'Puzzle': 'أحجية الصور',
   'Anagramme': 'حروف مبعثرة',
   'Quiz': 'سؤال',
-  'Voix': 'الصوت',
+  'Voix': 'إجابة صوتية',
   "Toucher l'image": 'المس الصورة',
   "Remettre dans l'ordre": 'الترتيب',
   'Réponse écrite': 'إجابة مكتوبة',
-  'Son': 'صوت',
+  'Son': 'إصدار صوت',
   'Vrai ou faux': 'صحيح أو خطأ',
   'Code secret': 'الرمز السرّي',
   "Chargement de l'aventure": 'جارٍ تحميل المغامرة',
@@ -234,7 +234,7 @@ const Map<String, String> stringsAr = {
   'Étape {n} sur {total}': 'المرحلة {n} من {total}',
   'Lieu découvert !': 'اكتشفت المكان!',
   'Chargement du jeu': 'جارٍ تحميل اللعبة',
-  'Activer le mode démo': 'تفعيل وضع العرض',
+  'Activer le mode démo': 'تفعيل الوضع التجريبي',
   'Mauvaise réponse. Réessaie dans {n} secondes.':
       'إجابة خاطئة. أعد المحاولة بعد {n} ثانية.',
   'Mauvaise réponse. Réessaie dans {n} s.':
@@ -264,14 +264,14 @@ const Map<String, String> stringsAr = {
       'تمّ رفض الإشعارات: لن يتمكّن Kenz من تنبيهك على بعد 50 مترا من المكان. يمكنك السماح بها في إعدادات الهاتف.',
   'Avancer de 40 m': 'تقدّم 40 مترا',
   'Relever le défi': 'ابدأ التحدّي',
-  'Défi à 30 m': 'التحدّي على 30 م',
+  'Défi à 30 m': 'التحدّي على بعد 30 م',
   'ÉNIGME': 'اللغز',
   'Score : {n} points': 'النتيجة: {n} نقطة',
   '{n} pts': '{n} نقطة',
   'Ouvrir le trésor': 'افتح الكنز',
   'aucun indice utilisé': 'دون أيّ تلميح',
   '1 indice utilisé': 'تلميح واحد مستعمل',
-  '{n} indices utilisés': '{n} تلميحات مستعملة',
+  '{n} indices utilisés': 'التلميحات المستعملة: {n}',
   'Bravo ! Étape réussie': 'أحسنت! نجحت في المرحلة',
   'Bravo ! Tu gagnes la lettre {letter}': 'أحسنت! ربحت الحرف {letter}',
   '+{points} points · {hints}': '\u200E+{points} نقطة · {hints}',
@@ -396,7 +396,7 @@ const Map<String, String> stringsAr = {
   'Recherche impossible': 'تعذّر البحث',
   'Recherche des sites autour de toi…': 'جارٍ البحث عن المواقع من حولك…',
   '1 lieu à moins de 10 km': 'مكان واحد على بعد أقلّ من 10 كم',
-  '{n} lieux à moins de 10 km': '{n} أماكن على بعد أقلّ من 10 كم',
+  '{n} lieux à moins de 10 km': 'الأماكن على بعد أقلّ من 10 كم: {n}',
   'à {distance}': 'على بعد {distance}',
   'Voir les sites de Sbeitla': 'عرض مواقع سبيطلة',
   'Source : Wikipédia (CC BY-SA)': 'المصدر: ويكيبيديا (CC BY-SA)',
@@ -438,7 +438,7 @@ const Map<String, String> stringsAr = {
   'Certificat obtenu': 'تمّ الحصول على الشهادة',
   'Sans certificat': 'دون شهادة',
   '{date} · {duration} · {solved}/{total} étapes':
-      '{date} · {duration} · {solved}/{total} مراحل',
+      '{date} · {duration} · المراحل {solved}/{total}',
   'Thème': 'المظهر',
   'Jeu': 'اللعبة',
   'Système': 'النظام',
@@ -450,7 +450,7 @@ const Map<String, String> stringsAr = {
   'Vibrations': 'الاهتزازات',
   'Le téléphone vibre de plus en plus vite près du lieu.':
       'يهتزّ الهاتف بسرعة أكبر كلّما اقتربت من المكان.',
-  'Mode démo': 'وضع العرض',
+  'Mode démo': 'الوضع التجريبي',
   'Faux GPS pour jouer sans se déplacer : un bouton « Avancer de 40 m » rapproche du lieu.':
       'موقع وهمي للّعب دون تنقّل: زرّ «تقدّم 40 مترا» يقرّبك من المكان.',
   'Météo indisponible (pas de connexion).':
